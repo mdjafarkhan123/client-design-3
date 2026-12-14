@@ -1,0 +1,106 @@
+---
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import ReviewCard from "./ReviewCard.astro";
+import Icon from "./Svg.astro";
+import { publicSite } from "../data/client.js";
+import { rating } from "../trade/data/site.js";
+import { reviews } from "../trade/data/reviews.js";
+
+// Shared section: the homepage and inner pages. Pages pass the reviews they show (`items`, usually
+// reviewsFor({ service })) and may change the heading (`copy`). On the homepage each review's `column` (0-2)
+// places it in the desktop wall and `phone` orders the phone carousel; passed reviews are placed in turn instead.
+interface Props {
+    copy?: Partial<typeof reviews>;
+    items?: typeof reviews.items;
+}
+const { copy = {} } = Astro.props;
+const items = Astro.props.items
+    ? Astro.props.items.map((item, index) => ({ ...item, column: index % 3, phone: index < 5 ? index + 1 : undefined }))
+    : reviews.items.filter((item) => item.column !== undefined);
+const text = { ...reviews, ...copy };
+
+// The rating summary links to the Google profile; without one it is plain text.
+const googleUrl = publicSite.social.google;
+const GoogleLink = googleUrl ? "a" : "div";
+const googleLinkProps = googleUrl ? { href: googleUrl, target: "_blank", rel: "noopener noreferrer" } : {};
+const ratingLabel = rating.accessible
+    .replace("{score}", String(publicSite.rating.value))
+    .replace("{count}", String(publicSite.rating.count));
+---
+
+<section id="reviews" class="reviews" aria-labelledby="reviews-heading">
+    <div class="reviews__wrapper container">
+        <div class="reviews__head">
+            <div class="reviews__intro">
+                <Badge title={text.eyebrow} />
+                <h2 id="reviews-heading" class="reviews__title">
+                    {text.title} <span class="marked-text">{text.accent}</span>{" "}
+                    {text.titleEnd}
+                </h2>
+            </div>
+            <GoogleLink class="reviews__summary" {...googleLinkProps}>
+                <span class="visually-hidden">
+                    {ratingLabel}
+                    {googleUrl && ` ${text.newTab}`}
+                </span>
+                <span class="reviews__g" aria-hidden="true">
+                    <Icon name="google-g" src="abovethefold" size={30} />
+                </span>
+                <span class="reviews__score" aria-hidden="true">{publicSite.rating.value}</span>
+                <span class="reviews__detail" aria-hidden="true">
+                    <span class="reviews__stars">
+                        {Array.from({ length: 5 }, () => <Icon name="star-filled" src="abovethefold" size={20} />)}
+                    </span>
+                    <span class="reviews__count">{text.count}</span>
+                </span>
+                {
+                    googleUrl && (
+                        <span class="reviews__go" aria-hidden="true">
+                            <Icon name="arrow-up-right" src="abovethefold" size={18} />
+                        </span>
+                    )
+                }
+            </GoogleLink>
+        </div>
+
+        <!-- Phones swipe a row of cards (reviews.js adds the dots); from 992px the cards form a three-column wall. -->
+        <div class="reviews__wall">
+            <div class="reviews__track" role="group" aria-label={text.carouselLabel} data-reviews-track>
+                {
+                    [0, 1, 2].map((column) => (
+                        <ul class="reviews__column" role="list">
+                            {items
+                                .filter((item) => item.column === column)
+                                .map((item) => (
+                                    <li
+                                        class:list={["review", { "review--wall-only": !item.phone }]}
+                                        style={item.phone ? `--phone-order: ${item.phone}` : undefined}
+                                        data-review
+                                    >
+                                        <ReviewCard review={item} />
+                                    </li>
+                                ))}
+                        </ul>
+                    ))
+                }
+            </div>
+            <div class="reviews__dots" role="group" aria-label={text.dotsLabel} data-dot-label={text.dotLabel} data-reviews-dots hidden></div>
+            {
+                googleUrl && (
+                    <div class="reviews__more">
+                        <Button
+                            title={text.readAll}
+                            link={googleUrl}
+                            variant="secondary"
+                            external
+                            label={`${text.readAll} ${text.newTab}`}
+                            block
+                            class="reviews__more-btn"
+                        />
+                    </div>
+                )
+            }
+        </div>
+    </div>
+</section>

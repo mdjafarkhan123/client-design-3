@@ -1,0 +1,63 @@
+---
+import Accordion from "./Accordion.astro";
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { faq as defaultCopy, questions, questionsFor } from "../trade/data/questions.js";
+
+// Shared section: the homepage and inner pages. Pages pass their own questions (`items`, usually
+// questionsFor("service:deep") and the like) and may change the heading (`copy`). The page adds the matching
+// FAQPage structured data. `card: false` leaves out the call-or-text card (the contact page, whose own
+// sections already offer every way to reach us).
+interface Props {
+    copy?: Partial<typeof defaultCopy>;
+    items?: typeof questions;
+    card?: boolean;
+}
+const { copy = {}, items = questionsFor("home"), card = true } = Astro.props;
+const faq = { ...defaultCopy, ...copy };
+---
+
+<section id="faq" class="faq" aria-labelledby="faq-heading">
+    <div class="faq__wrapper container">
+        <div class="faq__head">
+            <Badge title={faq.eyebrow} />
+            <h2 id="faq-heading" class="faq__title">
+                {faq.title}
+                <span class="marked-text">{faq.accent}</span>
+            </h2>
+        </div>
+
+        <ul class="faq__list" aria-label={faq.listLabel}>
+            {items.map((item, index) => <Accordion question={item.question} answer={item.answer} number={index} />)}
+        </ul>
+
+        {
+            card && (
+                <div class="faq__card">
+                    <div class="faq__card-top">
+                        <span class="faq__card-icon" aria-hidden="true">
+                            <Icon name="headset" src="sprite" size={24} />
+                        </span>
+                        <h3 class="faq__card-title">{faq.contact.title}</h3>
+                    </div>
+                    <p class="faq__card-desc">
+                        <span class="text-long">{faq.contact.description}</span>
+                        <span class="text-short">{faq.contact.descriptionShort}</span>
+                    </p>
+                    <div class="faq__card-actions">
+                        <Button title={faq.contact.text} link={contactLinks.sms} icon="message-circle" class="faq__card-btn" />
+                        <Button
+                            title={faq.contact.call}
+                            link={contactLinks.tel}
+                            variant="ghost-light"
+                            icon="phone"
+                            class="faq__card-btn"
+                        />
+                    </div>
+                </div>
+            )
+        }
+    </div>
+</section>

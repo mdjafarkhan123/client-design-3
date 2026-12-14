@@ -1,0 +1,37 @@
+/* Pricing page first screen. Inlined by src/pages/pricing.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/* Pricing page: the "Prices by size" head shows on the first screen of wide screens (rest in pricing.scss). */
+.size-prices__wrapper {
+    gap: var(--space-lg);
+}
+.size-prices__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+.size-prices__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.size-prices__line {
+    display: block;
+}
+.size-prices__desc {
+    font-size: var(--fs-md);
+    line-height: 1.6;
+}
+@media (min-width: 1200px) {
+    .size-prices__head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-xl);
+    }
+    .size-prices__desc {
+        flex: none;
+        width: 400px;
+    }
+}

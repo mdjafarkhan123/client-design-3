@@ -1,0 +1,198 @@
+/* Our work page hero. Inlined by src/pages/our-work.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Our work page: the featured job in the hero's bottom row (src/pages/our-work.astro) ========*/
+/* The tile and video card are styled in sections.scss, which loads later; these rules hold their size and crop
+   the photos so the hero does not jump. Phones: a shorter tile, and the video as a dark bar under it (poster
+   thumb with the play button, title and meta); from 768px the video is an upright card again. */
+.page-hero__bottom:has(.work-feature) {
+    border-top: 0;
+}
+.work-feature {
+    display: grid;
+    gap: var(--space-md);
+}
+.work-feature .compare-tile,
+.work-feature .video-card {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--round-xl);
+    background-color: var(--color-offwhite);
+}
+.work-feature {
+    gap: 10px;
+}
+.work-feature .compare-tile {
+    aspect-ratio: 342 / 380;
+}
+.work-feature .video-card {
+    height: 84px;
+    aspect-ratio: auto;
+    border-radius: 20px;
+    background-color: var(--color-primary);
+}
+.work-feature .video-card .video-card__poster {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border-radius: 14px;
+}
+.work-feature .video-card .video-card__shade {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 10px 16px 10px 86px;
+    background: none;
+}
+.work-feature .video-card .video-card__top {
+    display: none;
+}
+.work-feature .video-card .video-card__play {
+    position: absolute;
+    top: 26px;
+    left: 26px;
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+    box-shadow: none;
+}
+.work-feature .video-card .video-card__play .icon {
+    width: 14px;
+    height: 14px;
+}
+.work-feature .video-card .video-card__caption {
+    gap: 2px;
+    min-width: 0;
+}
+.work-feature .video-card .video-card__title {
+    overflow: hidden;
+    font-size: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.work-feature .video-card .video-card__meta {
+    overflow: hidden;
+    font-size: 1.3rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.work-feature .compare-tile__frame {
+    position: absolute;
+    inset: 0;
+}
+.work-feature .compare-tile__img,
+.work-feature .compare-tile__img img,
+.work-feature .video-card__poster,
+.work-feature .video-card__poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.work-feature .compare-tile__before,
+.work-feature .video-card__shade {
+    position: absolute;
+    inset: 0;
+}
+.work-feature .compare-tile__before {
+    clip-path: inset(0 calc(100% - var(--position, 50%)) 0 0);
+}
+/* "Drag to compare", bottom right of the tile. */
+.work-feature__drag {
+    position: absolute;
+    right: var(--space-md);
+    bottom: var(--space-md);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xsm);
+    padding: 8px 16px;
+    border-radius: var(--round-pill);
+    background-color: color-mix(in srgb, var(--color-primary) 85%, transparent);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-white);
+    pointer-events: none;
+}
+@media (min-width: 768px) {
+    /* Our work: the video is an upright card beside or under the tile again. */
+    .work-feature {
+        gap: var(--space-md);
+    }
+    .work-feature .compare-tile {
+        aspect-ratio: 4 / 5;
+    }
+    .work-feature .video-card {
+        height: auto;
+        aspect-ratio: 340 / 500;
+        border-radius: var(--round-xl);
+    }
+    .work-feature .video-card .video-card__poster {
+        position: static;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+    .work-feature .video-card .video-card__shade {
+        flex-direction: column;
+        justify-content: space-between;
+        padding: var(--space-sm);
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--color-dark) 20%, transparent) 0%,
+            transparent 30%,
+            transparent 50%,
+            color-mix(in srgb, var(--color-dark) 88%, transparent) 100%
+        );
+    }
+    .work-feature .video-card .video-card__top {
+        display: flex;
+    }
+    .work-feature .video-card .video-card__play {
+        position: static;
+        width: 64px;
+        height: 64px;
+        border-width: 4px;
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--color-dark) 35%, transparent);
+    }
+    .work-feature .video-card .video-card__play .icon {
+        width: 24px;
+        height: 24px;
+    }
+    .work-feature .video-card .video-card__caption {
+        gap: 4px;
+    }
+    .work-feature .video-card .video-card__title,
+    .work-feature .video-card .video-card__meta {
+        overflow: visible;
+        white-space: normal;
+    }
+    .work-feature .video-card .video-card__title {
+        font-size: 1.7rem;
+    }
+    .work-feature .video-card .video-card__meta {
+        font-size: var(--fs-xsm);
+    }
+}
+@media (min-width: 1200px) {
+    .work-feature {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+    /* Our work: "Denver homes we've cleaned," stays on one line, running into the gap as the design draws it. */
+    .page-hero:has(.work-feature) .page-hero__content {
+        min-width: 0;
+    }
+    .page-hero:has(.work-feature) .page-hero__line {
+        white-space: nowrap;
+    }
+    .work-feature .compare-tile,
+    .work-feature .video-card {
+        aspect-ratio: auto;
+        height: 500px;
+        border-radius: 28px;
+    }
+}

@@ -1,0 +1,329 @@
+---
+import areasStyle from "../../styles/pages/areas/areas.scss?url";
+import Layout from "../../layout/Layout.astro";
+import AreaMap from "../../components/AreaMap.astro";
+import Badge from "../../components/Badge.astro";
+import Faq from "../../components/Faq.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import Guarantee from "../../components/Guarantee.astro";
+import PageHero from "../../components/PageHero.astro";
+import Reviews from "../../components/Reviews.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import Icon from "../../components/Svg.astro";
+import ZipCheck from "../../components/ZipCheck.astro";
+import { publicSite } from "../../data/client.js";
+import { areaNote, areaPages, areaPath, baseFor, serviceAreas, slugify } from "../../trade/data/areas.js";
+import { areaPage as copy } from "../../trade/data/area-page.js";
+import { questionsFor } from "../../trade/data/questions.js";
+import { reviewsFor } from "../../trade/data/reviews.js";
+import { lowestPrice, services } from "../../trade/data/services.js";
+import { finalCta } from "../../trade/data/sections.js";
+import summaryCriticalCss from "../../styles/pages/sections/critical/summary.css?raw";
+import zipCheckCriticalCss from "../../styles/pages/sections/critical/zip-check.css?raw";
+import serviceGridCriticalUrl from "../../styles/pages/sections/critical/service-grid.css?url";
+
+// One page per city entry with a `page` in src/trade/data/areas.js (not the home city): adding one adds a page.
+export function getStaticPaths() {
+    return areaPages.map((entry) => ({ params: { slug: slugify(entry.city) }, props: { entry } }));
+}
+
+type Entry = (typeof areaPages)[number];
+const { entry } = Astro.props as { entry: Entry };
+const { city, page } = entry;
+const drive = page.drive ?? baseFor(city)?.drive ?? "";
+
+// Fills the {words} in the shared copy for this city.
+const words: Record<string, string> = {
+    city,
+    region: publicSite.region,
+    home: publicSite.city,
+    area: publicSite.areaName,
+    brand: publicSite.name,
+    drive,
+    // The lowest "from" price of any service, for {from} in the city's description.
+    from: lowestPrice,
+};
+const fill = (text: string, extra: Record<string, string | number> = {}) =>
+    text.replace(/\{(\w+)\}/g, (match, key) => String(extra[key] ?? words[key] ?? match));
+
+// Title under about 60 characters: the brand shortens to its first word when the full name is too long.
+const fullTitle = fill(copy.seo.title);
+const title = fullTitle.length > 60 ? fill(copy.seo.title, { brand: publicSite.name.split(" ")[0] }) : fullTitle;
+const description = fill(page.description);
+const crumbs = [copy.breadcrumbParent, { label: city }];
+
+// The hero photo is the city's photo, the one on its areas overview card.
+const photos = import.meta.glob<{ default: ImageMetadata }>("../../trade/images/areas/*.jpg", { eager: true });
+const heroImage = photos[`../../trade/images/areas/${entry.image}.jpg`]?.default;
+if (!heroImage) throw new Error(`Missing city photo trades/<trade>/images/areas/${entry.image}.jpg`);
+
+// Reviews from this city first, then from its nearby cities (closest first), then any others.
+const reviewWall = 8;
+const nearbyCities = page.nearby.cities.map((item) => item.city);
+const cityReviews = [
+    ...reviewsFor({ city }),
+    ...nearbyCities.flatMap((name) => reviewsFor({ city: name })),
+    ...reviewsFor().filter((review) => review.city !== city && !nearbyCities.includes(review.city)),
+].slice(0, reviewWall);
+// The side card's faces: the first three reviewers from this city.
+const faces = reviewsFor({ city }).slice(0, 3).map((review) => review.initials);
+
+// Every ZIP code the ZIP check accepts for this city, ranges written out.
+const zipEntry = serviceAreas.zip.codes.find((item) => item.city === city);
+const zips = (zipEntry?.zips ?? []).flatMap((value) =>
+    Array.isArray(value) ? Array.from({ length: value[1] - value[0] + 1 }, (_, index) => value[0] + index) : [value],
+);
+
+const questions = questionsFor(`area:${city}`);
+
+// Nearby: the neighbouring area pages, the home city (the homepage) and all areas.
+const homeCity = publicSite.city;
+const nearby = page.nearby.cities.map((item) => ({
+    href: areaPath(item.city),
+    home: item.city === homeCity,
+    label: fill(copy.nearby.link, { city: item.city }),
+    note: [item.city === homeCity ? copy.nearby.homeNote : areaNote(item.city), fill(copy.nearby.drive, { drive: item.drive })]
+        .filter(Boolean)
+        .join(" · "),
+}));
+
+// Structured data: house cleaning offered in this city, and its questions.
+const pageUrl = new URL(areaPath(city), publicSite.websiteUrl).href;
+const serviceSchema = {
+    "@type": "Service",
+    "@id": `${pageUrl}#service`,
+    name: fill(copy.hero.title) + " " + fill(copy.hero.accent),
+    serviceType: "House cleaning",
+    description,
+    url: pageUrl,
+    image: new URL(heroImage.src, publicSite.websiteUrl).href,
+    provider: { "@id": `${publicSite.websiteUrl}/#business` },
+    areaServed: { "@type": "City", name: city, containedInPlace: { "@type": "State", name: publicSite.region } },
+};
+const faqSchema = questions.length
+    ? {
+          "@type": "FAQPage",
+          "@id": `${pageUrl}#faq`,
+          mainEntity: questions.map((question) => ({
+              "@type": "Question",
+              name: question.question,
+              acceptedAnswer: { "@type": "Answer", text: question.answer },
+          })),
+      }
+    : undefined;
+---
+
+<Layout
+    critical={[summaryCriticalCss, zipCheckCriticalCss]}
+    criticalLater={[serviceGridCriticalUrl]}
+    title={title}
+    description={description}
+    breadcrumbs={crumbs}
+    schema={[serviceSchema, ...(faqSchema ? [faqSchema] : [])]}
+>
+    <PageHero
+        variant="photo"
+        crumbs={crumbs}
+        eyebrow={fill(copy.hero.eyebrow)}
+        title={fill(copy.hero.title)}
+        accent={fill(copy.hero.accent)}
+        description={page.hero}
+        image={heroImage}
+        imageAlt={fill(copy.hero.photoAlt)}
+    >
+        <div slot="side" class="summary summary--area" role="group" aria-labelledby="coverage-heading">
+            <div class="summary__price">
+                <div class="summary__top">
+                    <p class="summary__kicker">{fill(copy.card.kicker)}</p>
+                    <span class="summary__icon" aria-hidden="true">
+                        <Icon name="map-pin" src="abovethefold" size={18} />
+                    </span>
+                </div>
+                <h2 id="coverage-heading" class="summary__heading">
+                    <span class="summary__heading-line">{copy.card.title}</span>
+                    <span class="marked-text">{copy.card.accent}</span>
+                </h2>
+                <p class="summary__caption">{copy.card.description}</p>
+            </div>
+            <ZipCheck id="area-zip" copy={copy.card.zip} class="summary__check" />
+            <p class="summary__week">
+                {
+                    faces.length > 0 && (
+                        <span class="summary__faces" aria-hidden="true">
+                            {faces.map((initials) => (
+                                <span class="summary__face">{initials}</span>
+                            ))}
+                        </span>
+                    )
+                }
+                <span class="summary__week-text">
+                    <strong class="summary__week-count">{fill(copy.card.week, { count: page.homes })}</strong>
+                    {fill(copy.card.where, { list: entry.neighbourhoods.slice(0, 2).join(", ") })}
+                </span>
+            </p>
+            <ul class="summary__meta">
+                {
+                    copy.card.facts.map((fact) => (
+                        <li class="summary__fact">
+                            <Icon name={fact.icon} src="abovethefold" size={15} />
+                            {fill(fact.label)}
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </PageHero>
+
+    <section id="local" class="local" aria-labelledby="local-heading">
+        <div class="local__wrapper container">
+            <div class="local__content">
+                <Badge title={fill(copy.intro.eyebrow)} />
+                <h2 id="local-heading" class="local__title">
+                    <span class="local__line">{copy.intro.title}</span>
+                    <span class="marked-text">{fill(copy.intro.accent)}</span>
+                </h2>
+                <div class="local__text">
+                    {page.intro.slice(0, 1).map((text) => <p class="local__desc">{text}</p>)}
+                    {
+                        page.intro.slice(1).map((text) => (
+                            <p class="local__desc local__note">
+                                <span class="local__note-icon" aria-hidden="true">
+                                    <Icon name="car" size={19} />
+                                </span>
+                                <span>{text}</span>
+                            </p>
+                        ))
+                    }
+                </div>
+                <div class="local__group">
+                    <h3 class="local__label">{copy.intro.neighbourhoods}</h3>
+                    <ul class="local__chips">
+                        {
+                            entry.neighbourhoods.map((name) => (
+                                <li class="local__chip">
+                                    <Icon name="map-pin" size={15} />
+                                    {name}
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+                {
+                    zips.length > 0 && (
+                        <div class="local__group">
+                            <h3 class="local__label">{copy.intro.zips}</h3>
+                            <p class="local__zips">{zips.join(" · ")}</p>
+                        </div>
+                    )
+                }
+            </div>
+            <AreaMap
+                class="local__map"
+                places={entry.neighbourhoods}
+                center={fill(copy.hero.accent)}
+                label={fill(copy.intro.mapLabel)}
+            />
+        </div>
+    </section>
+
+    <section id="all-services" class="service-grid" aria-labelledby="service-grid-heading">
+        <div class="service-grid__wrapper container">
+            <div class="service-grid__head">
+                <div class="service-grid__intro">
+                    <Badge title={fill(copy.services.eyebrow)} />
+                    <h2 id="service-grid-heading" class="service-grid__title">
+                        <span class="service-grid__line">{copy.services.title}</span>
+                        <span class="marked-text">{fill(copy.services.accent)}</span>
+                    </h2>
+                </div>
+                <div class="service-grid__aside">
+                    <p class="service-grid__desc">{fill(copy.services.description)}</p>
+                    <a class="service-grid__link" href={copy.services.link.href}>
+                        {copy.services.link.label}
+                        <Icon name="arrow-right" src="abovethefold" size={16} />
+                    </a>
+                </div>
+            </div>
+            <ul class="service-grid__list">
+                {
+                    services.items.map((item) => (
+                        <li class="service-grid__item">
+                            <ServiceCard item={item} linkSuffix={fill(" in {city}")} short row />
+                        </li>
+                    ))
+                }
+            </ul>
+            <a class="service-grid__more service-grid__more--plain" href={copy.services.link.href}>
+                {copy.services.link.label}
+                <Icon name="arrow-right" src="abovethefold" size={16} />
+            </a>
+        </div>
+    </section>
+
+    {
+        cityReviews.length > 0 && (
+            <Reviews
+                copy={{ title: copy.reviews.title, accent: fill(copy.reviews.accent), titleEnd: copy.reviews.titleEnd }}
+                items={cityReviews}
+            />
+        )
+    }
+
+    <Guarantee onWhite />
+
+    {questions.length > 0 && <Faq copy={{ title: fill(copy.faq.title), accent: copy.faq.accent }} items={questions} />}
+
+    <section id="nearby" class="nearby" aria-labelledby="nearby-heading">
+        <div class="nearby__wrapper container">
+            <div class="nearby__head">
+                <Badge title={copy.nearby.eyebrow} />
+                <h2 id="nearby-heading" class="nearby__title">
+                    <span class="nearby__line">{copy.nearby.title}</span>
+                    <span class="marked-text">{fill(copy.nearby.accent)}</span>
+                </h2>
+                <p class="nearby__desc">{page.nearby.description}</p>
+            </div>
+            <ul class="nearby__list" aria-label={fill(copy.nearby.listLabel)}>
+                {
+                    nearby.map((area) => (
+                        <li>
+                            <a class="area-link area-link--plain" href={area.href}>
+                                <span class="area-link__icon" aria-hidden="true">
+                                    <Icon name="map-pin" size={18} />
+                                </span>
+                                <span class="area-link__text">
+                                    <span class="area-link__label">{area.label}</span>
+                                    <span class="area-link__note">{area.note}</span>
+                                </span>
+                                <Icon name="arrow-up-right" src="abovethefold" size={16} className="area-link__arrow" />
+                            </a>
+                        </li>
+                    ))
+                }
+                <li>
+                    <a class="area-link area-link--plain area-link--home" href={copy.breadcrumbParent.href}>
+                        <span class="area-link__icon" aria-hidden="true">
+                            <Icon name="map-pin" size={18} />
+                        </span>
+                        <span class="area-link__text">
+                            <span class="area-link__label">{copy.nearby.all}</span>
+                            <span class="area-link__note">
+                                {fill(copy.nearby.allNote, { count: serviceAreas.cities.length })}
+                            </span>
+                        </span>
+                        <Icon name="arrow-up-right" src="abovethefold" size={16} className="area-link__arrow" />
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <FinalCta copy={{ ...finalCta, title: fill(copy.finalCta.title) }} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={areasStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={areasStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

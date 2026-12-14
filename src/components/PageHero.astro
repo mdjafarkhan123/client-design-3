@@ -1,0 +1,163 @@
+---
+import { Picture } from "astro:assets";
+import Badge from "./Badge.astro";
+import Breadcrumbs, { type Crumb } from "./Breadcrumbs.astro";
+import Button from "./Button.astro";
+import Rating from "./Rating.astro";
+import Icon from "./Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { pageHero, rating } from "../trade/data/site.js";
+
+// Opens every inner page. "photo": selling pages (service, area), a dark card over a photo with proof and a
+// side card (`side` slot). "plain": company and reading pages, a white card with the buttons on the right and
+// an optional row below (`bottom` slot). A plain hero may swap its buttons for other controls (`actions` slot,
+// the areas overview's ZIP check). The h1 reads `title`, then `line2` and the accent words on line two.
+interface Props {
+    variant?: "photo" | "plain";
+    crumbs: Crumb[];
+    eyebrow: string;
+    title: string;
+    line2?: string;
+    accent?: string;
+    description: string;
+    /** Photo variant: the background photo and its alt text. */
+    image?: ImageMetadata;
+    imageAlt?: string;
+    /** Pre-selects this service in the quote form (a quoteForm service value). */
+    service?: string;
+    /** Button labels; default to the shared ones. */
+    cta?: string;
+    call?: string;
+}
+const {
+    variant = "plain",
+    crumbs,
+    eyebrow,
+    title,
+    line2,
+    accent,
+    description,
+    image,
+    imageAlt = "",
+    service,
+    cta = pageHero.cta,
+    call,
+} = Astro.props;
+const photo = variant === "photo";
+const hasSide = Astro.slots.has("side");
+const hasBottom = Astro.slots.has("bottom");
+const hasActions = Astro.slots.has("actions");
+// Balanced lines may break at a hyphen ("move-/out"), so hyphenated words are kept whole.
+const titleParts = String(title).split(/(\S+-\S+)/).filter(Boolean);
+---
+
+<section id="page-hero" class:list={["page-hero", `page-hero--${variant}`]} aria-labelledby="page-hero-heading">
+    <div class="page-hero__card">
+        {
+            photo && image && (
+                <Picture
+                    class="page-hero__img"
+                    pictureAttributes={{ class: "page-hero__media" }}
+                    src={image}
+                    alt={imageAlt}
+                    widths={[800, 1400, 2000]}
+                    sizes="(min-width: 1440px) 1400px, 100vw"
+                    formats={["avif", "webp"]}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                />
+            )
+        }
+
+        <div class="page-hero__wrapper container">
+            <div class="page-hero__main">
+                <div class="page-hero__content">
+                    <Breadcrumbs items={crumbs} tone={photo ? "light" : "dark"} />
+                    <Badge title={eyebrow} tone={photo ? "dark" : "light"} />
+                    <h1 id="page-hero-heading" class="page-hero__title">
+                        <span class="page-hero__line">{titleParts.map((part) => (part.includes("-") ? <span class="page-hero__word">{part}</span> : part))}</span>
+                        {/* The lines are blocks; this space keeps the heading's text "in Denver", not "inDenver". */}
+                        {" "}
+                        {
+                            (line2 || accent) && (
+                                <span class="page-hero__line">
+                                    {line2}
+                                    {line2 && accent && " "}
+                                    {accent && <span class="marked-text page-hero__accent">{accent}</span>}
+                                </span>
+                            )
+                        }
+                    </h1>
+                    {photo && <p class="page-hero__desc">{description}</p>}
+                    {
+                        photo && (
+                            <div class="page-hero__actions">
+                                <Button title={cta} link={contactLinks.quote} quote service={service} />
+                                <Button
+                                    title={call ?? pageHero.call}
+                                    link={contactLinks.tel}
+                                    variant="ghost-light"
+                                    icon="phone"
+                                />
+                            </div>
+                        )
+                    }
+                    {
+                        photo && (
+                            <div class="page-hero__proof">
+                                <Rating google tone="light" text={rating.reviews} textShort={String(publicSite.rating.count)} />
+                                <ul class="page-hero__badges">
+                                    {pageHero.proof.map((item) => (
+                                        <li class="page-hero__badge">
+                                            <Icon name={item.icon} src="abovethefold" size={18} />
+                                            {item.label}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )
+                    }
+                </div>
+
+                {
+                    !photo && (
+                        <div class="page-hero__aside">
+                            <p class="page-hero__desc">{description}</p>
+                            {hasActions ? (
+                                <slot name="actions" />
+                            ) : (
+                                <div class="page-hero__actions">
+                                    <Button title={cta} link={contactLinks.quote} quote service={service} />
+                                    <Button
+                                        title={call ?? pageHero.callShort}
+                                        phoneTitle={call ? undefined : pageHero.call}
+                                        link={contactLinks.tel}
+                                        variant="outline"
+                                        icon="phone"
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    )
+                }
+
+                {
+                    photo && hasSide && (
+                        <div class="page-hero__side">
+                            <slot name="side" />
+                        </div>
+                    )
+                }
+            </div>
+
+            {
+                !photo && hasBottom && (
+                    <div class="page-hero__bottom">
+                        <slot name="bottom" />
+                    </div>
+                )
+            }
+        </div>
+    </div>
+</section>

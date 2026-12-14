@@ -1,0 +1,152 @@
+---
+import { photo } from "../assets/media";
+import { Picture } from "astro:assets";
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { beforeAfter } from "../trade/data/sections.js";
+
+// Before & after: drag to compare, with a list of homes beside it. Used on each service page (that service's
+// jobs, from trades/<trade>/data/jobs.js). beforeafter.js drags the split (pointer or the range input's arrow keys)
+// and switches homes; without scripts the first home shows at a fixed 50% split.
+// `before` and `after` are photo paths under src/assets/images/ without ".jpg" (a job's pair in trades/<trade>/data/jobs.js).
+interface Case {
+    before: string;
+    after: string;
+    title: string;
+    tab: string;
+    meta: string[];
+    service: string;
+    cta: string;
+    alt: { before: string; after: string };
+}
+interface Props {
+    copy: {
+        eyebrow: string;
+        title: string;
+        accent: string;
+        titleEnd: string;
+        description: string;
+    } & Partial<typeof beforeAfter>;
+    cases: Case[];
+    /** A text link beside the button, e.g. to the Our work page. */
+    link?: { label: string; href: string };
+}
+const { cases, link } = Astro.props;
+const copy = { ...beforeAfter, ...Astro.props.copy };
+
+const caseMeta = (item: Case) => item.meta.join(" · ");
+const caption = (item: Case) => `${item.title} · ${item.meta.slice(1).join(" · ")}`;
+const [first] = cases;
+const sizes = "(min-width: 1200px) 740px, (min-width: 992px) 55vw, calc(100vw - 32px)";
+---
+
+<section id="results" class="results" aria-labelledby="results-heading">
+    <div class="results__wrapper container">
+        <div class="results__head">
+            <Badge title={copy.eyebrow} />
+            <h2 id="results-heading" class="results__title">
+                {copy.title} <span class="marked-text">{copy.accent}</span>{" "}
+                {copy.titleEnd}
+            </h2>
+            <p class="results__desc">{copy.description}</p>
+        </div>
+
+        <div class="results__compare" data-compare>
+            {
+                cases.map((item, index) => (
+                    <div class="results__pair" data-compare-pair hidden={index > 0}>
+                        <Picture
+                            class="results__img"
+                            src={photo(item.after)}
+                            alt={item.alt.after}
+                            widths={[400, 800, 1200]}
+                            sizes={sizes}
+                            formats={["avif", "webp"]}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <div class="results__before">
+                            <Picture
+                                class="results__img"
+                                src={photo(item.before)}
+                                alt={item.alt.before}
+                                widths={[400, 800, 1200]}
+                                sizes={sizes}
+                                formats={["avif", "webp"]}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </div>
+                    </div>
+                ))
+            }
+            <span class="results__tag results__tag--before" aria-hidden="true">{copy.before}</span>
+            <span class="results__tag results__tag--after" aria-hidden="true">{copy.after}</span>
+            <span class="results__handle" aria-hidden="true">
+                <Icon name="chevrons-left-right" size={24} />
+            </span>
+            <input
+                class="results__range"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label={copy.sliderLabel}
+                data-compare-range
+                hidden
+            />
+        </div>
+
+        <div class="results__panel">
+            {
+                cases.length > 1 && (
+                    <div class="results__cases" role="group" aria-label={copy.casesLabel} data-compare-cases hidden>
+                        {cases.map((item, index) => (
+                            <button
+                                class="results__case"
+                                type="button"
+                                aria-pressed={index === 0 ? "true" : "false"}
+                                data-case={index}
+                                data-case-service={item.service}
+                                data-case-cta={item.cta}
+                                data-case-meta={caption(item)}
+                            >
+                                <span class="results__case-text">
+                                    <span class="results__case-title">
+                                        <span class="text-long">{item.title}</span>
+                                        <span class="text-short">{item.tab}</span>
+                                    </span>
+                                    <span class="results__case-meta">{caseMeta(item)}</span>
+                                </span>
+                                <Icon name="arrow-right" size={18} />
+                            </button>
+                        ))}
+                    </div>
+                )
+            }
+            <p class="results__meta" data-compare-meta>
+                {caption(first)}
+            </p>
+            <div class="results__actions">
+                <Button
+                    title={first.cta}
+                    link={contactLinks.quote}
+                    variant="secondary"
+                    quote
+                    service={first.service}
+                    class="results__cta"
+                />
+                {
+                    link && (
+                        <a class="results__link" href={link.href}>
+                            {link.label}
+                            <Icon name="arrow-right" src="abovethefold" size={16} />
+                        </a>
+                    )
+                }
+            </div>
+        </div>
+    </div>
+</section>

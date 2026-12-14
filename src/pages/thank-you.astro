@@ -1,0 +1,222 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import thankYouStyle from "../styles/pages/thank-you/thank-you.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import PostCard from "../components/PostCard.astro";
+import Icon from "../components/Svg.astro";
+import { publicSite } from "../data/client.js";
+import { thankYouPage as copy } from "../trade/data/thank-you.js";
+import OwnerPhoto from "../trade/images/about/avatar.jpg";
+import thankYouCriticalCss from "../styles/pages/thank-you/critical.css?raw";
+
+// Where the quote form sends the visitor after a lead is sent. Not in Google (noindex, left out of the
+// sitemap in astro.config.mjs). thankyou.js swaps in the visitor's name and contact way.
+const { hero, next, wait } = copy;
+
+const allPosts = await getCollection("blog");
+const posts = wait.posts.map((id) => {
+    const post = allPosts.find((entry) => entry.id === id);
+    if (!post) throw new Error(`thank-you.js wait.posts: no article trades/<trade>/blog/${id}.md`);
+    return post;
+});
+
+const fill = (text: string, values: Record<string, string | number>) =>
+    Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
+
+// The proof line under the articles: Google, then Facebook when the client has it.
+const ratings = [
+    { key: "google", icon: "google-g", text: wait.google, accessible: wait.googleAccessible, ...publicSite.rating },
+    {
+        key: "facebook",
+        icon: "logo-facebook",
+        text: wait.facebook,
+        accessible: wait.facebookAccessible,
+        ...publicSite.facebookRating,
+    },
+].filter((item) => item.count);
+const total = Math.floor(ratings.reduce((sum, item) => sum + item.count, 0) / 100) * 100;
+---
+
+<Layout critical={[thankYouCriticalCss]} title={copy.seo.title} description={copy.seo.description} robots="noindex, follow">
+    <section id="thanks" class="thanks" aria-labelledby="thanks-heading" data-thanks>
+        <div class="thanks__wrapper container">
+            <div class="thanks__intro">
+                <span class="thanks__mark" aria-hidden="true">
+                    <span class="thanks__tick">
+                        <Icon name="check" src="abovethefold" size={40} />
+                    </span>
+                </span>
+                <Badge title={hero.eyebrow} />
+                <h1 id="thanks-heading" class="thanks__title">
+                    <span
+                        class="thanks__line"
+                        data-thanks-title={hero.title}
+                    >
+                        {hero.titleFallback}
+                    </span>
+                    <span class="thanks__line thanks__line--small">
+                        {hero.line2} <span class="marked-text">{hero.accent}</span>
+                    </span>
+                </h1>
+                <p
+                    class="thanks__desc"
+                    data-thanks-body
+                    data-text={hero.body.text}
+                    data-email={hero.body.email}
+                >
+                    {hero.body.general}
+                </p>
+            </div>
+
+            <div class="next-steps">
+                <div class="next-steps__head">
+                    <h2 class="next-steps__title">{next.title}</h2>
+                    <p class="next-steps__live">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <span>
+                            {next.live}<span data-thanks-sent hidden>{next.liveTime}</span>
+                        </span>
+                    </p>
+                </div>
+
+                <ol class="next-steps__list">
+                    {
+                        next.steps.map((step, index) => {
+                            const number = index + 1;
+                            const state =
+                                number < next.current ? "done" : number === next.current ? "current" : "todo";
+                            return (
+                                <li
+                                    class:list={["next-steps__item", `next-steps__item--${state}`]}
+                                    aria-current={state === "current" ? "step" : undefined}
+                                >
+                                    <span class="next-steps__rail" aria-hidden="true">
+                                        <span class="next-steps__mark">
+                                            {state === "done" ? (
+                                                <Icon name="check" src="abovethefold" size={18} />
+                                            ) : state === "current" ? (
+                                                <Icon name="message-circle" src="abovethefold" size={18} />
+                                            ) : (
+                                                number
+                                            )}
+                                        </span>
+                                    </span>
+                                    <span class="next-steps__text">
+                                        <strong
+                                            class="next-steps__name"
+                                            data-thanks-email={step.titleEmail}
+                                        >
+                                            {step.title}
+                                        </strong>
+                                        <span
+                                            class="next-steps__desc"
+                                            data-thanks-sent-text={step.descriptionSent}
+                                            data-thanks-email={step.descriptionEmail}
+                                        >
+                                            {step.description}
+                                        </span>
+                                    </span>
+                                </li>
+                            );
+                        })
+                    }
+                </ol>
+
+                <div class="next-steps__foot">
+                    <figure class="next-steps__owner">
+                        <Image
+                            class="next-steps__avatar"
+                            src={OwnerPhoto}
+                            alt=""
+                            width={48}
+                            height={48}
+                            densities={[1, 2]}
+                            loading="lazy"
+                        />
+                        <figcaption class="next-steps__note">
+                            <q class="next-steps__quote" data-thanks-email={next.owner.quoteEmail}>
+                                {next.owner.quote}
+                            </q>
+                            <span class="next-steps__owner-name">{next.owner.name}</span>
+                        </figcaption>
+                    </figure>
+                    <div class="next-steps__urgent">
+                        <p class="next-steps__urgent-text">
+                            <strong>{next.urgent.title}</strong>
+                            {next.urgent.description}
+                        </p>
+                        <Button title={next.urgent.call} link={next.urgent.link} variant="outline" icon="phone" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="while-you-wait" class="wait" aria-labelledby="wait-heading">
+        <div class="wait__wrapper container">
+            <div class="wait__head">
+                <Badge title={wait.eyebrow} />
+                <h2 id="wait-heading" class="wait__title">
+                    {wait.title} <span class="marked-text">{wait.accent}</span>
+                </h2>
+                <p class="wait__desc">{wait.description}</p>
+            </div>
+
+            <div class="wait__posts">
+                {
+                    posts.map((post, index) => (
+                        <>
+                            <PostCard
+                                post={post}
+                                widths={[400, 800]}
+                                sizes="(min-width: 992px) 380px, calc(100vw - 32px)"
+                                class={index > 0 ? "wait__post--wide" : undefined}
+                            />
+                            {index > 0 && <PostCard post={post} variant="row" class="wait__post--row" />}
+                        </>
+                    ))
+                }
+            </div>
+
+            <div class="wait__proof">
+                <ul class="wait__ratings" role="list" aria-label={wait.proofLabel}>
+                    {
+                        ratings.map((item) => (
+                            <li class="wait__rating">
+                                <span class="visually-hidden">
+                                    {fill(item.accessible, { score: item.value, count: item.count })}
+                                </span>
+                                <span class:list={["wait__logo", `wait__logo--${item.key}`]} aria-hidden="true">
+                                    <Icon name={item.icon} src="abovethefold" size={item.key === "google" ? 20 : 36} />
+                                </span>
+                                <span class="wait__score" aria-hidden="true">
+                                    {item.value}
+                                </span>
+                                <span class="wait__meta" aria-hidden="true">
+                                    <span class="wait__stars">
+                                        {Array.from({ length: 5 }, () => (
+                                            <Icon name="star-filled" src="abovethefold" size={13} />
+                                        ))}
+                                    </span>
+                                    {fill(item.text, { count: item.count })}
+                                </span>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <a class="wait__all" href={wait.all.href}>
+                    {fill(wait.all.label, { total })}
+                    <Icon name="arrow-right" src="abovethefold" size={16} />
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={thankYouStyle} media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href={thankYouStyle} /></noscript>
+    </Fragment>
+</Layout>

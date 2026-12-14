@@ -1,0 +1,81 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { articlePage } from "../trade/data/blog.js";
+
+// An article's text (blog.md § Article page), passed in as the rendered Markdown:
+//     <ArticleText><Content /></ArticleText>
+// Writers add nothing to their Markdown; this component reads what Markdown already gives and:
+// - puts the dark quote box before the middle `h2` (before the third of five), or after the text when there are none;
+// - turns a paragraph starting "Tip:" into a tip box with a light-bulb icon;
+// - turns an image with a title (![alt](photo.jpg "Caption")) into a photo with that caption;
+// - lets wide tables scroll sideways on phones instead of the whole page.
+// The first paragraph is the lead, styled larger (blog.scss).
+const { inlineCta, tableLabel } = articlePage;
+
+const raw = await Astro.slots.render("default");
+
+const html = raw
+    // Captioned photos: Markdown wraps an image alone in a paragraph.
+    .replace(/<p>\s*(<img\b[^>]*?\btitle="([^"]*)"[^>]*>)\s*<\/p>/g, (match, img: string, caption: string) => {
+        const image = img.replace(/\s*\btitle="[^"]*"/, "");
+        return `<figure class="article-text__figure">${image}<figcaption class="article-text__caption">${caption}</figcaption></figure>`;
+    })
+    .replace(
+        /<table>/g,
+        `<div class="article-text__table" role="region" tabindex="0" aria-label="${tableLabel}"><table>`,
+    )
+    .replace(/<\/table>/g, "</table></div>");
+
+// Split into pieces the template renders in order: plain HTML, tips, and the one quote box.
+type Piece = { kind: "html" | "tip"; html: string } | { kind: "cta" };
+const pieces: Piece[] = [];
+
+const headings = [...html.matchAll(/<h2\b/g)].map((match) => match.index ?? 0);
+const ctaAt = headings.length ? headings[Math.floor(headings.length / 2)] : html.length;
+
+const addText = (text: string) => {
+    let rest = text;
+    for (const match of text.matchAll(/<p>\s*Tip:\s*([\s\S]*?)<\/p>/g)) {
+        const [before] = rest.split(match[0], 1);
+        pieces.push({ kind: "html", html: before });
+        pieces.push({ kind: "tip", html: match[1] });
+        rest = rest.slice(before.length + match[0].length);
+    }
+    pieces.push({ kind: "html", html: rest });
+};
+
+addText(html.slice(0, ctaAt));
+pieces.push({ kind: "cta" });
+addText(html.slice(ctaAt));
+---
+
+<div class="article-text">
+    {
+        pieces.map((piece) =>
+            piece.kind === "html" ? (
+                <Fragment set:html={piece.html} />
+            ) : piece.kind === "tip" ? (
+                <p class="article-text__tip">
+                    <Icon name="lightbulb" size={20} />
+                    <span>
+                        <Fragment set:html={`Tip: ${piece.html}`} />
+                    </span>
+                </p>
+            ) : (
+                <aside class="article-cta" aria-labelledby="article-cta-heading">
+                    <div class="article-cta__text">
+                        <p class="article-cta__eyebrow">{inlineCta.eyebrow}</p>
+                        {/* Not a heading: the article's own h2s stay its only outline. */}
+                        <p id="article-cta-heading" class="article-cta__title">
+                            {inlineCta.title}
+                        </p>
+                        <p class="article-cta__desc">{inlineCta.text}</p>
+                    </div>
+                    <Button title={inlineCta.cta} link={contactLinks.quote} quote class="article-cta__btn" />
+                </aside>
+            ),
+        )
+    }
+</div>

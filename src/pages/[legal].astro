@@ -1,0 +1,229 @@
+---
+import type { GetStaticPaths } from "astro";
+import legalStyle from "../styles/pages/legal/legal.scss?url";
+import Layout from "../layout/Layout.astro";
+import Button from "../components/Button.astro";
+import FinalCta from "../components/FinalCta.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { legalPages } from "../trade/data/legal.js";
+import { legalPage as copy } from "../trade/data/legal-page.js";
+import { finalCta } from "../trade/data/sections.js";
+import blogReadingCriticalCss from "../styles/pages/blog/critical-reading.css?raw";
+import legalCriticalCss from "../styles/pages/legal/critical.css?raw";
+
+// The privacy policy and terms of service: one page per entry in legal.js (getting-in-touch.md § Privacy and
+// terms; design.pen "Privacy (Desktop)" iIAcG and "Terms (Desktop)" DR11y). They share the article's reading
+// row: numbered contents and a price card in a sticky rail beside the text.
+export const getStaticPaths = (() => legalPages.map((page) => ({ params: { legal: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+type Item = { text: string; icon?: string; strong?: boolean };
+type Block = string | string[] | { box: { icon: string; label: string; items: Item[] } } | { contact: true };
+interface Props {
+    page: {
+        slug: string;
+        name: string;
+        hero: { title: string; line2?: string; accent?: string; description: string };
+        seo: { description: string };
+        updated: string;
+        effective: string;
+        other: { label: string; href: string };
+        lead: string;
+        sections: { title: string; blocks: Block[] }[];
+    };
+}
+const { page } = Astro.props;
+const { hero, contents, railCard, contact } = copy;
+
+const crumbs = [{ label: page.name }];
+
+// Heading ids from their titles: "Who we share it with" → "who-we-share-it-with".
+const slug = (text: string) =>
+    text
+        .toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+const sections = page.sections.map((section, index) => ({
+    ...section,
+    id: slug(section.title),
+    number: String(index + 1).padStart(2, "0"),
+}));
+
+// Read time from the words on the page, at about 200 words a minute.
+const words = [page.lead, ...page.sections.flatMap((section) => [section.title, ...section.blocks.flatMap((block) => (typeof block === "string" ? block : Array.isArray(block) ? block : "box" in block ? block.box.items.map((item) => item.text) : []))])]
+    .join(" ")
+    .split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 200));
+
+const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const dates = [
+    { icon: "refresh-ccw", label: hero.updated, date: page.updated },
+    { icon: "calendar-check", label: hero.effective, date: page.effective },
+];
+
+const { address } = publicSite;
+const contactItems = [
+    { icon: "mail", label: contact.email, value: publicSite.contact.email, href: contactLinks.mail },
+    { icon: "phone", label: contact.phone, value: publicSite.contact.phone, href: contactLinks.tel },
+    { icon: "map-pin", label: contact.mail, lines: [address.street, `${address.locality}, ${address.region} ${address.postalCode}`] },
+];
+---
+
+<Layout
+    critical={[blogReadingCriticalCss, legalCriticalCss]}
+    title={copy.seo.title.replace("{name}", page.name)}
+    description={page.seo.description}
+    breadcrumbs={crumbs}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={`${hero.eyebrow}${hero.separator}${hero.readTime.replace("{minutes}", String(minutes))}`}
+        title={page.hero.title}
+        line2={page.hero.line2}
+        accent={page.hero.accent}
+        description={page.hero.description}
+    >
+        <div slot="actions" class="legal-meta">
+            <a class="legal-meta__link" href={page.other.href}>
+                {page.other.label}
+                <Icon name="arrow-right" src="abovethefold" size={16} />
+            </a>
+            <ul class="legal-meta__dates" role="list">
+                {
+                    dates.map((item) => (
+                        <li class="legal-meta__date">
+                            <Icon name={item.icon} src="abovethefold" size={14} />
+                            <span>
+                                {item.label} <time datetime={item.date}>{dateLabel(item.date)}</time>
+                            </span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </PageHero>
+
+    <article class="article legal" aria-labelledby="page-hero-heading">
+        <div class="article__wrapper container">
+            <div class="article__card">
+                <div class="article__rail">
+                    <nav class="article-toc" aria-label={contents.label}>
+                        {/* Phones fold the list under "Jump to a section"; from tablet it shows open with its title. */}
+                        <details class="article-toc__fold">
+                            <summary class="article-toc__summary">
+                                <span class="article-toc__heading">
+                                    <span class="article-toc__title">{contents.title}</span>
+                                    <span class="article-toc__jump">{contents.jump.replace("{n}", String(sections.length))}</span>
+                                </span>
+                                <span class="article-toc__chevron" aria-hidden="true">
+                                    <Icon name="chevron-down" src="abovethefold" size={18} />
+                                </span>
+                            </summary>
+                            <ol class="article-toc__list" role="list">
+                                {
+                                    sections.map((section) => (
+                                        <li>
+                                            <a class="article-toc__link" href={`#${section.id}`}>
+                                                <span class="article-toc__number">{section.number}</span>
+                                                {section.title}
+                                            </a>
+                                        </li>
+                                    ))
+                                }
+                            </ol>
+                        </details>
+                    </nav>
+                    <div class="article-ask">
+                        <p class="article-ask__title">{railCard.title}</p>
+                        <p class="article-ask__text">{railCard.text}</p>
+                        <Button title={railCard.cta} link={contactLinks.quote} quote block class="article-ask__btn" />
+                        <a class="article-ask__call" href={contactLinks.tel}>
+                            <Icon name="phone" src="abovethefold" size={16} />
+                            {railCard.call.replace("{phone}", publicSite.contact.phone)}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="article__main">
+                    <div class="article-text legal__text">
+                        <p class="legal__lead">{page.lead}</p>
+                        {
+                            sections.map((section, index) => (
+                                <>
+                                    <h2 id={section.id} class="legal__heading">
+                                        <span class="legal__digit" aria-hidden="true">
+                                            {index + 1}
+                                        </span>
+                                        {section.title}
+                                    </h2>
+                                    {section.blocks.map((block) =>
+                                        typeof block === "string" ? (
+                                            <p set:html={block} />
+                                        ) : Array.isArray(block) ? (
+                                            <ul>
+                                                {block.map((item) => (
+                                                    <li>{item}</li>
+                                                ))}
+                                            </ul>
+                                        ) : "box" in block ? (
+                                            <div class="legal-box">
+                                                <p class="legal-box__label">
+                                                    <Icon name={block.box.icon} size={16} />
+                                                    {block.box.label}
+                                                </p>
+                                                <ul class="legal-box__list" role="list">
+                                                    {block.box.items.map((item) => (
+                                                        <li class:list={["legal-box__item", { "legal-box__item--strong": item.strong }]}>
+                                                            <Icon name={item.icon ?? "check"} src={item.icon && item.icon !== "check" ? "sprite" : "abovethefold"} size={16} />
+                                                            <span>{item.text}</span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ) : (
+                                            <ul class="legal-contact" role="list">
+                                                {contactItems.map((item) => (
+                                                    <li class="legal-contact__item">
+                                                        <span class="legal-contact__label">
+                                                            <Icon name={item.icon} src={item.icon === "phone" ? "abovethefold" : "sprite"} size={14} />
+                                                            {item.label}
+                                                        </span>
+                                                        {item.href ? (
+                                                            <a class="legal-contact__value" href={item.href}>
+                                                                {item.value}
+                                                            </a>
+                                                        ) : (
+                                                            <address class="legal-contact__value">
+                                                                {item.lines?.map((line, i) => (
+                                                                    <>
+                                                                        {i > 0 && <br />}
+                                                                        {line}
+                                                                    </>
+                                                                ))}
+                                                            </address>
+                                                        )}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        ),
+                                    )}
+                                </>
+                            ))
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <FinalCta copy={finalCta} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={legalStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={legalStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

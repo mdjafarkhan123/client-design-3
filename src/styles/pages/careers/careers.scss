@@ -1,0 +1,1007 @@
+@use "../../utils" as *;
+
+// The Careers page (src/pages/careers.astro). Desktop matches design.pen "Careers (Desktop)" `aGX1H`; the base
+// rules follow "Careers (Mobile)" `r5O0P9`, and the stacked desktop look comes back from 768px. The hero and its facts are
+// above the fold, in critical.css (.page-hero, .facts).
+
+// Heading pieces: a first line, then the accent words on their own line.
+%line {
+    display: block;
+}
+
+// Section head: eyebrow and heading on the left, a short note on the right.
+%section-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+
+    @include respond-to("laptop") {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-fluid-xl);
+    }
+}
+
+%section-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+
+%section-note {
+    max-width: 380px;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+}
+
+// Round tinted badge holding an icon.
+%icon-circle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    color: var(--color-tertiary);
+}
+
+/*======== Why work with us: crew photo and quote, then six benefits ========*/
+// Phones: a white section — heading, the photo with its quote, then the benefits as icon rows.
+.perks {
+    // Section, wrapper, photo, content, head, title, description and list: critical.css (on the first screen
+    // of wide screens; the photo is centred against the text column, so its height must be known at once).
+
+    // The quote card's position, width and avatar size: critical.css, so the photo keeps its height and the
+    // card stays below the first screen before this file loads.
+    &__quote {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: var(--space-lg);
+        border-radius: 20px;
+        background-color: var(--color-white);
+        box-shadow: 0 16px 40px rgb(17 27 31 / 0.12);
+    }
+
+    &__words {
+        margin: 0;
+
+        p {
+            font-family: var(--font-heading);
+            font-size: 1.9rem;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            line-height: 1.4;
+            color: var(--color-heading-dark);
+        }
+    }
+
+    &__who {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xsm);
+    }
+
+    &__person {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-heading-dark);
+    }
+
+    &__role {
+        font-size: 1.3rem;
+        line-height: 1.3;
+    }
+
+    @include respond-to("tablet") {
+
+        &__quote {
+            right: var(--space-lg);
+            bottom: var(--space-lg);
+            left: var(--space-lg);
+            gap: var(--space-sm);
+            border-radius: var(--round-lg);
+        }
+    }
+}
+
+// .perk (the benefit rows): critical.css, so the text column has its height before the deferred styles load.
+
+/*======== Open roles: one card per role, then "apply anyway" ========*/
+// Phones: white role cards on the off-white page; from 768px off-white cards on a white section.
+.roles {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        gap: var(--space-lg);
+    }
+
+    &__head {
+        @extend %section-head;
+    }
+
+    &__intro {
+        @extend %section-intro;
+    }
+
+    &__title {
+        line-height: 1.05;
+    }
+
+    &__desc {
+        @extend %section-note;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: 0;
+        list-style: none;
+    }
+
+    @include respond-to("tablet") {
+        background-color: var(--color-white);
+
+        &__wrapper {
+            gap: 56px;
+        }
+    }
+}
+
+.role {
+    display: grid;
+    gap: 14px;
+    align-items: center;
+    padding: 18px;
+    border-radius: 20px;
+    background-color: var(--color-white);
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xsm);
+        min-width: 0;
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2xsm) var(--space-xsm);
+    }
+
+    &__title {
+        font-size: var(--fs-xl);
+        letter-spacing: -0.6px;
+        line-height: 1.2;
+    }
+
+    &__type {
+        padding: 5px 10px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-primary);
+    }
+
+    &__desc {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    // Phones: the three facts in a tinted box.
+    &__meta {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        gap: var(--space-xsm);
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background-color: var(--color-background);
+    }
+
+    &__fact {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 1.1rem;
+        line-height: 1.2;
+
+        .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__value {
+        margin: 0;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--color-heading-dark);
+    }
+
+    &__apply.btn {
+        justify-content: space-between;
+    }
+
+    // No open roles: a plain note before "apply anyway".
+    &--none &__title {
+        font-size: var(--fs-lg);
+    }
+
+    // Apply without a role: outlined, the last row. Phones: icon beside the title, text and button full width.
+    &--anyway {
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 12px;
+        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+        background-color: transparent;
+    }
+
+    &__icon {
+        @extend %icon-circle;
+    }
+
+    &--anyway &__main {
+        display: contents;
+    }
+
+    &--anyway &__title {
+        font-size: var(--fs-lg);
+        letter-spacing: -0.3px;
+    }
+
+    &--anyway &__desc,
+    &__anyway.btn {
+        grid-column: 1 / -1;
+    }
+
+    @include respond-to("tablet") {
+        gap: var(--space-md);
+        padding: var(--space-lg);
+        border-radius: var(--round-lg);
+        background-color: var(--color-background);
+
+        &__type {
+            padding: 4px 10px;
+        }
+
+        &__meta {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            justify-content: normal;
+            gap: var(--space-sm);
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__fact {
+            gap: 6px;
+        }
+
+        &__label {
+            gap: 6px;
+            font-size: 1.3rem;
+            line-height: 1.3;
+        }
+
+        &__value {
+            font-size: var(--fs-base);
+            line-height: 1.3;
+        }
+
+        &__apply.btn,
+        &__anyway.btn {
+            justify-self: start;
+        }
+
+        &--anyway {
+            grid-template-columns: none;
+            border-color: var(--color-border);
+            background-color: var(--color-white);
+        }
+
+        &__icon {
+            width: 44px;
+            height: 44px;
+        }
+
+        &--anyway &__main {
+            display: flex;
+            gap: 4px;
+        }
+
+        &--anyway &__title {
+            font-size: 1.9rem;
+        }
+
+        &--anyway &__desc,
+        &__anyway.btn {
+            grid-column: auto;
+        }
+    }
+
+    @include respond-to("desktop") {
+        grid-template-columns: minmax(0, 1fr) 514px auto;
+        gap: var(--space-xl);
+        padding: 28px var(--space-xl);
+
+        &__meta {
+            gap: var(--space-xl);
+        }
+
+        &__apply.btn,
+        &__anyway.btn {
+            justify-self: end;
+        }
+
+        &--anyway {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: var(--space-md);
+        }
+    }
+}
+
+/*======== How hiring works: five steps on a dark band, then what we look for ========*/
+.hiring {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-primary);
+    color: var(--color-text-white);
+
+    &__wrapper {
+        gap: 28px;
+    }
+
+    &__head {
+        @extend %section-head;
+    }
+
+    &__intro {
+        @extend %section-intro;
+    }
+
+    &__title {
+        line-height: 1.05;
+        color: var(--color-heading-white);
+
+        .marked-text {
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        @extend %section-note;
+        color: var(--color-text-white);
+    }
+
+    &__steps {
+        display: grid;
+        padding: 0;
+        list-style: none;
+
+        @include respond-to("tablet") {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-xl) var(--space-lg);
+        }
+    }
+
+    // Phones: a timeline — the numbers down the left joined by a line, the words beside them.
+    &__step {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: 14px;
+        row-gap: 4px;
+        min-width: 0;
+
+        > :not(.hiring__marker) {
+            grid-column: 2;
+        }
+
+        @include respond-to("tablet") {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-2xsm);
+        }
+    }
+
+    // The number in a ringed circle, then a line on to the next step.
+    &__marker {
+        grid-row: 1 / span 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        &::after {
+            content: "";
+            flex: 1;
+            width: 2px;
+            background-color: var(--color-border-light);
+        }
+
+        @include respond-to("tablet") {
+            flex-direction: row;
+            gap: var(--space-sm);
+            width: 100%;
+            margin-bottom: var(--space-sm);
+
+            &::after {
+                width: auto;
+                height: 1px;
+            }
+        }
+    }
+
+    &__step:last-child &__marker::after {
+        display: none;
+    }
+
+    &__number {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgb(255 255 255 / 0.25);
+        border-radius: var(--round-pill);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-heading-white);
+    }
+
+    &__step--first &__number {
+        border-color: var(--color-accent);
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &__when {
+        padding-top: 4px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        line-height: 1.3;
+        text-transform: uppercase;
+        color: var(--color-accent);
+    }
+
+    &__step-title {
+        font-size: var(--fs-xl);
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+        color: var(--color-heading-white);
+    }
+
+    &__step-text {
+        padding-bottom: var(--space-lg);
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+    }
+
+    &__step:last-child &__step-text {
+        padding-bottom: 0;
+    }
+
+    // What we look for: a translucent panel with two columns of ticks.
+    &__look {
+        display: grid;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid var(--color-border-light);
+        border-radius: 20px;
+        background-color: rgb(255 255 255 / 0.05);
+    }
+
+    &__look-head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+    }
+
+    &__look-title {
+        font-size: 2.2rem;
+        letter-spacing: -0.6px;
+        line-height: 1.2;
+        color: var(--color-heading-white);
+    }
+
+    &__look-text {
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+    }
+
+    &__look-list {
+        display: grid;
+        gap: var(--space-sm) var(--space-xl);
+
+        @include respond-to("tablet") {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &__look-column {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding: 0;
+        list-style: none;
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            gap: 56px;
+        }
+
+        &__number {
+            width: 40px;
+            height: 40px;
+        }
+
+        &__when {
+            padding-top: 0;
+            font-size: 1.2rem;
+        }
+
+        &__step-title {
+            font-size: 2.2rem;
+            line-height: 1.25;
+        }
+
+        &__step-text {
+            padding-bottom: 0;
+            line-height: 1.55;
+        }
+
+        &__look {
+            gap: var(--space-lg);
+            padding: var(--space-xl);
+            border-radius: var(--round-lg);
+        }
+
+        &__look-title {
+            font-size: 2.6rem;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__steps {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: var(--space-sm);
+        }
+
+        &__look {
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: var(--space-fluid-xl);
+            align-items: start;
+            padding: var(--space-3xl);
+        }
+    }
+}
+
+/*======== Apply: why it is quick, beside the job application form ========*/
+.apply {
+    padding-block: var(--space-fluid-2xl);
+
+    // Phones: heading, the form, then the promises and the customer note (the info box opens up).
+    &__wrapper {
+        display: grid;
+        gap: var(--space-lg);
+        align-items: center;
+    }
+
+    &__info {
+        display: contents;
+    }
+
+    &__info > .badge {
+        justify-self: start;
+    }
+
+    .job-form {
+        order: 1;
+    }
+
+    &__checks,
+    &__customer {
+        order: 2;
+    }
+
+    &__title {
+        line-height: 1.05;
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        max-width: 500px;
+        font-size: var(--fs-base);
+        line-height: 1.6;
+    }
+
+    // Mint ticks, as the design draws them.
+    &__checks {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: 0;
+        list-style: none;
+
+        .check-item__tick {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+    }
+
+    // A visitor who wants a cleaner, not a job.
+    &__customer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        width: 100%;
+        max-width: 500px;
+        padding: 14px var(--space-md);
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-md);
+        background-color: var(--color-white);
+        font-size: var(--fs-xsm);
+        line-height: 1.4;
+
+        > .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__quote {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 600;
+        color: var(--color-heading-dark);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            gap: var(--space-fluid-xl);
+        }
+
+        &__info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-lg);
+        }
+
+        &__desc {
+            font-size: 1.7rem;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            grid-template-columns: minmax(0, 584fr) minmax(0, 560fr);
+            gap: 96px;
+        }
+    }
+}
+
+// The job application form: white card on the off-white page.
+.job-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border-radius: var(--round-xl);
+    background-color: var(--color-white);
+    box-shadow: 0 24px 60px rgb(17 27 31 / 0.1);
+    color: var(--color-heading-dark);
+
+    [hidden] {
+        display: none !important;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__title {
+        font-size: var(--fs-xl);
+        letter-spacing: -0.6px;
+        line-height: 1.2;
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    &__desc {
+        font-size: var(--fs-xsm);
+        line-height: 1.5;
+        color: var(--color-text-dark);
+    }
+
+    &__row {
+        display: grid;
+        gap: var(--space-md) var(--space-xsm);
+
+        @include respond-to("mobile-xl") {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xsm);
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    &__input {
+        width: 100%;
+        height: 48px;
+        padding: 0 var(--space-sm);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 8%, transparent);
+        border-radius: var(--round-md);
+        background-color: var(--color-background);
+        font-size: var(--fs-sm);
+        color: var(--color-heading-dark);
+        -webkit-appearance: none;
+        appearance: none;
+        transition:
+            border-color var(--transition),
+            box-shadow var(--transition);
+
+        &::placeholder {
+            color: color-mix(in srgb, var(--color-text-dark) 60%, transparent);
+        }
+
+        &:focus-visible {
+            border-color: var(--color-tertiary);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-tint);
+        }
+
+        &[aria-invalid="true"] {
+            border-color: var(--color-error);
+        }
+    }
+
+    &__error {
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: var(--color-error);
+    }
+
+    // A group of chips: label and hint on one line, then the chips.
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xsm);
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    &__legend {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        width: 100%;
+        padding: 0;
+    }
+
+    &__hint {
+        font-size: 1.2rem;
+        color: var(--color-text-dark);
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xsm);
+    }
+
+    &__chip {
+        position: relative;
+
+        input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
+
+    &__chip-text {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-background);
+        font-size: 1.3rem;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--color-heading-dark);
+        transition:
+            background-color var(--transition),
+            border-color var(--transition),
+            color var(--transition);
+
+        .icon {
+            display: none;
+            color: var(--color-accent);
+        }
+    }
+
+    &__chip:hover &__chip-text {
+        border-color: var(--color-tertiary);
+    }
+
+    &__chip input:checked + &__chip-text {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        font-weight: 600;
+        color: var(--color-white);
+
+        .icon {
+            display: inline-block;
+        }
+    }
+
+    &__chip input:focus-visible + &__chip-text {
+        outline: 2px solid var(--color-tertiary);
+        outline-offset: 2px;
+    }
+
+    &__consent {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-xsm);
+    }
+
+    &__checkbox {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+
+        &[aria-invalid="true"] {
+            outline: 2px solid var(--color-error);
+            outline-offset: 2px;
+        }
+    }
+
+    &__consent-text {
+        font-size: 1.3rem;
+        line-height: 1.55;
+        color: var(--color-text-dark);
+        cursor: pointer;
+
+        a {
+            color: inherit;
+        }
+    }
+
+    &__submit {
+        justify-content: space-between;
+    }
+
+    &__send-error {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-2xsm);
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: var(--color-error);
+
+        .icon {
+            flex: none;
+            margin-top: 1px;
+        }
+    }
+
+    // Shown in place of the form once it is sent.
+    &__done {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+        padding-block: var(--space-xl);
+    }
+
+    &__done-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px var(--space-md);
+        padding: 0;
+        font-size: 1.3rem;
+        color: var(--color-text-dark);
+        list-style: none;
+    }
+
+    &__foot-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("laptop") {
+        padding: var(--space-xl);
+    }
+}

@@ -1,0 +1,174 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { planExtras } from "../trade/data/sections.js";
+import { plans, services } from "../trade/data/services.js";
+
+// The one-time, bi-weekly and weekly plan cards. Used on the homepage, the services overview and the pricing page.
+// Phones and tablets show one plan at a time with a switcher (pricing.js); from 1200px all three sit side by
+// side. Without scripts every plan is listed. `addons` adds the add-on tiles below the cards, `custom` the
+// office and commercial quote banner; both sit beside the cards in the page section, so its gap spaces them.
+// `picker` (services overview, pricing page): phones list the plans as choices instead of the switcher; the chosen
+// plan opens into the dark card with its features and button. `more` adds a link tile after the add-ons on phones.
+interface Props {
+    addons?: boolean;
+    custom?: boolean;
+    picker?: boolean;
+    more?: { title: string; label: string; href: string };
+}
+const { addons = false, custom = false, picker = false, more } = Astro.props;
+const { custom: customCopy } = planExtras;
+---
+
+<div class:list={["plans", { "plans--picker": picker }]}>
+    <div class="plans__switcher" role="group" aria-label={plans.switcherLabel} data-plan-switcher hidden>
+        {
+            plans.items.map((plan, index) => (
+                <button class="plans__tab" type="button" aria-pressed={plan.featured ? "true" : "false"} data-plan={index}>
+                    {plan.tab}
+                    {plan.tabSave && <span class="plans__tab-save">{plan.tabSave}</span>}
+                </button>
+            ))
+        }
+    </div>
+
+    <ul class="plans__list">
+        {
+            plans.items.map((plan) => (
+                <li
+                    class:list={["plan", { "plan--featured": plan.featured }]}
+                    data-plan-card
+                    data-featured={plan.featured ? "" : undefined}
+                >
+                    <article class="plan__card" aria-labelledby={`plan-${plan.frequency}`}>
+                        {picker && (
+                            <button class="plan__pick" type="button" aria-pressed="false" data-plan-pick hidden>
+                                <span class="visually-hidden">{plans.pickLabel.replace("{name}", plan.name)}</span>
+                            </button>
+                        )}
+                        <div class="plan__head">
+                            <h3 id={`plan-${plan.frequency}`} class="plan__name">
+                                {picker ? (
+                                    <>
+                                        <span class="text-long">{plan.name}</span>
+                                        <span class="text-short">{plan.tab}</span>
+                                    </>
+                                ) : (
+                                    plan.name
+                                )}
+                            </h3>
+                            {plan.featured && (
+                                <p class="plan__badge">
+                                    <Icon name="flame" size={13} />
+                                    {plans.popular}
+                                </p>
+                            )}
+                        </div>
+                        <p class="plan__price">
+                            <strong class="plan__amount">{plan.price}</strong>
+                            <span class="plan__unit">
+                                {plan.was && (
+                                    <s class="plan__was">
+                                        <span class="visually-hidden">{plans.was} </span>
+                                        {plan.was}
+                                    </s>
+                                )}
+                                <span class="plan__per">
+                                    {plans.perVisit}
+                                    {plan.save && <span class="plan__save">{` · ${plan.save}`}</span>}
+                                </span>
+                            </span>
+                        </p>
+                        {picker && <p class="plan__note">{plan.note}</p>}
+                        <p class="plan__desc">{plan.description}</p>
+                        <ul class="plan__features">
+                            {plan.features.map((feature) => (
+                                <li class="plan__feature">
+                                    <Icon name="circle-check" size={18} />
+                                    {feature}
+                                </li>
+                            ))}
+                        </ul>
+                        <Button
+                            title={plan.cta}
+                            link={contactLinks.quote}
+                            variant={plan.featured ? "primary" : "outline"}
+                            icon={plan.featured ? undefined : "calendar"}
+                            src={plan.featured ? "abovethefold" : "sprite"}
+                            quote
+                            service={plans.service}
+                            frequency={plan.frequency}
+                            block
+                            class="plan__cta"
+                        />
+                    </article>
+                </li>
+            ))
+        }
+    </ul>
+</div>
+
+{
+    addons && (
+        <div class="addons">
+            <div class="addons__lead">
+                <span class="addons__icon" aria-hidden="true">
+                    <Icon name="sparkles" src="abovethefold" size={24} />
+                </span>
+                <div class="addons__text">
+                    <h3 class="addons__title">{planExtras.addons.title}</h3>
+                    <p class="addons__desc">{planExtras.addons.description}</p>
+                </div>
+            </div>
+            <ul class="addons__tiles">
+                {services.addons.items.map((addon) => (
+                    <li class="addons__tile">
+                        <span class="addons__tile-top">
+                            <Icon name={addon.icon} size={20} />
+                            <span class="addons__price">{addon.price}</span>
+                        </span>
+                        <span class="addons__label">{addon.label}</span>
+                    </li>
+                ))}
+                {more && (
+                    <li class="addons__tile addons__tile--more">
+                        <span class="addons__label">{more.title}</span>
+                        <a class="addons__more" href={more.href}>
+                            {more.label}
+                            <Icon name="arrow-right" src="abovethefold" size={14} />
+                        </a>
+                    </li>
+                )}
+            </ul>
+        </div>
+    )
+}
+
+{
+    custom && (
+        <div class="custom-quote">
+            <span class="custom-quote__icon" aria-hidden="true">
+                <Icon name="building-2" size={24} />
+            </span>
+            <div class="custom-quote__text">
+                <h3 class="custom-quote__title">
+                    <span class="text-long">{customCopy.title}</span>
+                    <span class="text-short">{customCopy.short}</span>
+                </h3>
+                <p class="custom-quote__desc">
+                    <span class="text-long">{customCopy.description}</span>
+                    <span class="text-short">{customCopy.descriptionShort}</span>
+                </p>
+            </div>
+            <Button
+                title={customCopy.cta}
+                link={contactLinks.quote}
+                variant="secondary"
+                quote
+                service={customCopy.service}
+                class="custom-quote__cta"
+            />
+        </div>
+    )
+}

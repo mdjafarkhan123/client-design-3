@@ -1,0 +1,688 @@
+---
+import { photo } from "../assets/media";
+import { getImage, Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+import homeStyle from "../styles/pages/home/home.scss?url";
+import splideCssUrl from "@splidejs/splide/css?url";
+import Layout from "../layout/Layout.astro";
+import AreaMap from "../components/AreaMap.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import CheckItem from "../components/CheckItem.astro";
+import CompareTile from "../components/CompareTile.astro";
+import Faq from "../components/Faq.astro";
+import FinalCta from "../components/FinalCta.astro";
+import Guarantee from "../components/Guarantee.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import PostCard from "../components/PostCard.astro";
+import PricePlans from "../components/PricePlans.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import Rating from "../components/Rating.astro";
+import Reviews from "../components/Reviews.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import Icon from "../components/Svg.astro";
+import VideoCard from "../components/VideoCard.astro";
+import ZipCheck from "../components/ZipCheck.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { rating } from "../trade/data/site.js";
+import { about, blog, hero, pricing, promises, whyUs, work } from "../trade/data/home.js";
+import { jobById, jobMedia, jobPlace } from "../trade/data/jobs.js";
+import { services } from "../trade/data/services.js";
+import { serviceAreas } from "../trade/data/areas.js";
+import { reviewSites } from "../trade/data/reviews.js";
+import { questionsFor } from "../trade/data/questions.js";
+
+//===== Assets import =========//
+import HeroDesktop from "../trade/images/hero/hero-desktop.jpg";
+import HeroMobile from "../trade/images/hero/hero-mobile.jpg";
+import FounderImage from "../trade/images/about/founder.jpg";
+import TeamImage from "../trade/images/about/team.jpg";
+import AvatarImage from "../trade/images/about/avatar.jpg";
+import homeCriticalCss from "../styles/pages/home/critical.css?raw";
+import compareTileCriticalUrl from "../styles/pages/sections/critical/compare-tile.css?url";
+import zipCheckCriticalUrl from "../styles/pages/sections/critical/zip-check.css?url";
+
+// Blog: the article marked `featured` is the big card, the two newest others the small ones.
+const posts = (await getCollection("blog")).sort((a, b) => +b.data.published - +a.data.published);
+const featuredPost = posts.find((post) => post.data.featured) ?? posts[0];
+const smallPosts = posts.filter((post) => post !== featuredPost).slice(0, 2);
+
+// Our work: each slot in home.js `work` names a job in trades/<trade>/data/jobs.js.
+const workImage = (path: string) => photo(path);
+const pick = (id: string, type: string) => {
+    const job = jobById(id);
+    const media = jobMedia(job, type);
+    if (!media) throw new Error(`Job "${id}" in home.js work has no ${type}`);
+    return { job, media };
+};
+const workVideos = work.videos.map((id) => pick(id, "video"));
+const workFeatured = pick(work.featured, "compare");
+const workTall = pick(work.tall, "compare");
+const workPhotos = work.photos.map((id) => {
+    const job = jobById(id);
+    // A photo tile shows the job's after photo: a plain photo, or the after side of its pair.
+    const media = jobMedia(job, "photo") ?? jobMedia(job, "compare");
+    if (!media) throw new Error(`Job "${id}" in home.js work has no photo`);
+    return media.type === "photo"
+        ? { job, image: media.image, alt: media.alt }
+        : { job, image: media.after, alt: media.alt.after };
+});
+
+const heroDesktopAvif = await getImage({ src: HeroDesktop, format: "avif", width: 1920, quality: 60 });
+const heroDesktopWebp = await getImage({ src: HeroDesktop, format: "webp", width: 1920, quality: 70 });
+const heroMobileAvif = await getImage({ src: HeroMobile, format: "avif", width: 800, quality: 60 });
+const heroMobileWebp = await getImage({ src: HeroMobile, format: "webp", width: 800, quality: 70 });
+const heroMobileJpg = await getImage({ src: HeroMobile, format: "jpg", width: 800, quality: 75 });
+
+// Numeric scores get a star; awards such as "Top Pro" do not.
+const isRating = (score: string) => /^\d/.test(score);
+
+// FAQPage structured data from the same questions the FAQ section shows.
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${publicSite.websiteUrl}/#faq`,
+    mainEntity: questionsFor("home").map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+};
+---
+
+<Layout
+    schema={[faqSchema]}
+    quoteInline
+    quoteAboveFold
+    critical={[homeCriticalCss]}
+    criticalLater={[compareTileCriticalUrl, zipCheckCriticalUrl]}
+>
+    <section id="hero" class="hero" aria-labelledby="hero-heading">
+        <div class="hero__card">
+            <picture class="hero__media">
+                <source media="(min-width: 768px)" srcset={heroDesktopAvif.src} type="image/avif" />
+                <source media="(min-width: 768px)" srcset={heroDesktopWebp.src} type="image/webp" />
+                <source srcset={heroMobileAvif.src} type="image/avif" />
+                <source srcset={heroMobileWebp.src} type="image/webp" />
+                <img
+                    class="hero__img"
+                    src={heroMobileJpg.src}
+                    alt={hero.image.alt}
+                    width={heroMobileJpg.attributes.width}
+                    height={heroMobileJpg.attributes.height}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                />
+            </picture>
+
+            <div class="hero__wrapper container">
+                <div class="hero__content">
+                    <Badge title={hero.eyebrow} tone="dark" />
+                    <h1 id="hero-heading" class="hero__title">
+                        {hero.title}
+                        <span class="marked-text hero__accent">{hero.accent}</span>
+                    </h1>
+                    <p class="hero__desc">
+                        <span class="hero__desc-long">{hero.description}</span>
+                        <span class="hero__desc-short">{hero.descriptionShort}</span>
+                    </p>
+                    <div class="hero__actions">
+                        <Button title={hero.cta} link={contactLinks.quote} quote />
+                        <Button
+                            title={hero.call}
+                            link={contactLinks.tel}
+                            variant="ghost-light"
+                            icon="phone"
+                        />
+                    </div>
+                    <div class="hero__proof">
+                        <Rating google tone="light" text={rating.reviews} />
+                        <ul class="hero__badges">
+                            {
+                                hero.proof.map((item) => (
+                                    <li class="hero__badge">
+                                        <Icon name={item.icon} src="abovethefold" size={18} />
+                                        {item.label}
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- The one quote form. Every [data-quote-open] button opens it (quoteform.js). -->
+                <div id="quote" class="hero__quote">
+                    <QuoteForm />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ratings" class="review-sites" aria-labelledby="review-sites-heading">
+        <div class="review-sites__wrapper container">
+            <h2 id="review-sites-heading" class="review-sites__title">
+                <span class="text-long">
+                    <span class="review-sites__score">{reviewSites.title}</span>{" "}
+                    <span class="review-sites__desc">{reviewSites.description}</span>
+                </span>
+                <span class="text-short">{reviewSites.short}</span>
+            </h2>
+            <!-- Two copies of the list make the loop seamless; the copy is hidden from screen readers. -->
+            <div class="review-sites__carousel">
+                <div class="review-sites__track">
+                    {
+                        [false, true].map((copy) => (
+                            <ul
+                                class="review-sites__list"
+                                aria-label={copy ? undefined : reviewSites.listLabel}
+                                aria-hidden={copy ? "true" : undefined}
+                            >
+                                {reviewSites.sites.map((site) => (
+                                    <li class="review-sites__item">
+                                        <Icon
+                                            name={site.icon}
+                                            size={24}
+                                            className={`review-sites__logo review-sites__logo--${site.icon}`}
+                                        />
+                                        <span class:list={["review-sites__name", { "visually-hidden": site.wordmark }]}>
+                                            {site.label ? (
+                                                <>
+                                                    <span class="visually-hidden">{site.name} </span>
+                                                    {site.label}
+                                                </>
+                                            ) : (
+                                                site.name
+                                            )}
+                                        </span>
+                                        <span class="review-sites__badge">
+                                            {isRating(site.score) && (
+                                                <Icon name="star-filled" src="abovethefold" size={13} />
+                                            )}
+                                            {site.score}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        ))
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services" aria-labelledby="services-heading">
+        <div class="services__wrapper container">
+            <div class="services__head">
+                <div class="services__intro">
+                    <Badge title={services.eyebrow} />
+                    <h2 id="services-heading" class="services__title">
+                        {services.title}{" "}
+                        <span class="marked-text">{services.accent}</span>{" "}
+                        {services.titleEnd}
+                    </h2>
+                </div>
+                <div class="services__aside">
+                    <p class="services__desc">
+                        <span class="text-long">{services.description}</span>
+                        <span class="text-short">{services.descriptionShort}</span>
+                    </p>
+                    <a class="services__link" href={services.link.href}>
+                        {services.link.label}
+                        <Icon name="arrow-right" size={16} />
+                    </a>
+                </div>
+            </div>
+
+            <!-- Phones swipe through the cards (serviceslider.js adds the dots); wider screens show a grid. -->
+            <ul class="services__list" data-services-track>
+                {
+                    services.items.map((item) => (
+                        <li class="services__item">
+                            <ServiceCard item={item} short />
+                        </li>
+                    ))
+                }
+            </ul>
+            <div
+                class="services__dots"
+                role="group"
+                aria-label={services.dotsLabel}
+                data-services-dots
+                data-dot-label={services.dotLabel}
+                hidden
+            >
+            </div>
+
+            <div class="services__addons">
+                <h3 class="services__addons-title">
+                    <Icon name="sparkles" src="abovethefold" size={20} />
+                    {services.addons.title}
+                </h3>
+                <ul class="services__chips" tabindex="0" aria-label={services.addons.title}>
+                    {
+                        services.addons.items.map((addon) => (
+                            <li class="services__chip">
+                                <Icon name="plus-icon" size={15} />
+                                {addon.short ? (
+                                    <>
+                                        <span class="text-long">{addon.label}</span>
+                                        <span class="text-short">{addon.short}</span>
+                                    </>
+                                ) : (
+                                    addon.label
+                                )}
+                                <span class="services__chip-price">{addon.price}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promise ribbon: two copies loop sideways; the copy is hidden from screen readers. -->
+    <div class="ribbon">
+        <div class="ribbon__track">
+            {
+                [false, true].map((copy) => (
+                    <ul
+                        class="ribbon__list"
+                        aria-label={copy ? undefined : promises.label}
+                        aria-hidden={copy ? "true" : undefined}
+                    >
+                        {promises.items.map((item) => (
+                            <li class:list={["ribbon__item", { "ribbon__item--accent": item.accent }]}>
+                                {item.text}
+                                <Icon name="sparkles" src="abovethefold" size={30} />
+                            </li>
+                        ))}
+                    </ul>
+                ))
+            }
+        </div>
+    </div>
+
+    <section id="about" class="about" aria-labelledby="about-heading">
+        <div class="about__wrapper container">
+            <div class="about__row">
+                <div class="about__media">
+                    <Picture
+                        class="about__founder"
+                        src={FounderImage}
+                        alt={about.images.founder.alt}
+                        widths={[400, 800, 1000]}
+                        sizes="(min-width: 1200px) 500px, (min-width: 768px) 560px, 100vw"
+                        formats={["avif", "webp"]}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <Picture
+                        class="about__team"
+                        src={TeamImage}
+                        alt={about.images.team.alt}
+                        widths={[300, 600]}
+                        sizes="230px"
+                        formats={["avif", "webp"]}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <p class="about__badge">
+                        <span class="about__badge-icon" aria-hidden="true">
+                            <Icon name="house-heart" size={20} />
+                        </span>
+                        <span class="about__badge-text">
+                            <strong>{about.badge.title}</strong>
+                            {about.badge.text}
+                        </span>
+                    </p>
+                </div>
+
+                <div class="about__content">
+                    <Badge title={about.eyebrow} />
+                    <h2 id="about-heading" class="about__title">
+                        {about.title}{" "}
+                        <span class="marked-text">{about.accent}</span>
+                    </h2>
+                    <p class="about__desc">
+                        <span class="text-long">{about.description}</span>
+                        <span class="text-short">{about.descriptionShort}</span>
+                    </p>
+                    <ul class="about__checklist">
+                        {about.checklist.map((item) => <CheckItem text={item.text} short={item.short} />)}
+                    </ul>
+                    <div class="about__signoff">
+                        <div class="about__owner">
+                            <Picture
+                                class="about__avatar"
+                                src={AvatarImage}
+                                alt={about.images.avatar.alt}
+                                widths={[104]}
+                                sizes="52px"
+                                formats={["avif", "webp"]}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <p class="about__owner-text">
+                                <span class="about__owner-name">{about.owner.name}</span>
+                                {about.owner.role}
+                            </p>
+                        </div>
+                        <Button
+                            title={about.team.label}
+                            link={about.team.href}
+                            variant="outline"
+                            icon="users"
+                            src="sprite"
+                            class="about__team-link"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <ul class="about__stats" aria-label={about.statsLabel}>
+                {
+                    about.stats.map((stat) => (
+                        <li class="about__stat">
+                            <strong class="about__stat-value">
+                                {stat.value}
+                                {stat.star && <Icon name="star-filled" src="abovethefold" size={40} />}
+                            </strong>
+                            <span class="about__stat-label">
+                                <span class="text-long">{stat.label}</span>
+                                <span class="text-short">{stat.short}</span>
+                            </span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section id="why-us" class="why-us" aria-labelledby="why-us-heading">
+        <div class="why-us__wrapper container">
+            <div class="why-us__card">
+                <div class="why-us__content">
+                    <Badge title={whyUs.eyebrow} tone="dark" />
+                    <h2 id="why-us-heading" class="why-us__title">
+                        {whyUs.title} <span class="marked-text">{whyUs.accent}</span>{" "}
+                        {whyUs.titleEnd}
+                    </h2>
+                    <p class="why-us__desc">
+                        <span class="text-long">{whyUs.description}</span>
+                        <span class="text-short">{whyUs.descriptionShort}</span>
+                    </p>
+                    <div class="why-us__action">
+                        <Button title={whyUs.cta} link={contactLinks.quote} quote class="why-us__cta" />
+                        <p class="why-us__note">
+                            <Icon name="badge-check" size={16} />
+                            {whyUs.note}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="why-us__table-wrap">
+                    <table class="why-us__table">
+                        <caption class="visually-hidden">{whyUs.tableCaption}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="why-us__feature why-us__feature--head">
+                                    <span class="text-long">{whyUs.head.feature}</span>
+                                    <span class="text-short">{whyUs.head.featureShort}</span>
+                                </th>
+                                <th scope="col" class="why-us__us">
+                                    <span class="why-us__brand">
+                                        <span class="why-us__mark" aria-hidden="true">
+                                            <Icon name="sparkles" src="abovethefold" size={16} />
+                                        </span>
+                                        <span class="why-us__brand-name">{whyUs.head.us}</span>
+                                    </span>
+                                </th>
+                                <th scope="col" class="why-us__them">
+                                    <span class="text-long">{whyUs.head.them}</span>
+                                    <span class="text-short">{whyUs.head.themShort}</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                whyUs.rows.map((row) => (
+                                    <tr>
+                                        <th scope="row" class="why-us__feature">
+                                            <span class="text-long">{row.label}</span>
+                                            <span class="text-short">{row.short}</span>
+                                        </th>
+                                        <td class="why-us__us">
+                                            <span class="why-us__yes" aria-hidden="true">
+                                                <Icon name="check" src="abovethefold" size={17} />
+                                            </span>
+                                            <span class="visually-hidden">{whyUs.yes}</span>
+                                        </td>
+                                        <td class="why-us__them">
+                                            {row.them === "no" ? (
+                                                <>
+                                                    <span class="why-us__no" aria-hidden="true">
+                                                        <Icon name="x" src="abovethefold" size={16} />
+                                                    </span>
+                                                    <span class="visually-hidden">{whyUs.no}</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span class="why-us__no why-us__no--partial" aria-hidden="true">
+                                                        <Icon name="minus" size={14} />
+                                                    </span>
+                                                    <span class="why-us__them-text">{row.them}</span>
+                                                </>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="why-us__legend" aria-hidden="true">
+                    <Icon name="minus" size={12} />
+                    {whyUs.legend}
+                </p>
+                <Button
+                    title={whyUs.cta}
+                    link={contactLinks.quote}
+                    quote
+                    block
+                    class="why-us__cta why-us__cta--phone"
+                />
+            </div>
+        </div>
+    </section>
+
+    <HowItWorks />
+
+    <section id="work" class="work" aria-labelledby="work-heading">
+        <div class="work__wrapper container">
+            <div class="work__head">
+                <div class="work__intro">
+                    <Badge title={work.eyebrow} />
+                    <h2 id="work-heading" class="work__title">
+                        <span class="work__line">{work.title} <span class="marked-text">{work.accent}</span></span>
+                        {" "}
+                        <span class="work__line">{work.titleEnd}</span>
+                    </h2>
+                </div>
+                <div class="work__aside">
+                    <p class="work__desc">{work.description}</p>
+                    <Button title={work.cta.label} link={work.cta.href} variant="secondary" class="work__cta" />
+                </div>
+            </div>
+
+            <div class="work__media">
+                <div id="work-videos" class="work__videos" data-swipe-track tabindex="0" role="region" aria-label={work.videosLabel}>
+                    {workVideos.map(({ job, media }) => <VideoCard job={job} video={media} />)}
+                </div>
+                <div class="swipe-dots work__dots" role="group" aria-label={work.dotsLabel} data-swipe-dots="work-videos" data-dot-label={work.dotLabel} hidden></div>
+
+                <div class="work__bento">
+                    <CompareTile
+                        class="work__featured"
+                        before={workFeatured.media.before}
+                        after={workFeatured.media.after}
+                        alt={workFeatured.media.alt}
+                        label={work.featuredLabel}
+                        title={`${workFeatured.job.title} in ${workFeatured.job.area}`}
+                        meta={[workFeatured.job.serviceLabel, workFeatured.job.time, workFeatured.job.cleaners, workFeatured.job.month].join(" · ")}
+                        sizes="(min-width: 1200px) 600px, 100vw"
+                    />
+                    <div class="work__photos">
+                        {
+                            workPhotos.map(({ job, image, alt }) => (
+                                <figure class="work__photo">
+                                    <Picture
+                                        class="work__photo-img"
+                                        src={workImage(image)}
+                                        alt={alt}
+                                        widths={[300, 600]}
+                                        sizes="(min-width: 1200px) 290px, 100vw"
+                                        formats={["avif", "webp"]}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                    <figcaption class="work__caption">
+                                        <h3 class="work__caption-title">{job.title}</h3>
+                                        <span class="work__caption-meta">{`${jobPlace(job)} · ${job.time}`}</span>
+                                    </figcaption>
+                                </figure>
+                            ))
+                        }
+                    </div>
+                    <CompareTile
+                        class="work__tall"
+                        size="small"
+                        before={workTall.media.before}
+                        after={workTall.media.after}
+                        alt={workTall.media.alt}
+                        title={workTall.job.title}
+                        meta={`${jobPlace(workTall.job)} · ${workTall.job.time}`}
+                        sizes="(min-width: 1200px) 310px, 100vw"
+                    />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="pricing" aria-labelledby="pricing-heading">
+        <div class="pricing__wrapper container">
+            <div class="pricing__head">
+                <div class="pricing__intro">
+                    <Badge title={pricing.eyebrow} />
+                    <h2 id="pricing-heading" class="pricing__title">
+                        {pricing.title}
+                        <span class="marked-text">{pricing.accent}</span>
+                    </h2>
+                </div>
+                <p class="pricing__desc">
+                    <span class="text-long">{pricing.description}</span>
+                    <span class="text-short">{pricing.descriptionShort}</span>
+                </p>
+            </div>
+
+            <PricePlans custom />
+
+            <p class="pricing__payment">
+                <Icon name="credit-card" size={17} />
+                <span class="text-long">{pricing.payment}</span>
+                <span class="text-short">{pricing.paymentShort}</span>
+            </p>
+        </div>
+    </section>
+
+    <Reviews />
+
+    <Guarantee />
+
+    <section id="service-areas" class="areas" aria-labelledby="areas-heading">
+        <div class="areas__wrapper container">
+            <div class="areas__head">
+                <Badge title={serviceAreas.eyebrow} />
+                <h2 id="areas-heading" class="areas__title">
+                    {serviceAreas.title} <span class="marked-text">{serviceAreas.accent}</span>
+                </h2>
+                <p class="areas__desc">{serviceAreas.description}</p>
+            </div>
+
+            <AreaMap class="areas__map" />
+
+            <ZipCheck id="zip" class="areas__zip" />
+
+            <ul class="areas__cities" aria-label={serviceAreas.title}>
+                {
+                    serviceAreas.cities.map((city) => (
+                        <li class="areas__city">
+                            <Icon name="map-pin" size={15} />
+                            {city}
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </section>
+
+    <Faq />
+
+    <section id="blog" class="blog" aria-labelledby="blog-heading">
+        <div class="blog__wrapper container">
+            <div class="blog__head">
+                <div class="blog__intro">
+                    <Badge title={blog.eyebrow} />
+                    <h2 id="blog-heading" class="blog__title">
+                        <span class="text-long">{blog.title}</span>
+                        <span class="text-short">{blog.titleShort}</span>
+                        <span class="blog__line">
+                            <span class="text-short">{blog.titleEndShort}</span>{" "}
+                            <span class="marked-text">{blog.accent}</span>{" "}
+                            {blog.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <div class="blog__side">
+                    <p class="blog__desc">
+                        <span class="text-long">{blog.description}</span>
+                        <span class="text-short">{blog.descriptionShort}</span>
+                    </p>
+                    <a class="blog__all" href={blog.all.href}>
+                        {blog.all.label}
+                        <Icon name="arrow-right" src="abovethefold" size={16} />
+                    </a>
+                </div>
+            </div>
+
+            <div class="blog__list">
+                <PostCard post={featuredPost} />
+                {smallPosts.map((post) => <PostCard post={post} variant="row" />)}
+            </div>
+
+            <Button title={blog.all.label} link={blog.all.href} variant="outline" icon="book-open" src="sprite" block class="blog__all-btn" />
+        </div>
+    </section>
+
+    <FinalCta />
+
+
+    <Fragment slot="bottom-style">
+        <link
+            rel="stylesheet"
+            href={homeStyle}
+            media="print"
+            onload="this.media='all'"
+        />
+        <link
+            rel="stylesheet"
+            href={splideCssUrl}
+            media="print"
+            onload="this.media='all'"
+        />
+        <noscript>
+            <link rel="stylesheet" href={homeStyle} />
+            <link rel="stylesheet" href={splideCssUrl} />
+        </noscript>
+    </Fragment>
+</Layout>

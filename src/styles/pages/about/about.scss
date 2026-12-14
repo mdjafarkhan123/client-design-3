@@ -1,0 +1,1151 @@
+@use "../../utils" as *;
+
+// The About page (src/pages/about.astro). Desktop matches design.pen "About (Desktop)"; phones follow
+// "About (Mobile)" (styles are mobile-first, restored at 768 and 1200). The hero facts and the crew photo are
+// above the fold, in critical.css (.facts, .crew-photo).
+
+// Heading pieces: a first line, then the accent words on their own line.
+%line {
+    display: block;
+}
+
+%heading-accent {
+    display: block;
+}
+
+// Round dark badge holding a mint icon (photo captions).
+%icon-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--round-pill);
+    background-color: var(--color-primary);
+    color: var(--color-accent);
+}
+
+/*======== Our story: founder photo and letter, then the timeline ========*/
+.story {
+    padding-block: var(--space-fluid-2xl);
+
+    &__wrapper {
+        gap: var(--space-fluid-xl);
+    }
+
+    // Phones: the eyebrow and title above the photo, then the letter.
+    &__row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__photo {
+        position: relative;
+        margin: 0 0 var(--space-2xsm);
+
+        picture {
+            display: block;
+        }
+    }
+
+    &__img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 520 / 640;
+        object-fit: cover;
+        border-radius: var(--round-xl);
+    }
+
+    &__caption {
+        position: absolute;
+        right: var(--space-sm);
+        bottom: var(--space-sm);
+        left: var(--space-sm);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        border-radius: var(--round-lg);
+        background-color: rgb(255 255 255 / 0.95);
+    }
+
+    &__badge {
+        @extend %icon-badge;
+        width: 40px;
+        height: 40px;
+    }
+
+    &__caption-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__caption-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-heading-dark);
+    }
+
+    &__caption-note {
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+
+    &__content {
+        display: contents;
+
+        > .badge {
+            align-self: flex-start;
+            order: -2;
+        }
+    }
+
+    &__title {
+        order: -1;
+        margin-bottom: var(--space-2xsm);
+        font-size: var(--fs-fluid-ml);
+
+        .marked-text {
+            @extend %heading-accent;
+            font-size: var(--fs-accent-ml);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__text {
+        font-size: var(--fs-base);
+        line-height: 1.65;
+    }
+
+    &__quote {
+        margin-block: var(--space-xsm);
+        padding: 4px 0 4px var(--space-sm);
+        border-left: 2px solid var(--color-accent);
+
+        p {
+            font-family: var(--font-accent);
+            font-size: clamp(2.4rem, 2.03rem + 0.95vw, 3rem);
+            font-style: italic;
+            line-height: 1.35;
+            color: var(--color-heading-dark);
+        }
+    }
+
+    // Phones: the signature over one line of role and company.
+    &__sign {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__signature {
+        font-family: var(--font-accent);
+        font-size: 3.2rem;
+        font-style: italic;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+
+    &__role {
+        font-size: 1.3rem;
+        line-height: 1.3;
+    }
+
+    &__role-title::after {
+        content: " · ";
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: 96px;
+        }
+
+        &__content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        &__title,
+        &__photo {
+            margin-bottom: 0;
+        }
+
+        &__text {
+            font-size: 1.7rem;
+            line-height: 1.7;
+        }
+
+        &__quote {
+            margin-block: 0;
+            padding-left: var(--space-lg);
+        }
+
+        &__sign {
+            flex-direction: row;
+            align-items: center;
+            gap: var(--space-sm);
+            padding-top: var(--space-2xsm);
+        }
+
+        &__signature {
+            padding-right: var(--space-sm);
+            border-right: 1px solid var(--color-border);
+            font-size: 4rem;
+        }
+
+        &__role {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 1.4rem;
+        }
+
+        &__role-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-heading-dark);
+
+            &::after {
+                content: none;
+            }
+        }
+
+        // Photo 520 / letter 624 at 1440.
+        &__row {
+            display: grid;
+            grid-template-columns: 520px minmax(0, 1fr);
+            align-items: center;
+            column-gap: 96px;
+        }
+
+        &__img {
+            border-radius: 32px;
+        }
+
+        &__caption {
+            right: 24px;
+            bottom: 24px;
+            left: 24px;
+        }
+    }
+}
+
+// Phones: a vertical line through the milestones. From 768px a grid; desktop four on one line. The last (today)
+// gets the bright marker.
+.timeline {
+    position: relative;
+    display: grid;
+    gap: var(--space-md);
+    margin-left: var(--space-sm);
+    padding: 0;
+    list-style: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        bottom: 40px;
+        left: 6px;
+        width: 1px;
+        background-color: var(--color-border);
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 32px;
+    }
+
+    &__dot {
+        position: absolute;
+        top: 7px;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border: 3px solid var(--color-background);
+        border-radius: var(--round-pill);
+        background-color: var(--color-primary);
+        box-sizing: content-box;
+        translate: -3px 0;
+    }
+
+    &__item--now &__dot {
+        background-color: var(--color-accent);
+    }
+
+    &__year {
+        font-size: 2.4rem;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+    }
+
+    &__text {
+        max-width: 280px;
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+    }
+
+    @include respond-to("tablet") {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-lg);
+        margin-left: 0;
+
+        &::before {
+            content: none;
+        }
+
+        &__item {
+            gap: 12px;
+            padding-left: 28px;
+        }
+
+        &__dot {
+            top: 12px;
+        }
+
+        &__year {
+            font-size: 4rem;
+        }
+
+        &__text {
+            font-size: var(--fs-base);
+            line-height: 1.6;
+        }
+    }
+
+    @include respond-to("desktop") {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 32px;
+        border-top: 1px solid var(--color-border);
+
+        &__item {
+            padding-top: 36px;
+            padding-left: 0;
+        }
+
+        // The dot sits on the line.
+        &__dot {
+            top: -10px;
+            translate: 0 0;
+        }
+    }
+}
+
+/*======== Who walks into your home: the dark hiring card ========*/
+.hire {
+    &__wrapper {
+        padding-inline: var(--space-2xsm);
+        max-width: 1440px;
+    }
+
+    &__card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: grid;
+        gap: var(--space-lg);
+        padding: 40px 20px 20px;
+        border-radius: 28px;
+        background-color: var(--color-primary);
+
+        // Soft mint glow at the bottom left.
+        &::before {
+            content: "";
+            position: absolute;
+            bottom: -380px;
+            left: -260px;
+            z-index: -1;
+            width: 640px;
+            height: 640px;
+            border-radius: 50%;
+            background-image: radial-gradient(
+                closest-side,
+                color-mix(in srgb, var(--color-accent) 15%, transparent),
+                transparent
+            );
+        }
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 28px;
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+        color: var(--color-heading-white);
+
+        .marked-text {
+            @extend %heading-accent;
+            font-size: var(--fs-accent-ml);
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        color: var(--color-text-white);
+    }
+
+    &__stat {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        align-self: stretch;
+    }
+
+    &__value {
+        display: flex;
+        flex: none;
+        align-items: flex-end;
+        gap: 10px;
+        font-family: var(--font-heading);
+        font-size: clamp(5.6rem, 4.27rem + 3.4vw, 8.4rem);
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--color-white);
+    }
+
+    &__in {
+        padding-bottom: 0.1em;
+        font-family: var(--font-accent);
+        font-size: 0.62em;
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: 0;
+        color: var(--color-accent);
+    }
+
+    &__stat-text {
+        max-width: 180px;
+        font-size: var(--fs-base);
+        line-height: 1.5;
+        color: var(--color-text-white);
+    }
+
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    &__steps {
+        padding: 4px var(--space-sm);
+        border-radius: 28px;
+        background-color: var(--color-secondary);
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        gap: var(--space-sm);
+        padding-block: 20px;
+
+        & + & {
+            border-top: 1px solid var(--color-border-light);
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+        border-radius: 10px;
+        background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+        color: var(--color-accent);
+    }
+
+    // Phones: the number on its own line over the title.
+    &__step-text {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    &__number {
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-accent);
+    }
+
+    &__step-title {
+        font-family: var(--font-body);
+        font-size: 1.7rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--color-white);
+    }
+
+    &__step-desc {
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+        color: var(--color-text-white);
+    }
+
+    &__cover {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-xsm);
+        padding: 0;
+        list-style: none;
+    }
+
+    &__fact {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 14px;
+        background-color: var(--color-secondary);
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--round-lg);
+
+        .icon {
+            margin-bottom: 8px;
+            color: var(--color-accent);
+        }
+    }
+
+    &__fact-title {
+        font-size: var(--fs-base);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-white);
+    }
+
+    &__fact-text {
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: var(--color-text-white);
+    }
+
+    @include respond-to("tablet") {
+        &__card {
+            gap: var(--space-fluid-xl);
+            padding: var(--space-fluid-2xl) var(--space-md);
+        }
+
+        &__desc {
+            font-size: var(--fs-md);
+        }
+
+        &__stat {
+            padding-top: 28px;
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        &__steps {
+            padding: 8px var(--space-md);
+        }
+
+        &__step {
+            gap: var(--space-md);
+            padding-block: 26px;
+        }
+
+        &__icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--round-pill);
+        }
+
+        &__step-text {
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: baseline;
+            gap: 6px 10px;
+        }
+
+        &__step-title {
+            font-size: 1.9rem;
+        }
+
+        &__step-desc {
+            grid-column: 1 / -1;
+        }
+
+        &__fact {
+            padding: 18px;
+            background-color: transparent;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            padding-inline: var(--space-md);
+        }
+
+        // Text 460 / steps 700 at 1440.
+        &__card {
+            grid-template-columns: 460px minmax(0, 1fr);
+            align-items: center;
+            column-gap: 80px;
+            padding: 110px 80px;
+            border-radius: var(--round-2xl);
+        }
+
+        &__steps {
+            padding-inline: 32px;
+        }
+
+        &__cover {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+}
+
+/*======== The people behind the clean: team cards and a hiring card ========*/
+.team {
+    padding-block: var(--space-fluid-2xl);
+
+    &__wrapper {
+        gap: 56px;
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__intro {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        max-width: 400px;
+        font-size: var(--fs-base);
+        line-height: 1.6;
+    }
+
+    // Phones: the members swipe sideways (dots from swipedots.js), the hiring card below them.
+    &__grid {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__list {
+        display: flex;
+        gap: var(--space-sm);
+        margin-inline: calc(var(--space-sm) * -1);
+        padding: 0 var(--space-sm);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--space-sm);
+        scrollbar-width: none;
+        list-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        > .member {
+            flex: none;
+            width: 248px;
+            scroll-snap-align: start;
+        }
+    }
+
+    &__dots {
+        justify-content: flex-start;
+    }
+
+    @include respond-to("tablet") {
+        &__desc {
+            font-size: var(--fs-md);
+        }
+
+        &__grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-lg);
+        }
+
+        &__list {
+            display: contents;
+
+            > .member {
+                width: auto;
+            }
+        }
+
+        &__dots {
+            display: none;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+}
+
+.member {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-radius: 28px;
+    background-color: var(--color-white);
+
+    picture {
+        display: block;
+    }
+
+    &__img {
+        display: block;
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: var(--round-lg);
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 18px 12px 14px;
+    }
+
+    &__name {
+        font-size: var(--fs-xl);
+        letter-spacing: -0.02em;
+    }
+
+    &__role {
+        font-size: var(--fs-sm);
+        line-height: 1.4;
+    }
+
+    &__years {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        padding: 5px 10px;
+        border-radius: var(--round-pill);
+        background-color: color-mix(in srgb, var(--color-accent) 16%, var(--color-white));
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-primary);
+    }
+
+    // The last card: an invitation to apply, dark like the hiring card. Phones: the icon beside the title.
+    &--join {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-sm);
+        padding: 24px 22px;
+        background-color: var(--color-primary);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -140px;
+            right: -180px;
+            z-index: -1;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background-image: radial-gradient(
+                closest-side,
+                color-mix(in srgb, var(--color-accent) 20%, transparent),
+                transparent
+            );
+        }
+    }
+
+    &__join-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--round-pill);
+        background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+        color: var(--color-accent);
+    }
+
+    &__join-body {
+        display: contents;
+    }
+
+    &__join-text,
+    &__join-link {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    @include respond-to("tablet") {
+        &__img {
+            height: 300px;
+        }
+
+        &--join {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-fluid-lg);
+            min-height: 435px;
+            padding: 32px;
+        }
+
+        &__join-body {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+    }
+
+    &__join-title {
+        align-self: center;
+        font-size: 2.6rem;
+        color: var(--color-heading-white);
+
+        .marked-text {
+            @extend %heading-accent;
+            font-size: 2.8rem;
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__join-text {
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+        color: var(--color-text-white);
+    }
+
+    &__join-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2xsm);
+        margin-top: var(--space-2xsm);
+        padding: 12px 18px;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--round-pill);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-white);
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__join-title {
+            font-size: 3.4rem;
+
+            .marked-text {
+                font-size: 3.8rem;
+            }
+        }
+    }
+}
+
+/*======== Four promises we put in writing ========*/
+.promises {
+    padding-block: var(--space-fluid-2xl);
+
+    // Phones: the heading, the promises in a white card, then Maria's line as a tinted bar with a call button.
+    &__wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__content {
+        display: contents;
+
+        > .badge {
+            align-self: flex-start;
+        }
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+
+        .marked-text {
+            @extend %heading-accent;
+            font-size: var(--fs-accent-ml);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        font-size: var(--fs-base);
+        line-height: 1.6;
+    }
+
+    &__owner {
+        display: flex;
+        order: 1;
+        align-items: center;
+        gap: var(--space-xsm);
+        padding: 8px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        color: inherit;
+
+        picture {
+            display: block;
+            flex: none;
+        }
+
+        &:hover .promises__phone,
+        &:focus-visible .promises__phone {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__avatar {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: var(--round-pill);
+    }
+
+    &__owner-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__owner-label {
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+
+    &__call {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin-left: auto;
+        border-radius: var(--round-pill);
+        background-color: var(--color-primary);
+        color: var(--color-accent);
+    }
+
+    &__phone {
+        font-size: 1.7rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-heading-dark);
+        transition: color 0.2s ease;
+    }
+
+    &__grid {
+        display: grid;
+        margin-top: var(--space-2xsm);
+        padding: 4px 18px;
+        border-radius: 24px;
+        background-color: var(--color-white);
+        list-style: none;
+    }
+
+    @include respond-to("tablet") {
+        &__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 0;
+            padding: 0;
+            border-top: 1px solid var(--color-border);
+            border-radius: 0;
+            background-color: transparent;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        &__desc {
+            font-size: 1.7rem;
+            line-height: 1.7;
+        }
+
+        &__owner {
+            order: 0;
+            padding: 0;
+            background-color: transparent;
+        }
+
+        &__call {
+            display: none;
+        }
+
+        // Text 420 / grid 724 at 1440.
+        &__wrapper {
+            display: grid;
+            grid-template-columns: 420px minmax(0, 1fr);
+            align-items: start;
+            column-gap: 96px;
+        }
+    }
+}
+
+// Phones: the icon on the left, the number over the title, the text under it.
+.promise {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 4px var(--space-sm);
+    padding-block: 20px;
+
+    & + & {
+        border-top: 1px solid var(--color-border);
+    }
+
+    &__head {
+        display: contents;
+    }
+
+    &__icon {
+        display: inline-flex;
+        grid-row: 1 / span 3;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        color: var(--color-primary);
+    }
+
+    &--highlight &__icon {
+        background-color: var(--color-accent);
+    }
+
+    &__number {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        line-height: 1.3;
+        color: var(--color-tertiary);
+    }
+
+    &__title {
+        font-family: var(--font-body);
+        font-size: var(--fs-md);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.3;
+    }
+
+    &__text {
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+    }
+
+    // Two columns: a line between them; the right column is padded off it.
+    @include respond-to("tablet") {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding: 36px 40px 40px 0;
+        border-bottom: 1px solid var(--color-border);
+
+        & + & {
+            border-top: 0;
+        }
+
+        &__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        &__icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--color-white);
+        }
+
+        &__number {
+            font-family: var(--font-accent);
+            font-size: 3.4rem;
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: 0;
+            line-height: 1;
+        }
+
+        &__title {
+            font-family: var(--font-heading);
+            font-size: var(--fs-xl);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        &__text {
+            font-size: var(--fs-base);
+            line-height: 1.6;
+        }
+
+        &:nth-child(even) {
+            padding-left: 40px;
+            border-left: 1px solid var(--color-border);
+        }
+    }
+}

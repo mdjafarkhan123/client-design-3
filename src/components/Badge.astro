@@ -1,0 +1,17 @@
+---
+// Eyebrow label above section headings: white pill, small dot, uppercase text.
+interface Props {
+    title: string;
+    number?: string;
+    dot?: boolean;
+    /** "dark" for dark sections. */
+    tone?: "light" | "dark";
+}
+const { title, number, dot = true, tone = "light" } = Astro.props;
+---
+
+<p class:list={["badge", { "badge--dark": tone === "dark" }]}>
+    {dot && <span class="status-dot" aria-hidden="true"></span>}
+    {number && <span aria-hidden="true">{number} /</span>}
+    {title}
+</p>

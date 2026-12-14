@@ -1,0 +1,168 @@
+/* Compare tile: one job's before & after with a caption (src/components/CompareTile.astro).
+   Inlined by the Our work page (its hero tile); the homepage loads it deferred.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Compare tile: one job's before & after with a caption (src/components/CompareTile.astro) ========*/
+/* Above the fold in the Our work hero; the homepage and job cards reuse it. The after photo fills the frame;
+   the before photo sits on top, cut at --position (beforeafter.js). Keyboard users move the split with the
+   arrow keys; the handle shows the focus. The caption card sits over the photo, bottom left. */
+.compare-tile {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--round-xl);
+    background-color: var(--color-offwhite);
+}
+.compare-tile--large {
+    aspect-ratio: 600/440;
+}
+.compare-tile--small {
+    aspect-ratio: 310/440;
+}
+.compare-tile__frame {
+    --position: 50%;
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    user-select: none;
+}
+.compare-tile__frame.is-ready {
+    cursor: ew-resize;
+}
+.compare-tile__frame::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--position);
+    width: 4px;
+    background-color: var(--color-white);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+.compare-tile__img, .compare-tile__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.compare-tile__before {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--position)) 0 0);
+}
+.compare-tile__handle {
+    position: absolute;
+    top: 50%;
+    left: var(--position);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 4px solid var(--color-white);
+    border-radius: var(--round-pill);
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-dark) 25%, transparent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.compare-tile--small .compare-tile__handle {
+    width: 44px;
+    height: 44px;
+}
+.compare-tile__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.compare-tile__frame:has(.compare-tile__range:focus-visible) .compare-tile__handle {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+.compare-tile__tag {
+    position: absolute;
+    top: var(--space-md);
+    z-index: 1;
+    padding: 6px 12px;
+    border-radius: var(--round-pill);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+.compare-tile__tag--before {
+    left: var(--space-md);
+    background-color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+    color: var(--color-white);
+}
+.compare-tile__tag--after {
+    right: var(--space-md);
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+}
+.compare-tile--small .compare-tile__tag {
+    top: var(--space-sm);
+}
+.compare-tile--small .compare-tile__tag--before {
+    left: var(--space-sm);
+}
+.compare-tile--small .compare-tile__tag--after {
+    right: var(--space-sm);
+}
+.compare-tile__caption {
+    position: absolute;
+    bottom: var(--space-md);
+    left: var(--space-md);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: calc(100% - 2 * var(--space-md));
+    padding: var(--space-sm) 22px;
+    border-radius: var(--round-lg);
+    background-color: color-mix(in srgb, var(--color-white) 95%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-dark) 15%, transparent);
+    pointer-events: none;
+}
+.compare-tile--small .compare-tile__caption {
+    bottom: 14px;
+    left: 14px;
+    gap: 2px;
+    max-width: calc(100% - 28px);
+    padding: 10px 14px;
+    border-radius: 16px;
+}
+.compare-tile__label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--color-tertiary);
+}
+.compare-tile__title {
+    font-family: var(--font-body);
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+    color: var(--color-heading-dark);
+}
+.compare-tile--small .compare-tile__title {
+    font-size: var(--fs-sm);
+}
+.compare-tile__meta {
+    font-size: var(--fs-xsm);
+    color: var(--color-text-dark);
+}
+.compare-tile--small .compare-tile__meta {
+    font-size: 1.2rem;
+}

@@ -1,0 +1,627 @@
+---
+import { photo } from "../../assets/media";
+import { Picture } from "astro:assets";
+import servicesStyle from "../../styles/pages/services/services.scss?url";
+import Layout from "../../layout/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import BeforeAfter from "../../components/BeforeAfter.astro";
+import Button from "../../components/Button.astro";
+import Faq from "../../components/Faq.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import Guarantee from "../../components/Guarantee.astro";
+import HowItWorks from "../../components/HowItWorks.astro";
+import PageHero from "../../components/PageHero.astro";
+import Reviews from "../../components/Reviews.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import Icon from "../../components/Svg.astro";
+import { contactLinks, publicSite } from "../../data/client.js";
+import { areaCities, areaNote, areaPath, zipRange } from "../../trade/data/areas.js";
+import { jobMedia, jobs } from "../../trade/data/jobs.js";
+import { questionsFor } from "../../trade/data/questions.js";
+import { reviewsFor } from "../../trade/data/reviews.js";
+import { servicePage as copy } from "../../trade/data/service-page.js";
+import { servicePath, services } from "../../trade/data/services.js";
+import { finalCta } from "../../trade/data/sections.js";
+import { seo } from "../../trade/data/site.js";
+import summaryCriticalCss from "../../styles/pages/sections/critical/summary.css?raw";
+
+// One page per service entry in trades/<trade>/data/services.js: adding an entry (and its photo) adds a page.
+export function getStaticPaths() {
+    return services.items.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+
+type Service = (typeof services.items)[number];
+const { item } = Astro.props as { item: Service };
+const { page } = item;
+const label = page.label ?? page.heading;
+
+// Fills the {words} in the shared copy for this service.
+const words: Record<string, string> = {
+    heading: page.heading,
+    label,
+    noun: page.noun,
+    service: item.service,
+    city: publicSite.city,
+    region: publicSite.region,
+    area: publicSite.areaName,
+    brand: publicSite.name,
+};
+const fill = (text: string, extra: Record<string, string | number> = {}) =>
+    text.replace(/\{(\w+)\}/g, (match, key) => String(extra[key] ?? words[key] ?? match));
+
+// Title under about 60 characters: the brand shortens to its first word when the full name is too long.
+const fullTitle = fill(copy.seo.title);
+const title = fullTitle.length > 60 ? fill(copy.seo.title, { brand: publicSite.name.split(" ")[0] }) : fullTitle;
+const description = page.seoDescription;
+const crumbs = [copy.breadcrumbParent, { label }];
+const custom = !item.price;
+
+// Photos: the hero uses the service card photo; the included section its own photo when the entry names one.
+const servicePhoto = (name: string) => photo(`services/${name}`, item.name);
+const heroImage = servicePhoto(item.image);
+const includedImage = servicePhoto(page.included.image ?? item.image);
+const includedAlt = page.included.imageAlt ?? item.alt;
+
+// What's included: each room merges the shared name and icon with this service's lists.
+const rooms = Object.entries(copy.included.rooms).map(([key, base]) => {
+    const room = page.included.rooms[key as keyof typeof page.included.rooms] as {
+        name?: string;
+        icon?: string;
+        items: string[];
+        extras?: string[];
+    };
+    return { key, name: room.name ?? base.name, icon: room.icon ?? base.icon, items: room.items, extras: room.extras ?? [] };
+});
+const hasExtras = rooms.some((room) => room.extras.length);
+const extraCount = rooms.reduce((sum, room) => sum + room.extras.length, 0);
+const taskCount = rooms.reduce((sum, room) => sum + room.items.length + room.extras.length, 0);
+const badge = hasExtras ? copy.included.extra : copy.included.all;
+const badgeValue = fill(badge.value, { n: hasExtras ? extraCount : taskCount });
+
+// The key to the ticks: in the section head from tablet up, under the room card on phones.
+const legend = [
+    { label: copy.included.standard, icon: "check", src: "abovethefold", extra: false },
+    { label: page.included.extraLabel, icon: "plus", src: "sprite", extra: true },
+];
+
+const hintService = services.items.find((entry) => entry.service === page.suits.hint.service);
+
+// Proof: this service's before & after jobs and reviews.
+// Each job of this service with a before & after pair, newest first (trades/<trade>/data/jobs.js).
+const cases = jobs
+    .filter((job) => job.service === item.service)
+    .flatMap((job) => {
+        const pair = jobMedia(job, "compare");
+        if (!pair) return [];
+        return [
+            {
+                before: pair.before,
+                after: pair.after,
+                alt: pair.alt,
+                title: job.title,
+                tab: job.tab ?? job.title,
+                meta: [job.serviceLabel, job.time, job.area],
+                service: job.service,
+                cta: fill(copy.results.cta),
+            },
+        ];
+    });
+// Reviews of this service first, then others, so the wall is full (its last row fades by design).
+const reviewWall = 8;
+const serviceReviews = [
+    ...reviewsFor({ service: item.service }),
+    ...reviewsFor().filter((review) => review.service !== item.service),
+].slice(0, reviewWall);
+const questions = questionsFor(`service:${item.service}`);
+const related = page.related
+    .map((value) => services.items.find((entry) => entry.service === value))
+    .filter((entry): entry is Service => Boolean(entry));
+
+// Area links: every area city, with the home city (the homepage) last.
+const homeCity = publicSite.city;
+const areaLinks = [...areaCities.filter((city) => city !== homeCity), homeCity].map((city) => ({
+    href: areaPath(city),
+    home: city === homeCity,
+    label: city === homeCity ? fill(copy.areas.home) : fill(copy.areas.link, { city }),
+    note: [city === homeCity ? copy.areas.homeNote : areaNote(city), zipRange(city)]
+        .filter(Boolean)
+        .join(" · "),
+}));
+
+// Structured data: the service with its "from" price and the cities served, and its questions.
+const pageUrl = new URL(servicePath(item), publicSite.websiteUrl).href;
+const priceNumber = Number(item.price.replace(/[^0-9.]/g, ""));
+const serviceSchema = {
+    "@type": "Service",
+    "@id": `${pageUrl}#service`,
+    name: page.heading,
+    serviceType: item.name,
+    description,
+    url: pageUrl,
+    image: new URL(heroImage.src, publicSite.websiteUrl).href,
+    provider: { "@id": `${publicSite.websiteUrl}/#business` },
+    areaServed: publicSite.areas.map((name) => ({ "@type": "City", name })),
+    ...(item.price && {
+        offers: {
+            "@type": "Offer",
+            priceSpecification: { "@type": "PriceSpecification", minPrice: priceNumber, priceCurrency: seo.currency },
+        },
+    }),
+};
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: questions.map((question) => ({
+        "@type": "Question",
+        name: question.question,
+        acceptedAnswer: { "@type": "Answer", text: question.answer },
+    })),
+};
+---
+
+<Layout
+    critical={[summaryCriticalCss]}
+    title={title}
+    description={description}
+    breadcrumbs={crumbs}
+    schema={[serviceSchema, faqSchema]}
+    quoteService={item.service}
+>
+    <PageHero
+        variant="photo"
+        crumbs={crumbs}
+        eyebrow={fill(copy.hero.eyebrow)}
+        title={fill(copy.hero.title)}
+        accent={fill(copy.hero.accent)}
+        description={page.intro}
+        image={heroImage}
+        imageAlt={item.alt}
+        service={item.service}
+    >
+        <div slot="side" class="summary summary--service" role="group" aria-label={copy.card.label}>
+            <div class="summary__price">
+                <div class="summary__top">
+                    <p class="summary__kicker">{custom ? copy.card.custom : copy.card.from}</p>
+                    <span class="summary__icon" aria-hidden="true">
+                        <Icon name="sparkles" src="abovethefold" size={18} />
+                    </span>
+                </div>
+                <p class="summary__amount">
+                    <strong class="summary__value">{custom ? copy.card.customAmount : item.price}</strong>
+                    <span class="summary__unit">{custom ? copy.card.customUnit : copy.card.unit}</span>
+                </p>
+                <p class="summary__caption">{custom ? copy.card.customCaption : copy.card.caption}</p>
+                <p class="summary__tag">
+                    <Icon name="message-circle" src="abovethefold" size={14} />
+                    {custom ? copy.card.customTag : copy.card.tag}
+                </p>
+            </div>
+            <div class="summary__included">
+                <p class="summary__title">{page.card.title}</p>
+                <ul class="summary__list">
+                    {
+                        page.card.items.map((text) => (
+                            <li class="summary__item">
+                                <span class="summary__tick" aria-hidden="true">
+                                    <Icon name="check" src="abovethefold" size={14} />
+                                </span>
+                                {text}
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+            <ul class="summary__meta">
+                {
+                    page.card.meta.map((meta) => (
+                        <li class="summary__fact">
+                            <Icon name={meta.icon} src="abovethefold" size={15} />
+                            {meta.label}
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </PageHero>
+
+    <section id="included" class="included" aria-labelledby="included-heading">
+        <div class="included__wrapper container">
+            <div class="included__head">
+                <div class="included__intro">
+                    <Badge title={copy.included.eyebrow} />
+                    <h2 id="included-heading" class="included__title">
+                        <span class="included__line">{copy.included.title}</span>
+                        <span class="marked-text">{copy.included.accent}</span>
+                    </h2>
+                </div>
+                <div class="included__aside">
+                    <p class="included__desc">{page.included.description}</p>
+                    {
+                        hasExtras && (
+                            <ul class="included__legend included__legend--head" aria-label={copy.included.legendLabel}>
+                                {legend.map((key) => (
+                                    <li class:list={["included__key", { "included__key--extra": key.extra }]}>
+                                        <span class:list={["tick", { "tick--extra": key.extra }]} aria-hidden="true">
+                                            <Icon name={key.icon} src={key.src} size={14} />
+                                        </span>
+                                        {key.label}
+                                    </li>
+                                ))}
+                            </ul>
+                        )
+                    }
+                </div>
+            </div>
+
+            <div class="included__body">
+                <div class="included__photo">
+                    <Picture
+                        class="included__img"
+                        src={includedImage}
+                        alt={includedAlt}
+                        widths={[400, 800]}
+                        sizes="(min-width: 1200px) 400px, 100vw"
+                        formats={["avif", "webp"]}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <p class="included__badge">
+                        <span class="included__count">{badgeValue}</span>
+                        <span class="included__badge-text">
+                            <span class="included__badge-title">{badge.title}</span>
+                            <span class="included__badge-sub">{badge.sub}</span>
+                        </span>
+                    </p>
+                </div>
+
+                <div class="included__panel">
+                    <div class="included__tabs" role="group" aria-label={copy.included.roomsLabel} data-switcher="included-rooms" hidden>
+                        {
+                            rooms.map((room, index) => (
+                                <button class="included__tab" type="button" aria-pressed={index === 0 ? "true" : "false"} data-switch>
+                                    {room.name}
+                                </button>
+                            ))
+                        }
+                    </div>
+                    <div class="included__card">
+                        <ul id="included-rooms" class="included__rooms">
+                            {
+                                rooms.map((room) => (
+                                    <li class="room" data-switch-panel>
+                                        <div class="room__head">
+                                            <span class="room__icon" aria-hidden="true">
+                                                <Icon name={room.icon} size={22} />
+                                            </span>
+                                            <h3 class="room__name">{room.name}</h3>
+                                            {room.extras.length > 0 && (
+                                                <p class="room__count">
+                                                    {fill(copy.included.tag, { n: room.extras.length, tag: page.included.extraTag ?? "" })}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <ul class="room__list">
+                                            {room.items.map((text) => (
+                                                <li class="room__item">
+                                                    <span class="tick" aria-hidden="true">
+                                                        <Icon name="check" src="abovethefold" size={14} />
+                                                    </span>
+                                                    {text}
+                                                </li>
+                                            ))}
+                                            {room.extras.map((text) => (
+                                                <li class="room__item room__item--extra">
+                                                    <span class="tick tick--extra" aria-hidden="true">
+                                                        <Icon name="plus" size={14} />
+                                                    </span>
+                                                    <span class="visually-hidden">{copy.included.extraPrefix} </span>
+                                                    {text}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                        {
+                            hasExtras && (
+                                <ul class="included__legend included__legend--card" aria-label={copy.included.legendLabel}>
+                                    {legend.map((key) => (
+                                        <li class:list={["included__key", { "included__key--extra": key.extra }]}>
+                                            <span class:list={["tick", { "tick--extra": key.extra }]} aria-hidden="true">
+                                                <Icon name={key.icon} src={key.src} size={14} />
+                                            </span>
+                                            {key.label}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )
+                    }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="suits" class="suits" aria-labelledby="suits-heading">
+        <div class="suits__wrapper container">
+            <div class="suits__head">
+                <Badge title={copy.suits.eyebrow} />
+                <h2 id="suits-heading" class="suits__title">
+                    <span class="suits__line">{copy.suits.title}</span>
+                    <span class="marked-text">{fill(copy.suits.accent)}</span>
+                </h2>
+                <p class="suits__desc">{page.suits.description}</p>
+            </div>
+            <ol class="suits__cases" tabindex="0" aria-labelledby="suits-heading">
+                {
+                    page.suits.cases.map((entry, index) => (
+                        <li class="suits__case">
+                            <div class="suits__top">
+                                <span class="suits__num" aria-hidden="true">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <span class="suits__icon" aria-hidden="true">
+                                    <Icon name={entry.icon} size={20} />
+                                </span>
+                            </div>
+                            <h3 class="suits__case-title">{entry.title}</h3>
+                            <p class="suits__case-desc">{entry.description}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+            {
+                hintService && (
+                    <p class="suits__hint">
+                        <Icon name="lightbulb" size={20} />
+                        <span class="suits__hint-text">
+                            <span class="suits__hint-question">{page.suits.hint.question}</span>
+                            <a class="suits__hint-link" href={servicePath(hintService)}>
+                                {page.suits.hint.label}
+                                <Icon name="arrow-right" src="abovethefold" size={14} />
+                            </a>
+                        </span>
+                    </p>
+                )
+            }
+        </div>
+    </section>
+
+    <section id="service-price" class="service-price" aria-labelledby="service-price-heading">
+        <div class="service-price__wrapper container">
+            <div class="service-price__card">
+                <div class="service-price__content">
+                    <Badge title={fill(copy.price.eyebrow)} tone="dark" />
+                    <h2 id="service-price-heading" class="service-price__title">
+                        <span class="service-price__line">{fill(custom ? copy.price.customTitle : copy.price.title)}</span>
+                        <span class="marked-text">{custom ? copy.price.customAccent : copy.price.accent}</span>
+                    </h2>
+                    <p class="service-price__desc">{page.price.description}</p>
+                    <div class="service-price__factors">
+                        <h3 class="service-price__factors-title">{copy.price.factorsTitle}</h3>
+                        <ul class="service-price__factor-list">
+                            {
+                                (page.price.factors ?? copy.price.factors).map((factor) => (
+                                    <li class="service-price__factor">
+                                        <Icon name={factor.icon} size={17} />
+                                        {factor.label}
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                    </div>
+                    <div class="service-price__actions">
+                        <Button
+                            class="service-price__cta"
+                            title={custom ? copy.price.customCta : copy.price.cta}
+                            link={contactLinks.quote}
+                            quote
+                            service={item.service}
+                        />
+                        {
+                            custom ? (
+                                <a class="service-price__link" href={contactLinks.tel}>
+                                    <Icon name="phone" src="abovethefold" size={16} />
+                                    {publicSite.contact.phone}
+                                </a>
+                            ) : (
+                                <a class="service-price__link" href={copy.price.all.href}>
+                                    {copy.price.all.label}
+                                    <Icon name="arrow-right" src="abovethefold" size={16} />
+                                </a>
+                            )
+                        }
+                    </div>
+                </div>
+
+                <div class="price-pick">
+                    <div class="price-pick__sizes" role="group" aria-label={copy.price.pickLabel} data-switcher="price-pick-list" hidden>
+                        {
+                            page.price.rows.map((row) => (
+                                <button class="price-pick__size" type="button" aria-pressed={row.popular ? "true" : "false"} data-switch>
+                                    {row.short}
+                                </button>
+                            ))
+                        }
+                    </div>
+                    <ul id="price-pick-list" class="price-pick__list">
+                        {
+                            page.price.rows.map((row) => (
+                                <li class="price-pick__card" data-switch-panel data-featured={row.popular ? "" : undefined}>
+                                    <p class="price-pick__top">
+                                        {row.popular && <span class="price-table__tag">{copy.price.popular}</span>}
+                                        <span class="price-pick__home">{row.home}</span>
+                                    </p>
+                                    {row.price ? (
+                                        <p class="price-pick__amount">
+                                            <span class="price-pick__from">{copy.price.from}</span>
+                                            <strong class="price-pick__value">{row.price}</strong>
+                                        </p>
+                                    ) : (
+                                        <p class="price-pick__amount">
+                                            <strong class="price-pick__value price-pick__value--custom">{copy.price.custom}</strong>
+                                        </p>
+                                    )}
+                                    <p class="price-pick__detail">{row.detail} · {row.time}</p>
+                                    <Button
+                                        title={custom ? copy.price.customCta : copy.price.cta}
+                                        link={contactLinks.quote}
+                                        quote
+                                        service={item.service}
+                                        block
+                                    />
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+
+                <div class="price-table">
+                    <table class="price-table__table">
+                        <caption class="visually-hidden">{fill(page.price.tableLabel ?? copy.price.tableLabel)}</caption>
+                        <thead>
+                            <tr class="price-table__head">
+                                <th scope="col">{page.price.head ?? copy.price.home}</th>
+                                <th scope="col" class="price-table__time"><span class="visually-hidden">{copy.price.timeLabel}</span></th>
+                                <th scope="col">{page.price.column}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                page.price.rows.map((row) => (
+                                    <tr class:list={["price-table__row", { "price-table__row--popular": row.popular }]}>
+                                        <th scope="row" class="price-table__home">
+                                            <span class="price-table__name">
+                                                {row.home}
+                                                {row.popular && <span class="price-table__tag">{copy.price.popular}</span>}
+                                            </span>
+                                            <span class="price-table__detail">{row.detail}</span>
+                                        </th>
+                                        <td class="price-table__time">
+                                            <Icon name="clock-3" size={14} />
+                                            {row.time}
+                                        </td>
+                                        <td
+                                            class:list={["price-table__price", { "price-table__price--custom": !row.price }]}
+                                        >
+                                            {row.price || copy.price.custom}
+                                        </td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                    <div class="price-table__addons">
+                        <h3 class="price-table__addons-title">{copy.price.addonsTitle}</h3>
+                        <ul class="price-table__chips">
+                            {
+                                page.price.addons.map((addon) => (
+                                    <li class="price-table__chip">
+                                        {addon.label}
+                                        <span class="price-table__chip-price">{addon.price}</span>
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <HowItWorks />
+
+    {
+        cases.length > 0 && (
+            <BeforeAfter
+                copy={{
+                    eyebrow: fill(copy.results.eyebrow),
+                    title: copy.results.title,
+                    accent: copy.results.accent,
+                    titleEnd: fill(copy.results.titleEnd),
+                    description: page.results ?? "",
+                }}
+                cases={cases}
+                link={{ label: fill(copy.results.link.label), href: fill(copy.results.link.href) }}
+            />
+        )
+    }
+
+    {
+        serviceReviews.length > 0 && (
+            <Reviews
+                copy={{ title: copy.reviews.title, accent: page.reviews.count, titleEnd: page.reviews.plural }}
+                items={serviceReviews}
+            />
+        )
+    }
+
+    <Guarantee onWhite />
+
+    <Faq copy={{ title: fill(copy.faq.title), accent: copy.faq.accent }} items={questions} />
+
+    <section id="service-areas" class="service-areas" aria-labelledby="service-areas-heading">
+        <div class="service-areas__wrapper container">
+            <div class="service-areas__main">
+                <div class="service-areas__head">
+                    <Badge title={copy.areas.eyebrow} />
+                    <h2 id="service-areas-heading" class="service-areas__title">
+                        <span class="service-areas__line">{fill(copy.areas.title)}</span>
+                        <span class="marked-text">{copy.areas.accent}</span>
+                    </h2>
+                    <p class="service-areas__desc">{copy.areas.description}</p>
+                </div>
+                <ul class="service-areas__list" aria-label={fill(copy.areas.listLabel)}>
+                    {
+                        areaLinks.map((area) => (
+                            <li>
+                                <a class:list={["area-link", { "area-link--home": area.home }]} href={area.href}>
+                                    <span class="area-link__icon" aria-hidden="true">
+                                        <Icon name="map-pin" size={18} />
+                                    </span>
+                                    <span class="area-link__text">
+                                        <span class="area-link__label">{area.label}</span>
+                                        <span class="area-link__note">{area.note}</span>
+                                    </span>
+                                    <Icon name="arrow-up-right" src="abovethefold" size={16} className="area-link__arrow" />
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+
+            <div class="related">
+                <div class="related__head">
+                    <h2 id="related-heading" class="related__title">
+                        {copy.related.title} <span class="marked-text">{copy.related.accent}</span>
+                    </h2>
+                    <a class="related__all" href={copy.related.all.href}>
+                        <span class="text-short">{copy.related.all.short}</span>
+                        <span class="text-long">{copy.related.all.label}</span>
+                        <Icon name="arrow-right" src="abovethefold" size={16} />
+                    </a>
+                </div>
+                <ul class="related__list">
+                    {
+                        related.map((entry) => (
+                            <li class="related__item">
+                                <ServiceCard item={entry} idPrefix="related" />
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <FinalCta copy={{ ...finalCta, title: fill(copy.finalCta.title) }} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={servicesStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={servicesStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

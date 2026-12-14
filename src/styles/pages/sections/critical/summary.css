@@ -1,0 +1,416 @@
+/* Price summary card in the hero of service and area pages. Inlined by those pages.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/* Service pages: the price card in the photo hero's side slot. */
+.summary {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+    padding: var(--space-2xsm);
+    border-radius: var(--round-xl);
+    background-color: var(--color-white);
+}
+.summary__price {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px 22px 24px;
+    border-radius: var(--space-lg);
+    background-color: var(--color-tint);
+    background-image: radial-gradient(160% 160% at 100% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 100%);
+}
+.summary__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.summary__kicker {
+    font-size: var(--fs-xsm);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-tertiary);
+}
+.summary__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+}
+.summary__amount {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+.summary__value {
+    font-family: var(--font-heading);
+    font-size: clamp(4.8rem, 3.9rem + 1.2vw, 6.4rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--color-heading-dark);
+}
+.summary__unit {
+    font-family: var(--font-accent);
+    font-size: 2.6rem;
+    font-style: italic;
+    line-height: 1.1;
+    color: var(--color-tertiary);
+}
+.summary__caption {
+    font-size: var(--fs-xsm);
+    line-height: 1.5;
+    color: var(--color-text-dark);
+}
+.summary__included {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 22px var(--space-sm) var(--space-md);
+}
+.summary__title {
+    font-size: var(--fs-xsm);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-heading-dark);
+}
+.summary__list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+.summary__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--color-heading-dark);
+}
+.summary__tick {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    color: var(--color-tertiary);
+}
+.summary__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xsm) var(--space-xsm);
+    padding: 13px 14px;
+    border-radius: 18px;
+    background-color: var(--color-background);
+}
+.summary__fact {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-heading-dark);
+}
+.summary__fact .icon {
+    color: var(--color-tertiary);
+}
+/* Area pages: the same card answers coverage instead of price: a heading, the ZIP check, homes this week. */
+/* Service pages, phones: a compact white strip (price, tag, facts); the included list shows at 1200px. */
+.summary--service {
+    gap: 14px;
+    max-width: none;
+    padding: 18px;
+    border-radius: 22px;
+}
+.summary--service .summary__price {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2px var(--space-xsm);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+.summary--service .summary__top {
+    grid-column: 1;
+}
+.summary--service .summary__kicker {
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--color-text-dark);
+}
+.summary--service .summary__icon,
+.summary--service .summary__caption,
+.summary--service .summary__included {
+    display: none;
+}
+.summary--service .summary__amount {
+    grid-column: 1;
+    gap: 4px;
+}
+.summary--service .summary__value {
+    font-size: 3.6rem;
+    letter-spacing: -1px;
+    line-height: 1;
+}
+.summary--service .summary__unit {
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    font-style: normal;
+    line-height: 1.3;
+    color: var(--color-text-dark);
+}
+.summary__tag {
+    display: none;
+}
+.summary--service .summary__tag {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-tertiary);
+}
+.summary--service .summary__meta {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    background: none;
+}
+.summary--service .summary__fact {
+    gap: 5px;
+    font-size: 1.25rem;
+}
+/* Area pages, phones: a white card (heading on one line, ZIP check, homes this week, facts); the tinted heading
+   panel and the reviewers' faces show at 1200px. */
+.summary--area {
+    gap: 14px;
+    max-width: none;
+    padding: 18px;
+    border-radius: 22px;
+}
+.summary--area .summary__price {
+    gap: 4px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+.summary--area .summary__top,
+.summary--area .summary__faces {
+    display: none;
+}
+.summary__heading {
+    font-size: 2.4rem;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+}
+.summary__heading .marked-text {
+    margin-left: 0.2em;
+    font-size: 2.8rem;
+}
+.summary--area .summary__caption {
+    font-size: 1.4rem;
+}
+.summary__check .zip-check__bar {
+    border-color: transparent;
+    background-color: var(--color-background);
+}
+.summary--area .summary__week {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--color-border);
+}
+.summary--area .summary__week-count::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-accent);
+    vertical-align: 1px;
+}
+/* The card's heading names the field; the label stays for screen readers at every width (outranks the
+   wider screens' `.zip-check--section .zip-check__label`). */
+.summary .summary__check .zip-check__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.summary--area .summary__meta {
+    flex-wrap: nowrap;
+    gap: var(--space-2xsm);
+    padding: 0;
+    background: none;
+}
+.summary__week {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xsm);
+    padding-inline: 14px;
+}
+.summary__faces {
+    display: flex;
+    flex: none;
+}
+.summary__face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-left: -6px;
+    border: 2px solid var(--color-white);
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.summary__face:first-child {
+    margin-left: 0;
+}
+.summary__week-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 1.3rem;
+    line-height: 1.3;
+}
+.summary__week-count {
+    font-size: var(--fs-xsm);
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+@media (min-width: 1200px) {
+    .summary {
+        width: 360px;
+    }
+    .summary--service {
+        gap: 0;
+        max-width: 400px;
+        padding: var(--space-2xsm);
+        border-radius: var(--round-xl);
+    }
+    .summary--service .summary__price {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 22px 22px 24px;
+        border-radius: var(--space-lg);
+        background-color: var(--color-tint);
+        background-image: radial-gradient(160% 160% at 100% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 100%);
+    }
+    .summary--service .summary__kicker {
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        color: var(--color-tertiary);
+    }
+    .summary--service .summary__icon {
+        display: inline-flex;
+    }
+    .summary--service .summary__caption {
+        display: block;
+    }
+    .summary--service .summary__included {
+        display: flex;
+    }
+    .summary--service .summary__amount {
+        gap: 10px;
+    }
+    .summary--service .summary__value {
+        font-size: clamp(4.8rem, 3.9rem + 1.2vw, 6.4rem);
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+    }
+    .summary--service .summary__unit {
+        font-family: var(--font-accent);
+        font-size: 2.6rem;
+        font-style: italic;
+        line-height: 1.1;
+        color: var(--color-tertiary);
+    }
+    .summary--service .summary__tag {
+        display: none;
+    }
+    .summary--service .summary__meta {
+        padding: 13px 14px;
+        border-top: 0;
+        border-radius: 18px;
+        background-color: var(--color-background);
+    }
+    .summary--service .summary__fact {
+        gap: 6px;
+        font-size: 1.3rem;
+    }
+    .summary--area {
+        max-width: 400px;
+        padding: var(--space-2xsm);
+        border-radius: var(--round-xl);
+    }
+    .summary--area .summary__price {
+        gap: 10px;
+        padding: 22px 22px 24px;
+        border-radius: var(--space-lg);
+        background-color: var(--color-tint);
+        background-image: radial-gradient(160% 160% at 100% 0%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 100%);
+    }
+    .summary--area .summary__top {
+        display: flex;
+    }
+    .summary--area .summary__faces {
+        display: flex;
+    }
+    .summary__heading {
+        font-size: 3.2rem;
+        line-height: 1.05;
+    }
+    .summary__heading-line,
+    .summary__heading .marked-text {
+        display: block;
+    }
+    .summary__heading .marked-text {
+        margin-left: 0;
+        font-size: 3.8rem;
+    }
+    .summary--area .summary__caption {
+        font-size: var(--fs-xsm);
+    }
+    .summary__check {
+        padding-inline: var(--space-2xsm);
+    }
+    .summary__check .zip-check__bar {
+        border-color: var(--color-border);
+        background-color: var(--color-white);
+    }
+    .summary--area .summary__week {
+        padding: 0 14px;
+        border-top: 0;
+    }
+    .summary--area .summary__week-count::before {
+        content: none;
+    }
+    .summary--area .summary__meta {
+        padding: 13px 12px;
+        background-color: var(--color-background);
+    }
+}

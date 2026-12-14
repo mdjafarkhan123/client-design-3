@@ -1,0 +1,91 @@
+/* Article page: byline and photo in the hero. Inlined by src/pages/blog/[slug].astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Article: byline and photo in the hero (src/pages/blog/[slug].astro) ========*/
+/* The h1 is a size down from other heroes and runs on as one sentence, its accent words inline. */
+.page-hero:has(.article-photo) .page-hero__title {
+    font-size: var(--fs-fluid-ml);
+}
+.page-hero:has(.article-photo) .page-hero__title .marked-text {
+    font-size: var(--fs-accent-ml);
+}
+.page-hero:has(.article-photo) .page-hero__line {
+    display: inline;
+}
+.page-hero__bottom:has(.article-photo) {
+    border-top: 0;
+}
+.article-byline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+.article-byline__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xsm);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+.article-byline__avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.article-byline__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    color: var(--color-text-dark);
+}
+.article-byline__text strong {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.article-byline__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xsm) var(--space-sm);
+    font-size: 1.25rem;
+    color: var(--color-text-dark);
+}
+.article-byline__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.article-byline__date .icon {
+    color: var(--color-tertiary);
+}
+.article-photo {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--round-lg);
+    background-color: var(--color-offwhite);
+}
+.article-photo__img,
+.article-photo__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (min-width: 768px) {
+    .article-byline__dates {
+        column-gap: var(--space-md);
+        font-size: 1.3rem;
+    }
+}
+@media (min-width: 1200px) {
+    /* Article: the photo fills the hero's bottom row, 520px tall. */
+    .article-photo {
+        aspect-ratio: auto;
+        height: 520px;
+        border-radius: 24px;
+    }
+}

@@ -1,0 +1,977 @@
+@use "../../utils" as *;
+
+// The areas overview (src/pages/areas/index.astro) and the area pages (src/pages/areas/[slug].astro). Desktop
+// matches design.pen "Areas — Overview (Desktop)" and "Area — Aurora (Desktop)";
+// Phones match "Areas — Overview (Mobile)" and "Area — Aurora (Mobile)"; each block notes where it changes.
+// The hero's ZIP check and call line are above the fold, in critical.css (.zip-check, .area-hero).
+
+%line {
+    display: block;
+}
+
+/*======== Crew bases: the list beside the drawn map ========*/
+// Phones: heading, then the map, then the bases in a white card. From 992px the list sits beside the map.
+// Its head, the grid and the map's size show on the first screen at 1440: they are in critical.css.
+.bases {
+    &__list {
+        order: 2;
+        justify-self: stretch;
+        padding: 4px 18px;
+        border-radius: 22px;
+        background-color: var(--color-white);
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-block: 16px;
+        border-bottom: 1px solid var(--color-border);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background-color: var(--color-primary);
+        color: var(--color-accent);
+
+        .icon {
+            width: 17px;
+            height: 17px;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 7px;
+        font-size: 1.7rem;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+    }
+
+    // A tinted tag on phones; plain green text beside the name from 992px.
+    &__crew {
+        padding: 2px 8px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        font-family: var(--font-body);
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        // Green on the tint is too faint for small text.
+        color: var(--color-primary);
+    }
+
+    &__covers {
+        font-size: 1.3rem;
+        line-height: 1.5;
+    }
+
+    &__drive {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        font-size: 1.15rem;
+        line-height: 1.2;
+    }
+
+    &__time {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+
+    @include respond-to("laptop") {
+        // List 560 / map 600 at 1440.
+        &__list {
+            align-self: stretch;
+            padding: 0;
+            border-top: 1px solid var(--color-border);
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__item {
+            gap: 18px;
+            padding-block: 22px;
+
+            &:last-child {
+                border-bottom: 1px solid var(--color-border);
+            }
+        }
+
+        &__icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--round-pill);
+
+            .icon {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        &__name {
+            align-items: baseline;
+            column-gap: 10px;
+            font-size: 2.2rem;
+        }
+
+        &__crew {
+            padding: 0;
+            background-color: transparent;
+            font-size: 1.3rem;
+            color: var(--color-tertiary);
+        }
+
+        &__covers {
+            font-size: var(--fs-sm);
+        }
+
+        &__drive {
+            font-size: 1.3rem;
+        }
+
+        &__time {
+            font-size: 2.2rem;
+        }
+    }
+}
+
+/*======== Every city we clean: photo cards, then the cities without a page ========*/
+// Phones: two-up tiles, the chips on the page and a dark "Town not listed?" card. From 768px the full cards.
+.cities {
+    padding-block: var(--space-fluid-2xl);
+
+    &__wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    &__head,
+    &__intro,
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    &__head {
+        gap: var(--space-md);
+    }
+
+    &__intro {
+        gap: var(--space-md);
+    }
+
+    &__title {
+        line-height: 1.02;
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__aside {
+        gap: var(--space-md);
+    }
+
+    &__desc {
+        font-size: 1.5rem;
+        line-height: 1.6;
+    }
+
+    &__zip-link {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+
+    // "Check my ZIP instead" goes back up to the hero.
+    &__up {
+        transform: rotate(-90deg);
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 0;
+    }
+
+    &__more {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding-top: 6px;
+    }
+
+    &__also,
+    &__unlisted {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    &__also {
+        gap: 12px;
+    }
+
+    &__unlisted {
+        align-self: stretch;
+        gap: 6px;
+        padding: 20px;
+        border-radius: 22px;
+        background-color: var(--color-primary);
+    }
+
+    &__more-title {
+        font-family: var(--font-body);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    &__unlisted &__more-title {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 500;
+        color: var(--color-white);
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2xsm);
+        padding: 7px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+
+        .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__unlisted-desc {
+        font-size: 1.4rem;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 0.8);
+    }
+
+    // A full-width green button on phones; a plain text link from 768px.
+    &__text-link {
+        display: inline-flex;
+        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2xsm);
+        min-height: 52px;
+        margin-top: 8px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-primary);
+
+        &:hover {
+            background-color: var(--color-hover);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            gap: 48px;
+        }
+
+        &__head {
+            gap: var(--space-lg);
+        }
+
+        &__desc {
+            font-size: var(--fs-md);
+        }
+
+        &__zip-link {
+            display: inline-flex;
+        }
+
+        &__list {
+            gap: var(--space-lg);
+        }
+
+        &__more {
+            gap: var(--space-lg);
+            padding: var(--space-lg);
+            border-radius: 28px;
+            background-color: var(--color-white);
+        }
+
+        &__also {
+            gap: 14px;
+        }
+
+        &__unlisted {
+            align-self: auto;
+            gap: 10px;
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__more-title,
+        &__unlisted &__more-title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.4px;
+            color: var(--color-heading-dark);
+        }
+
+        &__chips {
+            gap: 10px;
+        }
+
+        &__chip {
+            padding: 9px 14px;
+            background-color: var(--color-background);
+            font-size: var(--fs-xsm);
+            font-weight: 500;
+        }
+
+        &__unlisted-desc {
+            font-size: var(--fs-sm);
+            color: var(--color-text-dark);
+        }
+
+        &__text-link {
+            align-self: auto;
+            min-height: 0;
+            margin-top: 0;
+            border-radius: 0;
+            background-color: transparent;
+            color: var(--color-heading-dark);
+
+            .icon {
+                color: var(--color-tertiary);
+            }
+
+            &:hover {
+                background-color: transparent;
+                color: var(--color-tertiary);
+            }
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__aside {
+            width: 400px;
+        }
+
+        &__list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 48px;
+        }
+
+        &__more {
+            flex-direction: row;
+            align-items: center;
+            gap: var(--space-xl);
+            padding: 28px var(--space-xl);
+        }
+
+        &__also {
+            flex: 1;
+        }
+
+        &__unlisted {
+            flex: none;
+            width: calc(340px + var(--space-xl));
+            padding-left: var(--space-xl);
+            border-left: 1px solid var(--color-border);
+        }
+    }
+}
+
+/*======== City card: one city with its own page ========*/
+// Phones: a tile (photo with the drive pill, name, short line, arrow), the whole tile a link. From 768px the full
+// card with description, drive and button.
+.city-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 6px 12px;
+    border-radius: 20px;
+    background-color: var(--color-white);
+
+    &:has(.city-card__link:focus-visible) {
+        outline: 2px solid var(--color-tertiary);
+        outline-offset: 2px;
+    }
+
+    &__img {
+        display: block;
+        width: 100%;
+        height: 116px;
+        border-radius: 15px;
+        object-fit: cover;
+    }
+
+    &__pill {
+        position: absolute;
+        top: 13px;
+        left: 13px;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.95);
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__body {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 2px 6px;
+        padding: 0 6px;
+    }
+
+    &__title {
+        font-family: var(--font-body);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        line-height: 1.3;
+    }
+
+    &__link {
+        color: inherit;
+
+        // The whole tile opens the city.
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            border-radius: inherit;
+        }
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__meta {
+        grid-column: 1;
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-tertiary);
+    }
+
+    &__go {
+        display: inline-flex;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        color: var(--color-heading-dark);
+    }
+
+    &__desc {
+        display: none;
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+    }
+
+    &__footer {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xsm);
+        padding: var(--space-xsm) var(--space-2xsm) var(--space-2xsm) var(--space-sm);
+        border-top: 1px solid var(--color-border);
+    }
+
+    &__drive {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-family: var(--font-heading);
+        font-size: var(--fs-xl);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        line-height: 1;
+        color: var(--color-heading-dark);
+    }
+
+    &__label {
+        font-family: var(--font-body);
+        font-size: 1.3rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        color: var(--color-text-dark);
+    }
+
+    &__cta.btn {
+        margin-left: auto;
+    }
+
+    @include respond-to("tablet") {
+        gap: 0;
+        padding: var(--space-2xsm);
+        border-radius: var(--space-lg);
+
+        &__img {
+            height: 200px;
+            border-radius: 18px;
+        }
+
+        &__pill,
+        &__meta,
+        &__go {
+            display: none;
+        }
+
+        &__body {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            padding: var(--space-md) var(--space-sm) var(--space-xsm);
+        }
+
+        &__title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        // The button is the second way in; the stretched link stays so the whole card opens the city.
+        &__desc {
+            display: block;
+        }
+
+        &__footer {
+            display: flex;
+        }
+
+        &__cta.btn {
+            position: relative;
+            z-index: 3;
+        }
+    }
+
+    @include respond-to("laptop") {
+        &__img {
+            height: 230px;
+        }
+
+        &__title {
+            font-size: var(--fs-xl);
+        }
+    }
+}
+
+/*======== Area page: local intro, neighbourhoods and ZIPs beside the city's drawn map ========*/
+// Phones match "Area — Aurora (Mobile)": heading and first paragraph, the map, the crew note as a card, then the
+// neighbourhoods and ZIPs, on the page background. From 992px the text sits beside the map on white.
+.local {
+    padding-block: var(--space-fluid-2xl);
+
+    &__wrapper {
+        display: grid;
+        gap: 22px;
+    }
+
+    &__content,
+    &__text {
+        display: contents;
+    }
+
+    &__content > *,
+    &__text > * {
+        justify-self: start;
+    }
+
+    &__title {
+        line-height: 1.02;
+
+        .marked-text {
+            display: block;
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        font-size: 1.5rem;
+        line-height: 1.6;
+    }
+
+    &__map {
+        order: 1;
+    }
+
+    &__note,
+    &__group {
+        order: 2;
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-self: stretch;
+        padding: 16px;
+        border-radius: 20px;
+        background-color: var(--color-white);
+        font-size: 1.4rem;
+        line-height: 1.5;
+        color: var(--color-heading-dark);
+    }
+
+    &__note-icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    &__label {
+        font-family: var(--font-body);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        line-height: 1.3;
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 11px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+
+        .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__zips {
+        margin-top: -6px;
+        font-size: 1.3rem;
+        line-height: 1.6;
+    }
+
+    @include respond-to("laptop") {
+        background-color: var(--color-white);
+
+        // Text 600 / map 600 at 1440, the map level with the heading.
+        &__wrapper {
+            grid-template-columns: minmax(0, 600fr) minmax(0, 600fr);
+            align-items: start;
+            gap: var(--space-fluid-xl);
+            column-gap: 40px;
+        }
+
+        &__content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        &__text {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        &__desc {
+            font-size: var(--fs-base);
+        }
+
+        // A plain paragraph beside the map.
+        &__note {
+            display: block;
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+            font-size: var(--fs-base);
+            line-height: 1.6;
+            color: var(--color-text-dark);
+        }
+
+        &__note-icon {
+            display: none;
+        }
+
+        &__group {
+            gap: var(--space-xsm);
+        }
+
+        &__label {
+            font-size: var(--fs-xsm);
+            font-weight: 600;
+        }
+
+        &__chips {
+            gap: 10px;
+        }
+
+        &__chip {
+            gap: var(--space-2xsm);
+            padding: 9px 14px;
+            background-color: var(--color-background);
+            font-size: var(--fs-xsm);
+            font-weight: 500;
+        }
+
+        &__zips {
+            margin-top: 0;
+            font-size: var(--fs-xsm);
+            line-height: 1.8;
+        }
+
+        &__map {
+            justify-self: end;
+            margin-top: 58px;
+        }
+    }
+}
+
+/*======== Area page: nearby area pages, the home city and all areas ========*/
+// Phones: the links in one white card with rules between, on the page background. From 768px plain rows on white.
+.nearby {
+    padding-block: var(--space-fluid-2xl);
+
+    &__wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-md);
+        line-height: 1.08;
+
+        .marked-text {
+            display: block;
+            font-size: var(--fs-accent-md);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        line-height: 1.6;
+    }
+
+    &__list {
+        display: grid;
+        padding: 4px 18px;
+        border-radius: 22px;
+        background-color: var(--color-white);
+
+        > li + li {
+            border-top: 1px solid var(--color-border);
+        }
+
+        .area-link {
+            gap: 12px;
+            min-height: 0;
+            padding-block: 14px;
+        }
+
+        .area-link__icon {
+            width: 34px;
+            height: 34px;
+
+            .icon {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        // Dark pins on phones; the plain rows keep their green ones from 768px.
+        .area-link:not(.area-link--home) .area-link__icon {
+            color: var(--color-heading-dark);
+        }
+
+        .area-link__label {
+            font-size: 1.5rem;
+        }
+
+        .area-link__note {
+            font-size: 1.25rem;
+        }
+    }
+
+    @include respond-to("tablet") {
+        background-color: var(--color-white);
+
+        &__wrapper {
+            gap: var(--space-fluid-lg);
+        }
+
+        &__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-xsm) 48px;
+            padding: 0;
+            border-radius: 0;
+
+            > li + li {
+                border-top: 0;
+            }
+
+            .area-link {
+                gap: 14px;
+                min-height: 80px;
+                padding-block: 18px;
+            }
+
+            .area-link__icon {
+                width: 40px;
+                height: 40px;
+
+                .icon {
+                    width: 18px;
+                    height: 18px;
+                }
+            }
+
+            .area-link:not(.area-link--home) .area-link__icon {
+                color: var(--color-tertiary);
+            }
+
+            .area-link__label {
+                font-size: var(--fs-sm);
+            }
+
+            .area-link__note {
+                font-size: 1.3rem;
+            }
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 120px;
+        }
+
+        &__head {
+            flex: none;
+            width: 364px;
+        }
+
+        &__list {
+            flex: 1;
+        }
+    }
+}

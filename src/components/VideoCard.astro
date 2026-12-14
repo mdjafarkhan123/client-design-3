@@ -1,0 +1,92 @@
+---
+import { photo, video as videoFile } from "../assets/media";
+import { Picture } from "astro:assets";
+import Icon from "./Svg.astro";
+import { videoCard } from "../trade/data/sections.js";
+import { serviceTags } from "../trade/data/jobs.js";
+
+// One job video as an upright card: poster, service tag, title, place and who filmed it. A video on the site
+// (`src`) plays in the video dialog (videos.js; without scripts the link opens the file); an outside video
+// (`url`) opens on YouTube or Facebook. Without either, the card shows the poster and caption only.
+// Used on the homepage and the Our work page.
+interface Video {
+    poster: string;
+    title: string;
+    length?: string;
+    filmedBy?: string;
+    src?: string;
+    url?: string;
+    alt: string;
+}
+interface Props {
+    job: { service: string; area: string };
+    video: Video;
+    sizes?: string;
+}
+const { job, video, sizes = "(min-width: 1200px) 295px, 260px" } = Astro.props;
+
+const poster = photo(video.poster, video.title);
+const file = video.src ? videoFile(video.src, video.title) : undefined;
+
+const site = video.url && /facebook\.com|fb\.watch/.test(video.url) ? "Facebook" : "YouTube";
+const playable = Boolean(file || video.url);
+const meta = [job.area, video.filmedBy && videoCard.filmedBy.replace("{name}", video.filmedBy)].filter(Boolean).join(" · ");
+---
+
+<article class="video-card">
+    <Picture
+        class="video-card__poster"
+        src={poster}
+        alt={video.alt}
+        widths={[300, 600]}
+        sizes={sizes}
+        formats={["avif", "webp"]}
+        loading="lazy"
+        decoding="async"
+    />
+    <div class="video-card__shade">
+        <div class="video-card__top">
+            <span class="video-card__tag">{serviceTags[job.service as keyof typeof serviceTags]}</span>
+            {
+                playable && video.length && (
+                    <span class="video-card__length">
+                        <Icon name="video" size={13} />
+                        <span class="visually-hidden">{videoCard.lengthLabel}:</span>
+                        {video.length}
+                    </span>
+                )
+            }
+        </div>
+        {
+            file && (
+                <a
+                    class="video-card__play"
+                    href={file}
+                    aria-label={videoCard.play.replace("{title}", video.title)}
+                    data-video
+                    data-video-title={video.title}
+                    data-video-close={videoCard.close}
+                >
+                    <Icon name="play" size={24} />
+                </a>
+            )
+        }
+        {
+            !file && video.url && (
+                <a
+                    class="video-card__play"
+                    href={video.url}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={videoCard.playExternal.replace("{title}", video.title).replace("{site}", site)}
+                >
+                    <Icon name="play" size={24} />
+                </a>
+            )
+        }
+        <div class="video-card__caption">
+            <h3 class="video-card__title">{video.title}</h3>
+            <p class="video-card__meta">{meta}</p>
+        </div>
+    </div>
+</article>

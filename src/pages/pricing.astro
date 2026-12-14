@@ -1,0 +1,298 @@
+---
+import pricingStyle from "../styles/pages/pricing/pricing.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import Faq from "../components/Faq.astro";
+import FinalCta from "../components/FinalCta.astro";
+import Guarantee from "../components/Guarantee.astro";
+import PageHero from "../components/PageHero.astro";
+import PricePlans from "../components/PricePlans.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { pricingPage as copy } from "../trade/data/pricing.js";
+import { questionsFor } from "../trade/data/questions.js";
+import { services } from "../trade/data/services.js";
+import pricingCriticalCss from "../styles/pages/pricing/critical.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { hero, sizes, factors, plans, paying } = copy;
+
+const facts = hero.facts.map((fact) => ({
+    ...fact,
+    value: fact.value === "{rating}" ? String(publicSite.rating.value) : fact.value,
+}));
+
+// Prices by size: each column reads its service's own price list (services.js `page.price.rows`), so the table
+// always matches the service pages. Rows follow the first column's sizes; a size with no price in any column is
+// quoted by text.
+const columns = sizes.columns
+    .map((column) => ({ ...column, rows: services.items.find((item) => item.service === column.service)?.page.price.rows }))
+    .filter((column) => column.rows);
+const sizeRows = (columns[0]?.rows ?? []).map((row, index) => {
+    const prices = columns.map((column) => column.rows![index]?.price ?? "");
+    return { ...row, prices, custom: prices.every((price) => !price) };
+});
+
+const questions = questionsFor("pricing");
+const pageUrl = new URL("/pricing/", publicSite.websiteUrl).href;
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: questions.map((question) => ({
+        "@type": "Question",
+        name: question.question,
+        acceptedAnswer: { "@type": "Answer", text: question.answer },
+    })),
+};
+---
+
+<Layout critical={[pricingCriticalCss]} title={copy.seo.title} description={copy.seo.description} breadcrumbs={crumbs} schema={[faqSchema]}>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        line2={hero.line2}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        <dl slot="bottom" class="facts" aria-label={hero.factsLabel}>
+            {
+                facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">
+                            {fact.value}
+                            {fact.star && <Icon name="star" size={24} />}
+                        </dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <section id="prices-by-size" class="size-prices" aria-labelledby="size-prices-heading">
+        <div class="size-prices__wrapper container">
+            <div class="size-prices__head">
+                <div class="size-prices__intro">
+                    <Badge title={sizes.eyebrow} />
+                    <h2 id="size-prices-heading" class="size-prices__title">
+                        <span class="size-prices__line">{sizes.title}</span>
+                        <span class="size-prices__line">
+                            <span class="marked-text">{sizes.accent}</span>{" "}
+                            {sizes.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <p class="size-prices__desc">{sizes.description}</p>
+            </div>
+
+            <!-- Phones: one home size at a time, picked with the buttons (switcher.js); from 768px the table. -->
+            <div class="size-pick">
+                <div class="size-pick__sizes" role="group" aria-label={sizes.pickLabel} data-switcher="size-pick-list" hidden>
+                    {
+                        sizeRows.map((row) => (
+                            <button class="size-pick__size" type="button" aria-pressed={row.popular ? "true" : "false"} data-switch>
+                                {row.short}
+                            </button>
+                        ))
+                    }
+                </div>
+                <ul id="size-pick-list" class="size-pick__list">
+                    {
+                        sizeRows.map((row) => (
+                            <li class="size-pick__card" data-switch-panel data-featured={row.popular ? "" : undefined}>
+                                <div class="size-pick__top">
+                                    <p class="size-pick__home">
+                                        {row.home}
+                                        <span class="size-pick__detail">{row.detail}</span>
+                                    </p>
+                                    {row.popular && <span class="size-prices__tag">{sizes.popular}</span>}
+                                </div>
+                                {row.custom ? (
+                                    <p class="size-pick__custom">
+                                        <Icon name="message-square-text" size={18} />
+                                        {sizes.custom}
+                                    </p>
+                                ) : (
+                                    <ul class="size-pick__prices">
+                                        {columns.map((column, index) => (
+                                            <li class="size-pick__price">
+                                                <span class="size-pick__clean">
+                                                    {column.name}
+                                                    <span class="size-pick__note">{column.note}</span>
+                                                </span>
+                                                {row.prices[index] ? (
+                                                    <span class="size-pick__amount">
+                                                        <span class="size-prices__from">{sizes.from}</span>
+                                                        <span class="size-prices__value">{row.prices[index]}</span>
+                                                    </span>
+                                                ) : (
+                                                    <span class="size-prices__from">{services.custom}</span>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <Button title={sizes.cta} link={contactLinks.quote} quote block />
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+
+            <div class="size-prices__card" tabindex="0" role="region" aria-label={sizes.tableLabel}>
+                <table class="size-prices__table">
+                    <caption class="visually-hidden">{sizes.tableLabel}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="size-prices__corner">{sizes.home}</th>
+                            {
+                                columns.map((column) => (
+                                    <th scope="col" class="size-prices__col">
+                                        <span class="size-prices__col-name">{column.name}</span>
+                                        <span class="size-prices__col-note">{column.note}</span>
+                                    </th>
+                                ))
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            sizeRows.map((row) => (
+                                <tr class:list={["size-prices__row", { "size-prices__row--popular": row.popular }]}>
+                                    <th scope="row" class="size-prices__home">
+                                        <span class="size-prices__name">
+                                            {row.home}
+                                            {row.popular && <span class="size-prices__tag">{sizes.popular}</span>}
+                                        </span>
+                                        <span class="size-prices__detail">{row.detail}</span>
+                                    </th>
+                                    {row.custom ? (
+                                        <td class="size-prices__custom" colspan={columns.length}>
+                                            <Icon name="message-square-text" size={18} />
+                                            {sizes.custom}
+                                        </td>
+                                    ) : (
+                                        row.prices.map((price) => (
+                                            <td class="size-prices__price">
+                                                {price ? (
+                                                    <>
+                                                        <span class="size-prices__from">{sizes.from}</span>
+                                                        <span class="size-prices__value">{price}</span>
+                                                    </>
+                                                ) : (
+                                                    <span class="size-prices__from">{services.custom}</span>
+                                                )}
+                                            </td>
+                                        ))
+                                    )}
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="size-prices__notes">
+                <p class="size-prices__note">
+                    <Icon name="repeat" size={16} />
+                    {sizes.note}
+                </p>
+                <a class="size-prices__link" href={sizes.link.href}>
+                    {sizes.link.label}
+                    <Icon name="arrow-down" size={16} />
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="price-factors" class="price-factors" aria-labelledby="price-factors-heading">
+        <div class="price-factors__wrapper container">
+            <div class="price-factors__head">
+                <Badge title={factors.eyebrow} />
+                <h2 id="price-factors-heading" class="price-factors__title">
+                    <span class="price-factors__line">{factors.title}</span>
+                    <span class="marked-text">{factors.accent}</span>
+                </h2>
+                <p class="price-factors__desc">{factors.description}</p>
+            </div>
+            <ol class="price-factors__list">
+                {
+                    factors.items.map((item, index) => (
+                        <li class="price-factors__item">
+                            <span class="price-factors__num" aria-hidden="true">
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <span class="price-factors__icon" aria-hidden="true">
+                                <Icon name={item.icon} size={20} />
+                            </span>
+                            <h3 class="price-factors__name">{item.title}</h3>
+                            <p class="price-factors__text">{item.text}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+        </div>
+    </section>
+
+    <section id="plans" class="price-plans" aria-labelledby="price-plans-heading">
+        <div class="price-plans__wrapper container">
+            <div class="price-plans__head">
+                <div class="price-plans__intro">
+                    <Badge title={plans.eyebrow} />
+                    <h2 id="price-plans-heading" class="price-plans__title">
+                        <span class="price-plans__line">{plans.title}</span>
+                        <span class="marked-text">{plans.accent}</span>
+                    </h2>
+                </div>
+                <p class="price-plans__desc">{plans.description}</p>
+            </div>
+
+            <PricePlans addons custom picker />
+        </div>
+    </section>
+
+    <section id="paying" class="paying" aria-labelledby="paying-heading">
+        <div class="paying__wrapper container">
+            <div class="paying__head">
+                <div class="paying__intro">
+                    <Badge title={paying.eyebrow} />
+                    <h2 id="paying-heading" class="paying__title">
+                        {paying.title} <span class="marked-text">{paying.accent}</span>
+                    </h2>
+                </div>
+                <div class="paying__cards">
+                    <p class="paying__cards-label" id="paying-cards-label">{paying.cardsLabel}</p>
+                    <ul class="paying__chips" aria-labelledby="paying-cards-label">
+                        {paying.cards.map((card) => <li class="paying__chip">{card}</li>)}
+                    </ul>
+                </div>
+            </div>
+            <ul class="paying__terms">
+                {
+                    paying.terms.map((term) => (
+                        <li class="paying__term">
+                            <Icon name={term.icon} size={24} />
+                            <h3 class="paying__term-title">{term.title}</h3>
+                            <p class="paying__term-text">{term.text}</p>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </section>
+
+    <Guarantee onWhite />
+
+    <Faq copy={copy.faq} items={questions} />
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={pricingStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={pricingStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

@@ -1,0 +1,161 @@
+---
+import { getImage, Image } from "astro:assets";
+import Button from "../components/Button.astro";
+import homeStyle from "../styles/pages/home/home.scss?url";
+import splideCssUrl from "@splidejs/splide/css?url";
+import Layout from "../layout/Layout.astro";
+import Icon from "../components/Svg.astro";
+import SliderController from "../components/SliderController.astro";
+import Accordion from "../components/Accordion.astro";
+import {
+    publicSite,
+    footer,
+    hero,
+    brandLogo,
+    services,
+    projects,
+    contractors,
+    about,
+    reason,
+    process,
+    faq,
+} from "../data/data.js";
+import { cta } from "../data/data.js";
+const bookingLink = publicSite.booking.url || publicSite.booking.fallbackUrl;
+
+//===== Assets import =========//
+---
+
+<Layout>
+    <section id="hero" class="hero" aria-labelledby="hero-heading">
+        <div class="hero__backdrop">
+            <picture>
+                <source
+                    media="(min-width: 768px)"
+                    srcset={HeroBgAvif.src}
+                    type="image/avif"
+                />
+                <source
+                    media="(min-width: 768px)"
+                    srcset={HeroBgWebp.src}
+                    type="image/webp"
+                />
+
+                <source srcset={HeroBgMobileAvif.src} type="image/avif" />
+                <source srcset={HeroBgMobileWebp.src} type="image/webp" />
+
+                <img
+                    src={HeroBgMobile.src}
+                    alt="Robert the lawyer"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="sync"
+                    width={HeroBgMobile.width}
+                    class="hero__img"
+                />
+            </picture>
+        </div>
+        <div class="hero__wrapper container">
+            <div class="hero__content flex-center flex-column">
+                <div class="hero-badge flex-center">
+                    <span
+                        class="hero-badge__icon flex-center"
+                        aria-hidden="true"
+                    >
+                        <Icon name="shining-fill" src="abovethefold" />
+                    </span>
+                    <div class="hero-badge__text">
+                        {hero.badge}
+                    </div>
+                </div>
+                <h1
+                    id="hero-heading"
+                    class="hero__intro"
+                    set:html={hero.title}
+                />
+                <p class="hero__description" set:html={hero.description} />
+                <div class="hero__cta">
+                    <Button
+                        title="Book A Call"
+                        icon="phone-fill"
+                        link={bookingLink}
+                    />
+                    <div class="rating-card">
+                        <div class="rating-card__media">
+                            <Image src={GoogleIcon} alt="Google" width="44" />
+                            <Image src={FbIcon} alt="Facebook" width={44} />
+                        </div>
+
+                        <div class="rating-card__body">
+                            <div class="rating-card__score">
+                                <div
+                                    class="rating-card__stars"
+                                    aria-hidden="true"
+                                >
+                                    {
+                                        Array.from({ length: 5 }).map(
+                                            (_, i) => (
+                                                <Icon
+                                                    name="star-icon"
+                                                    className="rating-card__star"
+                                                    src="abovethefold"
+                                                />
+                                            ),
+                                        )
+                                    }
+                                </div>
+                                <span class="rating-card__value">5.0</span>
+                            </div>
+
+                            <div class="rating-card__meta">User review</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero__media">
+                <picture>
+                    <source
+                        media="(min-width: 768px)"
+                        srcset={hero.heroImg.src}
+                        type="image/avif"
+                    />
+                    <source
+                        media="(min-width: 768px)"
+                        srcset={hero.heroImg.src}
+                        type="image/webp"
+                    />
+                    <source srcset={hero.heroImg.src} type="image/webp" />
+
+                    <img
+                        src={hero.heroImgSm.src}
+                        alt="Robert the lawyer"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="sync"
+                        width={HeroBgMobile.width}
+                        class="hero__img"
+                    />
+                </picture>
+            </div>
+        </div>
+    </section>
+
+    <Fragment slot="bottom-style">
+        <link
+            rel="stylesheet"
+            href={homeStyle}
+            media="print"
+            onload="this.media='all'"
+        />
+        <link
+            rel="stylesheet"
+            href={splideCssUrl}
+            media="print"
+            onload="this.media='all'"
+        />
+        <noscript>
+            <link rel="stylesheet" href={homeStyle} />
+            <link rel="stylesheet" href={splideCssUrl} />
+        </noscript>
+    </Fragment>
+</Layout>

@@ -1,0 +1,81 @@
+---
+import { Picture } from "astro:assets";
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import CheckItem from "./CheckItem.astro";
+import Icon from "./Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { rating } from "../trade/data/site.js";
+import { finalCta as defaultCopy } from "../trade/data/sections.js";
+import CtaImage from "../trade/images/cta/photo.jpg";
+
+// Shared section: closes the homepage and most inner pages. Pass `copy` to change its wording.
+interface Props {
+    copy?: typeof defaultCopy;
+}
+const { copy: finalCta = defaultCopy } = Astro.props;
+const ratingLabel = rating.accessible
+    .replace("{score}", String(publicSite.rating.value))
+    .replace("{count}", String(publicSite.rating.count));
+---
+
+<section id="final-cta" class="cta" aria-labelledby="cta-heading">
+    <div class="cta__wrapper container">
+        <div class="cta__card">
+            <div class="cta__content">
+                <Badge title={finalCta.eyebrow} />
+                <h2 id="cta-heading" class="cta__title">
+                    <span class="cta__line">{finalCta.title}</span>
+                    <span class="cta__line">
+                        <span class="marked-text cta__accent">{finalCta.accent}</span>{" "}
+                        {finalCta.titleEnd}
+                    </span>
+                </h2>
+                <p class="cta__desc">
+                    <span class="text-long">{finalCta.description}</span>
+                    <span class="text-short">{finalCta.descriptionShort}</span>
+                </p>
+                <ul class="cta__checklist" aria-label={finalCta.checklistLabel}>
+                    {finalCta.checklist.map((item) => <CheckItem text={item.text} short={item.short} />)}
+                </ul>
+                <div class="cta__actions">
+                    <Button title={finalCta.cta} link={contactLinks.quote} quote class="cta__quote" />
+                    <Button
+                        title={publicSite.contact.phone}
+                        link={contactLinks.tel}
+                        variant="outline"
+                        icon="phone"
+                        class="cta__call"
+                    />
+                    <a class="cta__phone" href={contactLinks.tel}>
+                        <span class="cta__phone-icon" aria-hidden="true">
+                            <Icon name="phone-call" src="abovethefold" size={20} />
+                        </span>
+                        <span class="cta__phone-text">
+                            <span class="cta__phone-caption">{finalCta.phoneCaption}</span>
+                            <span class="cta__phone-number">{publicSite.contact.phone}</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+            <div class="cta__photo">
+                <Picture
+                    class="cta__img"
+                    src={CtaImage}
+                    alt={finalCta.photo.alt}
+                    widths={[520, 1040]}
+                    sizes="(min-width: 992px) 440px, (min-width: 768px) 700px, 100vw"
+                    formats={["avif", "webp"]}
+                    loading="lazy"
+                    decoding="async"
+                />
+                <p class="cta__proof">
+                    <Icon name="google-g" src="abovethefold" size={18} />
+                    <Icon name="star-filled" src="abovethefold" size={16} />
+                    <span aria-hidden="true">{publicSite.rating.value} · {rating.reviews}</span>
+                    <span class="visually-hidden">{ratingLabel}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>

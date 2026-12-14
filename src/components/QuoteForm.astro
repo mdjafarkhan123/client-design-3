@@ -1,0 +1,249 @@
+---
+import Icon from "./Svg.astro";
+import { publicSite } from "../data/client.js";
+import { quoteForm } from "../trade/data/site.js";
+
+// The one quote form (quoteform.js). The homepage hero and the contact page show it inline; on every other
+// page Layout puts it in the quote dialog, and every [data-quote-open] button opens it.
+const { fields } = quoteForm;
+const stepLabel = (n: number) => quoteForm.stepLabel.replace("{n}", String(n));
+---
+
+<form
+    id="quote-form"
+    class="quote"
+    method="post"
+    action={publicSite.leadWebhookUrl || undefined}
+    data-endpoint={publicSite.leadWebhookUrl}
+    data-sending={quoteForm.sending}
+    data-thanks={quoteForm.thanks}
+    novalidate
+>
+    <!-- Step 1: your home -->
+    <div class="quote__step" data-quote-step="1">
+        <div class="quote__head">
+            <p class="quote__offer">
+                <Icon name="tag" src="abovethefold" size={13} />
+                {quoteForm.offer}
+            </p>
+            <h2 id="quote-title-1" class="quote__title" tabindex="-1">
+                {quoteForm.steps[0].title}
+            </h2>
+            <p class="quote__desc">{quoteForm.steps[0].description}</p>
+            <div class="quote__progress">
+                <p class="quote__step-label">
+                    <strong>{stepLabel(1)}</strong> · {quoteForm.steps[0].name}
+                </p>
+                <div class="quote__bars" aria-hidden="true">
+                    <span class="quote__bar quote__bar--done"></span>
+                    <span class="quote__bar"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quote__field">
+            <label class="quote__label" for="quote-service">{fields.service.label}</label>
+            <div class="quote__select">
+                <select id="quote-service" name="service" class="quote__input">
+                    {
+                        fields.service.options.map((option) => (
+                            <option value={option.value} data-short={option.short}>
+                                {option.label}
+                            </option>
+                        ))
+                    }
+                </select>
+                <Icon name="chevron-down" src="abovethefold" size={18} />
+            </div>
+        </div>
+
+        <div class="quote__row">
+            {
+                (["bedrooms", "bathrooms"] as const).map((key) => (
+                    <div class="quote__field">
+                        <label class="quote__label" for={`quote-${key}`}>
+                            {fields[key].label}
+                        </label>
+                        <div class="quote__select">
+                            <select id={`quote-${key}`} name={key} class="quote__input">
+                                {fields[key].options.map((option) => (
+                                    <option
+                                        value={option.value}
+                                        data-short={option.short}
+                                        selected={option.value === fields[key].selected}
+                                    >
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <Icon name="chevron-down" src="abovethefold" size={18} />
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+
+        <div class="quote__field">
+            <label class="quote__label" for="quote-zip">{fields.zip.label}</label>
+            <input
+                id="quote-zip"
+                name="zip"
+                class="quote__input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                maxlength="5"
+                pattern="[0-9]{5}"
+                placeholder={fields.zip.placeholder}
+                required
+                aria-describedby="quote-zip-error"
+            />
+            <p id="quote-zip-error" class="quote__error" hidden>{fields.zip.error}</p>
+        </div>
+
+        <fieldset class="quote__field quote__frequency">
+            <legend class="quote__label">{fields.frequency.label}</legend>
+            <div class="quote__segmented">
+                {
+                    fields.frequency.options.map((option) => (
+                        <label class="quote__segment">
+                            <input
+                                type="radio"
+                                name="frequency"
+                                value={option.value}
+                                checked={option.value === fields.frequency.selected}
+                            />
+                            <span>{option.label}</span>
+                        </label>
+                    ))
+                }
+            </div>
+        </fieldset>
+
+        <button class="btn btn--secondary btn--block quote__next" type="button" data-quote-next>
+            <span class="btn__text">{quoteForm.next}</span>
+            <span class="btn__icon" aria-hidden="true">
+                <Icon name="arrow-up-right" src="abovethefold" size={18} />
+            </span>
+        </button>
+    </div>
+
+    <!-- Step 2: your details (shown with step 1 when scripts are off) -->
+    <div class="quote__step quote__step--details" data-quote-step="2">
+        <div class="quote__head">
+            <p class="quote__offer">
+                <Icon name="tag" src="abovethefold" size={13} />
+                {quoteForm.offer}
+            </p>
+            <h2 id="quote-title-2" class="quote__title" tabindex="-1">
+                {quoteForm.steps[1].title}
+            </h2>
+            <p class="quote__desc">{quoteForm.steps[1].description}</p>
+            <div class="quote__progress">
+                <p class="quote__step-label">
+                    <strong>{stepLabel(2)}</strong> · {quoteForm.steps[1].name}
+                </p>
+                <div class="quote__bars" aria-hidden="true">
+                    <span class="quote__bar quote__bar--done"></span>
+                    <span class="quote__bar quote__bar--done"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quote__summary">
+            <Icon name="house" size={16} />
+            <p class="quote__answers" data-quote-summary></p>
+            <button
+                class="quote__edit"
+                type="button"
+                data-quote-back
+                aria-label={quoteForm.editLabel}
+            >
+                {quoteForm.edit}
+            </button>
+        </div>
+
+        <div class="quote__row">
+            <div class="quote__field">
+                <label class="quote__label" for="quote-name">{fields.name.label}</label>
+                <input
+                    id="quote-name"
+                    name="name"
+                    class="quote__input"
+                    type="text"
+                    autocomplete="name"
+                    placeholder={fields.name.placeholder}
+                    required
+                    aria-describedby="quote-name-error"
+                />
+                <p id="quote-name-error" class="quote__error" hidden>{fields.name.error}</p>
+            </div>
+            <div class="quote__field">
+                <label class="quote__label" for="quote-phone">{fields.phone.label}</label>
+                <input
+                    id="quote-phone"
+                    name="phone"
+                    class="quote__input"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel-national"
+                    placeholder={fields.phone.placeholder}
+                    aria-describedby="quote-phone-error quote-contact-error"
+                />
+                <p id="quote-phone-error" class="quote__error" hidden>{fields.phone.error}</p>
+            </div>
+        </div>
+
+        <div class="quote__field">
+            <label class="quote__label" for="quote-email">{fields.email.label}</label>
+            <input
+                id="quote-email"
+                name="email"
+                class="quote__input"
+                type="email"
+                autocomplete="email"
+                placeholder={fields.email.placeholder}
+                aria-describedby="quote-email-error quote-contact-error"
+            />
+            <p id="quote-email-error" class="quote__error" hidden>{fields.email.error}</p>
+            <p id="quote-contact-error" class="quote__error" hidden>{fields.contactError}</p>
+        </div>
+
+        <div class="quote__actions">
+            <button
+                class="quote__back"
+                type="button"
+                data-quote-back
+                aria-label={quoteForm.back}
+            >
+                <Icon name="arrow-left" size={20} />
+            </button>
+            <button class="btn btn--primary btn--block quote__submit" type="submit">
+                <span class="btn__text" data-quote-submit-label>{quoteForm.submit}</span>
+                <span class="btn__icon" aria-hidden="true">
+                    <Icon name="arrow-up-right" src="abovethefold" size={18} />
+                </span>
+            </button>
+        </div>
+        <p class="quote__send-error" role="alert" data-quote-send-error hidden>
+            <Icon name="circle-alert" size={16} />
+            {quoteForm.sendError}
+        </p>
+        <p class="quote__consent">
+            {quoteForm.consent.text} <a href={quoteForm.consent.privacy.href}>{quoteForm.consent.privacy.label}</a>{" "}
+            {quoteForm.consent.and} <a href={quoteForm.consent.terms.href}>{quoteForm.consent.terms.label}</a>.
+        </p>
+    </div>
+
+    <ul class="quote__foot">
+        {
+            quoteForm.foot.map((item) => (
+                <li class="quote__foot-item">
+                    <Icon name={item.icon} src="abovethefold" size={14} />
+                    {item.label}
+                </li>
+            ))
+        }
+    </ul>
+
+</form>

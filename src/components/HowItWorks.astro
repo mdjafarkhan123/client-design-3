@@ -1,0 +1,70 @@
+---
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { howItWorks as defaultCopy } from "../trade/data/sections.js";
+
+// Shared section: the homepage and inner pages. Pass `copy` to change its heading or steps.
+interface Props {
+    copy?: typeof defaultCopy;
+}
+const { copy: howItWorks = defaultCopy } = Astro.props;
+---
+
+<section id="how-it-works" class="how" aria-labelledby="how-heading">
+    <div class="how__wrapper container">
+        <div class="how__head">
+            <Badge title={howItWorks.eyebrow} />
+            <h2 id="how-heading" class="how__title">
+                <span class="how__line">{howItWorks.title}</span>{" "}
+                <span class="marked-text">{howItWorks.accent}</span>{" "}
+                {howItWorks.titleEnd}
+            </h2>
+        </div>
+
+        <ol class="how__steps">
+            {
+                howItWorks.steps.map((step, index) => (
+                    <li class:list={["how__step", { "how__step--featured": index === 1 }]}>
+                        <div class="how__top">
+                            <span class="how__num" aria-hidden="true">
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <span class="how__icon" aria-hidden="true">
+                                <Icon name={step.icon} src={step.icon === "sparkles" ? "abovethefold" : "sprite"} size={24} />
+                            </span>
+                        </div>
+                        <div class="how__body">
+                            <p class="how__label">{howItWorks.stepLabel.replace("{n}", String(index + 1))}</p>
+                            <h3 class="how__step-title">{step.title}</h3>
+                            <p class="how__desc">
+                                <span class="text-long">{step.description}</span>
+                                <span class="text-short">{step.short}</span>
+                            </p>
+                            <p class="how__time">
+                                <Icon name="timer" size={14} />
+                                {step.timeShort ? (
+                                    <>
+                                        <span class="text-long">{step.time}</span>
+                                        <span class="text-short">{step.timeShort}</span>
+                                    </>
+                                ) : (
+                                    step.time
+                                )}
+                            </p>
+                        </div>
+                    </li>
+                ))
+            }
+        </ol>
+
+        <div class="how__action">
+            <Button title={howItWorks.cta} link={contactLinks.quote} quote class="how__cta" />
+            <p class="how__call">
+                {howItWorks.orCall}
+                <a class="how__phone" href={contactLinks.tel}>{publicSite.contact.phone}</a>
+            </p>
+        </div>
+    </div>
+</section>

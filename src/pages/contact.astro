@@ -1,0 +1,234 @@
+---
+import contactStyle from "../styles/pages/contact/contact.scss?url";
+import Layout from "../layout/Layout.astro";
+import AreaMap from "../components/AreaMap.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import Faq from "../components/Faq.astro";
+import FinalCta from "../components/FinalCta.astro";
+import PageHero from "../components/PageHero.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { areaPath } from "../trade/data/areas.js";
+import { contactPage as copy } from "../trade/data/contact.js";
+import { questionsFor } from "../trade/data/questions.js";
+import contactCriticalCss from "../styles/pages/contact/critical.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { hero, ways, quote, where } = copy;
+
+const facts = hero.facts.map((fact) => ({
+    ...fact,
+    value: fact.value === "{rating}" ? String(publicSite.rating.value) : fact.value,
+}));
+
+// Each way to reach us shows the phone number or the email and links to the matching app.
+const wayValue = { tel: publicSite.contact.phone, sms: publicSite.contact.phone, mail: publicSite.contact.email };
+// Icons in the above-the-fold sprite; the rest are in sprite.svg.
+const topIcons = ["phone", "message-circle", "zap"];
+const iconSrc = (name: string) => (topIcons.includes(name) ? "abovethefold" : "sprite");
+
+const questions = questionsFor("contact");
+const pageUrl = new URL("/contact/", publicSite.websiteUrl).href;
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: questions.map((question) => ({
+        "@type": "Question",
+        name: question.question,
+        acceptedAnswer: { "@type": "Answer", text: question.answer },
+    })),
+};
+---
+
+<Layout
+    critical={[contactCriticalCss]}
+    title={copy.seo.title}
+    description={copy.seo.description}
+    breadcrumbs={crumbs}
+    pageType="ContactPage"
+    schema={[faqSchema]}
+    quoteInline
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        line2={hero.line2}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        <dl slot="bottom" class="facts" aria-label={hero.factsLabel}>
+            {
+                facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">
+                            {fact.value}
+                            {fact.star && <Icon name="star" size={24} />}
+                        </dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <section id="ways-to-reach-us" class="ways" aria-labelledby="ways-heading">
+        <div class="ways__wrapper container">
+            <div class="ways__head">
+                <div class="ways__intro">
+                    <Badge title={ways.eyebrow} />
+                    <h2 id="ways-heading" class="ways__title">
+                        {ways.title} <span class="marked-text">{ways.accent}</span>
+                    </h2>
+                </div>
+                <p class="ways__desc">{ways.description}</p>
+            </div>
+
+            <ul class="ways__list">
+                {
+                    ways.items.map((way) => (
+                        <li class:list={["way", { "way--featured": way.featured }]}>
+                            <div class="way__top">
+                                <span class="way__icon" aria-hidden="true">
+                                    <Icon name={way.icon} src={iconSrc(way.icon)} size={22} />
+                                </span>
+                                {way.tag && <span class="way__tag">{way.tag}</span>}
+                            </div>
+                            <div class="way__main">
+                                <h3 class="way__label">{way.label}</h3>
+                                <p class:list={["way__value", { "way__value--email": way.kind === "mail" }]}>
+                                    {wayValue[way.kind as keyof typeof wayValue]}
+                                </p>
+                            </div>
+                            <ul class="way__notes">
+                                {way.notes.map((note) => (
+                                    <li class="way__note">
+                                        <Icon name={note.icon} src={iconSrc(note.icon)} size={16} />
+                                        {note.text}
+                                    </li>
+                                ))}
+                            </ul>
+                            <Button
+                                title={way.cta}
+                                link={contactLinks[way.kind as keyof typeof wayValue]}
+                                variant={way.featured ? "primary" : "outline"}
+                                icon={way.icon}
+                                src={iconSrc(way.icon)}
+                                class="way__cta"
+                            />
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section id="free-quote" class="contact-quote" aria-labelledby="contact-quote-heading">
+        <div class="contact-quote__wrapper container">
+            <div class="contact-quote__side">
+                <Badge title={quote.eyebrow} />
+                <h2 id="contact-quote-heading" class="contact-quote__title">
+                    <span class="contact-quote__line">{quote.title}</span>
+                    <span class="marked-text">{quote.accent}</span>
+                </h2>
+                <p class="contact-quote__desc">{quote.description}</p>
+                <h3 class="contact-quote__next">{quote.nextTitle}</h3>
+                <ol class="contact-quote__steps">
+                    {
+                        quote.steps.map((step, index) => (
+                            <li class="contact-quote__step">
+                                <span class="contact-quote__number" aria-hidden="true">
+                                    {index + 1}
+                                </span>
+                                <div class="contact-quote__step-text">
+                                    <h4 class="contact-quote__step-title">{step.title}</h4>
+                                    <p class="contact-quote__step-desc">{step.text}</p>
+                                </div>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </div>
+            <div id="quote" class="contact-quote__form">
+                <QuoteForm />
+            </div>
+        </div>
+    </section>
+
+    <section id="where-we-are" class="where" aria-labelledby="where-heading">
+        <div class="where__wrapper container">
+            <div class="where__content">
+                <Badge title={where.eyebrow} />
+                <h2 id="where-heading" class="where__title">
+                    <span class="where__line">{where.title}</span>
+                    <span class="marked-text">{where.accent}</span>
+                </h2>
+
+                <dl class="where__facts">
+                    {
+                        [
+                            { ...where.office, icon: "map-pin" },
+                            { ...where.hours, icon: "calendar-clock" },
+                        ].map((fact) => (
+                            <div class="where__fact">
+                                <dt class="where__label">
+                                    <span class="where__icon" aria-hidden="true">
+                                        <Icon name={fact.icon} size={18} />
+                                    </span>
+                                    {fact.label}
+                                </dt>
+                                <dd class="where__value">{fact.value}</dd>
+                                <dd class="where__note">{fact.note}</dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+
+                <Button
+                    title={where.directions}
+                    label={where.directionsLabel}
+                    link={contactLinks.directions}
+                    variant="outline"
+                    icon="navigation"
+                    src="sprite"
+                    external
+                    class="where__directions"
+                />
+
+                <div class="where__cities">
+                    <h3 class="where__cities-title">{where.citiesTitle}</h3>
+                    <ul class="where__chips">
+                        {
+                            publicSite.areas.map((city) => (
+                                <li>
+                                    <a class="where__chip" href={areaPath(city)}>
+                                        {city}
+                                    </a>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                    <a class="where__all" href="/areas/">
+                        {where.allAreas}
+                        <Icon name="arrow-right" src="abovethefold" size={16} />
+                    </a>
+                </div>
+            </div>
+
+            <AreaMap bases center={where.mapCenter} class="where__map" />
+        </div>
+    </section>
+
+    <Faq copy={copy.faq} items={questions} card={false} />
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={contactStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={contactStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

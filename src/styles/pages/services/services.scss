@@ -1,0 +1,1812 @@
+@use "../../utils" as *;
+
+// Service pages (src/pages/services/[slug].astro) and the services overview (src/pages/services/index.astro).
+// Desktop matches design.pen "Service — Deep Cleaning (Desktop)" and "Services — Overview (Desktop)"; phones
+// (below 768px) match "Service — Deep Cleaning (Mobile)": room tabs, a swipe row of cases, a home-size price
+// picker, one card of areas and a swipe row of related services; and "Services — Overview (Mobile)": one clean at
+// a time instead of the compare table. Tablets keep the stacked desktop sections.
+
+// Heading pieces shared by these sections: a first line, then the accent words on their own line.
+%line {
+    display: block;
+}
+
+// Round tick before a checklist line: check for standard items, plus for what a service adds.
+.tick {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    color: var(--color-tertiary);
+
+    &--extra {
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+}
+
+/*======== What's included: photo and a card per room ========*/
+.included {
+    padding-block: var(--space-fluid-2xl);
+
+    &__head,
+    &__intro,
+    &__aside {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__head {
+        gap: var(--space-lg);
+    }
+
+    &__intro {
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__title .marked-text {
+        display: block;
+    }
+
+    &__aside {
+        gap: 18px;
+    }
+
+    &__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+
+    &__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xsm) var(--space-md);
+
+        // Phones show the key under the room card; tablets and up beside the heading.
+        &--head {
+            display: none;
+        }
+
+        &--card {
+            gap: var(--space-2xsm) var(--space-md);
+            padding: 10px 14px;
+            border-radius: var(--space-md);
+            background-color: var(--color-background);
+        }
+    }
+
+    &__key {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: var(--fs-xsm);
+
+        &--extra {
+            font-weight: 600;
+            color: var(--color-heading-dark);
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+    }
+
+    &__photo {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: 220px;
+        padding: var(--space-sm);
+        overflow: hidden;
+        border-radius: 28px;
+
+        picture {
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    &__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__badge {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        max-width: 100%;
+        padding: 10px 18px 10px 10px;
+        border-radius: 20px;
+        background-color: var(--color-white);
+    }
+
+    &__count {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        padding-inline: var(--space-2xsm);
+        border-radius: var(--space-sm);
+        background-color: var(--color-accent);
+        font-family: var(--font-heading);
+        font-size: var(--fs-lg);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--color-primary);
+    }
+
+    &__badge-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__badge-title {
+        font-family: var(--font-heading);
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--color-heading-dark);
+    }
+
+    &__badge-sub {
+        font-size: var(--fs-xsm);
+        line-height: 1.45;
+    }
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    // Phones: room tabs in a row that scrolls sideways; switcher.js shows them and one room at a time.
+    &__tabs {
+        position: relative;
+        display: flex;
+        gap: var(--space-2xsm);
+        margin-inline: calc(var(--gutter) * -1);
+        padding-inline: var(--gutter);
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__tab {
+        flex: none;
+        width: auto;
+        min-height: 40px;
+        padding: 0 18px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--color-heading-dark);
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+
+        &[aria-pressed="true"] {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+    }
+
+    // Phones: one white card holds the room (or every room without scripts) and the key.
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        border-radius: 28px;
+        background-color: var(--color-white);
+    }
+
+    &__rooms {
+        display: grid;
+        gap: var(--space-xl);
+        padding: 0;
+    }
+
+    &__rooms.is-switching .room:not(.is-current) {
+        display: none;
+    }
+
+    @include respond-to("tablet") {
+        &__legend--head {
+            display: flex;
+        }
+
+        &__legend--card,
+        &__tabs,
+        &__tabs[hidden] {
+            display: none;
+        }
+
+        &__photo {
+            min-height: 420px;
+            padding: var(--space-md);
+            border-radius: 32px;
+        }
+
+        &__badge {
+            gap: 14px;
+            width: 100%;
+            padding: 18px var(--space-md);
+            border-radius: 22px;
+        }
+
+        &__count {
+            min-width: 52px;
+            height: 52px;
+        }
+
+        &__card {
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__rooms {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-lg);
+        }
+
+        &__rooms.is-switching .room:not(.is-current) {
+            display: flex;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: var(--space-xl);
+        }
+
+        &__aside {
+            width: 400px;
+        }
+
+        &__body {
+            flex-direction: row;
+        }
+
+        &__photo {
+            flex: none;
+            width: 400px;
+            min-height: 0;
+        }
+
+        &__panel {
+            flex: 1;
+        }
+    }
+}
+
+// Phones: the room sits inside the included card; tablets and up make each room its own card.
+.room {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+
+    @include respond-to("tablet") {
+        padding: 28px;
+        border-radius: 28px;
+        background-color: var(--color-white);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: var(--space-md);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background-color: var(--color-tint);
+        color: var(--color-tertiary);
+    }
+
+    &__name {
+        flex: 1;
+        font-size: 2.2rem;
+        letter-spacing: -0.5px;
+    }
+
+    &__count {
+        flex: none;
+        padding: 5px 10px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-background);
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-tertiary);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: 0;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: var(--fs-sm);
+        line-height: 1.2;
+
+        &--extra {
+            font-weight: 500;
+            color: var(--color-heading-dark);
+        }
+    }
+}
+
+/*======== Who it's for: four numbered cases ========*/
+.suits {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-white);
+
+    &__wrapper {
+        gap: var(--space-fluid-lg);
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-md);
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+
+        .marked-text {
+            font-size: var(--fs-accent-md);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        line-height: 1.6;
+    }
+
+    &__hint {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xsm);
+        width: 100%;
+        padding: var(--space-sm) 18px;
+        border-radius: var(--space-md);
+        background-color: var(--color-background);
+
+        > .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__hint-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: var(--fs-xsm);
+        line-height: 1.4;
+    }
+
+    &__hint-question {
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    &__hint-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        color: var(--color-primary);
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+
+    // Phones: a row of tinted cards you swipe; the next one peeks in from the edge.
+    &__cases {
+        display: flex;
+        gap: var(--space-xsm);
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 0 var(--gutter);
+        scroll-padding-inline: var(--gutter);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__case {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        width: min(272px, 80vw);
+        padding: 22px;
+        border-radius: 28px;
+        background-color: var(--color-background);
+        scroll-snap-align: start;
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__num {
+        font-family: var(--font-accent);
+        font-size: 3rem;
+        font-style: italic;
+        line-height: 1;
+        color: var(--color-tertiary);
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        color: var(--color-tertiary);
+    }
+
+    &__case-title {
+        font-size: 1.9rem;
+        letter-spacing: -0.4px;
+    }
+
+    &__case-desc {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    @include respond-to("tablet") {
+        &__cases {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 48px;
+            margin-inline: 0;
+            padding: 0;
+            overflow: visible;
+        }
+
+        &__case {
+            gap: 14px;
+            width: auto;
+            padding: 28px 0 36px;
+            border-top: 1px solid var(--color-border);
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__num {
+            font-size: 3.4rem;
+        }
+
+        &__case-title {
+            font-size: var(--fs-xl);
+            letter-spacing: -0.6px;
+        }
+
+        &__case-desc {
+            font-size: inherit;
+        }
+    }
+
+    // Desktop: heading and the hint on the left, the cases beside them.
+    @include respond-to("desktop") {
+        &__wrapper {
+            display: grid;
+            grid-template-columns: 380px minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            gap: var(--space-md) 96px;
+            align-items: start;
+        }
+
+        &__cases {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+    }
+}
+
+/*======== Price: dark card with the price table ========*/
+.service-price {
+    padding-top: var(--space-fluid-2xl);
+
+    &__wrapper {
+        padding-inline: var(--space-2xsm);
+    }
+
+    // Phones: the heading, the size picker, the add-ons, then "See all prices" (the content box opens up so
+    // its actions can move to the end).
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+        padding: 36px var(--space-md);
+        border-radius: 28px;
+        background-color: var(--color-primary);
+        color: var(--color-text-white);
+
+        :focus-visible {
+            outline-color: var(--color-accent);
+        }
+    }
+
+    &__content {
+        display: contents;
+    }
+
+    .badge {
+        align-self: flex-start;
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-md);
+        line-height: 1.08;
+        color: var(--color-white);
+
+        .marked-text {
+            display: block;
+            font-size: var(--fs-accent-md);
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+
+    &__factors {
+        display: none;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        width: 100%;
+    }
+
+    &__factors-title {
+        font-family: var(--font-body);
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.3;
+        color: var(--color-white);
+    }
+
+    &__factor-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-xsm);
+        padding: 0;
+    }
+
+    &__factor {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: var(--space-xsm) 14px;
+        border: 1px solid var(--color-border-light);
+        border-radius: 14px;
+        background-color: rgb(255 255 255 / 0.06);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--color-white);
+
+        .icon {
+            flex: none;
+            color: var(--color-accent);
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 22px;
+        order: 3;
+    }
+
+    // Phones: each price card has its own button.
+    &__cta.btn {
+        display: none;
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-white);
+
+        &:hover {
+            color: var(--color-accent);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            padding-inline: var(--space-md);
+        }
+
+        &__card {
+            gap: var(--space-fluid-lg);
+            padding: var(--space-fluid-xl) var(--gutter);
+            border-radius: var(--round-2xl);
+        }
+
+        &__content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 26px;
+        }
+
+        &__factors {
+            display: flex;
+        }
+
+        &__actions {
+            padding-top: 6px;
+        }
+
+        &__cta.btn {
+            display: inline-flex;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__card {
+            flex-direction: row;
+            align-items: center;
+            gap: 64px;
+            padding: 96px clamp(4.8rem, -11.2rem + 13.334vw, 8rem);
+        }
+
+        &__content {
+            flex: none;
+            width: 460px;
+        }
+    }
+}
+
+// Phones show only its add-ons; the picker above stands in for the table.
+.price-table {
+    flex: 1;
+    order: 2;
+    min-width: 0;
+
+    &__table {
+        display: none;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: left;
+
+        thead th {
+            padding: 14px var(--space-md);
+            font-size: 1.3rem;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+            color: var(--color-text-white);
+
+            &:last-child {
+                text-align: right;
+            }
+        }
+    }
+
+    &__row {
+        th,
+        td {
+            padding: 18px var(--space-md);
+            border-top: 1px solid var(--color-border-light);
+            vertical-align: middle;
+        }
+
+        // The most-booked size: a lighter row with a mint outline.
+        &--popular {
+            th,
+            td {
+                border-block: 1px solid var(--color-accent);
+                background-color: rgb(255 255 255 / 0.06);
+            }
+
+            th {
+                border-left: 1px solid var(--color-accent);
+                border-radius: 18px 0 0 18px;
+            }
+
+            td:last-child {
+                border-right: 1px solid var(--color-accent);
+                border-radius: 0 18px 18px 0;
+            }
+        }
+
+        &--popular + & {
+            th,
+            td {
+                border-top-color: transparent;
+            }
+        }
+    }
+
+    &__home {
+        font-weight: 400;
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.7rem;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        line-height: 1.25;
+        color: var(--color-white);
+    }
+
+    &__tag {
+        padding: 3px 9px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        line-height: 1.3;
+        color: var(--color-primary);
+    }
+
+    &__detail {
+        display: block;
+        margin-top: 3px;
+        font-size: var(--fs-xsm);
+        line-height: 1.4;
+        color: var(--color-text-white);
+    }
+
+    // Phones leave the time out; it shows from tablet up.
+    &__time {
+        display: none;
+        width: 120px;
+        font-size: 1.3rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        color: var(--color-text-white);
+
+        .icon {
+            margin-right: 6px;
+            vertical-align: -2px;
+        }
+    }
+
+    &__price {
+        width: 96px;
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 500;
+        letter-spacing: -0.8px;
+        text-align: right;
+        white-space: nowrap;
+        color: var(--color-white);
+
+        &--custom {
+            font-family: var(--font-accent);
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: var(--color-accent);
+        }
+    }
+
+    &__addons {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+    }
+
+    &__addons-title {
+        font-family: var(--font-body);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.3;
+        color: var(--color-text-white);
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xsm);
+        padding: 0;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2xsm);
+        padding: 9px var(--space-sm);
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.08);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-white);
+    }
+
+    &__chip-price {
+        font-weight: 600;
+        color: var(--color-accent);
+    }
+
+    @include respond-to("tablet") {
+        padding: var(--space-2xsm);
+        border-radius: 28px;
+        background-color: var(--color-secondary);
+
+        &__table {
+            display: table;
+        }
+
+        &__time {
+            display: table-cell;
+        }
+
+        &__addons {
+            margin-top: var(--space-3xsm);
+            padding: var(--space-sm) 18px;
+            border-radius: var(--space-md);
+            background-color: var(--color-primary);
+        }
+
+        &__addons-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-white);
+        }
+
+        &__chip {
+            gap: 6px;
+            padding: 7px var(--space-xsm);
+            font-size: 1.3rem;
+        }
+    }
+}
+
+// Phones: home-size buttons over one white price card (switcher.js); without scripts every card is listed.
+.price-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    order: 1;
+
+    &__sizes {
+        position: relative;
+        display: flex;
+        gap: 2px;
+        padding: var(--space-3xsm);
+        border-radius: var(--round-pill);
+        background-color: var(--color-secondary);
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__size {
+        flex: 1 0 auto;
+        width: auto;
+        min-height: 40px;
+        padding: 0 var(--space-sm);
+        border-radius: var(--round-pill);
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--color-white);
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+
+        &[aria-pressed="true"] {
+            background-color: var(--color-accent);
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding: 0;
+    }
+
+    &__list.is-switching &__card:not(.is-current) {
+        display: none;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: var(--space-md);
+        border-radius: 24px;
+        background-color: var(--color-white);
+        color: var(--color-text-dark);
+    }
+
+    &__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2xsm);
+    }
+
+    &__home {
+        margin-left: auto;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    &__amount {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-xsm);
+    }
+
+    &__from {
+        font-size: var(--fs-sm);
+    }
+
+    &__value {
+        font-family: var(--font-heading);
+        font-size: 5.2rem;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+        color: var(--color-heading-dark);
+
+        &--custom {
+            font-family: var(--font-accent);
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__detail {
+        margin-bottom: var(--space-2xsm);
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+    }
+
+    @include respond-to("tablet") {
+        display: none;
+    }
+}
+
+/*======== Areas and related services ========*/
+.service-areas {
+    padding-block: var(--space-fluid-2xl) var(--space-fluid-xl);
+
+    &__wrapper {
+        gap: 88px;
+    }
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-fluid-lg);
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-md);
+        line-height: 1.08;
+
+        .marked-text {
+            display: block;
+            font-size: var(--fs-accent-md);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        line-height: 1.6;
+    }
+
+    // Phones: one white card of rows with the home city on top; tablets and up a grid of city cards.
+    &__list {
+        display: flex;
+        flex-direction: column;
+        padding: var(--space-3xsm) var(--space-md);
+        border-radius: 28px;
+        background-color: var(--color-white);
+
+        li + li {
+            border-top: 1px solid var(--color-border);
+        }
+
+        // The home city moves to the top; the row after it then needs no extra line.
+        li:has(.area-link--home) {
+            order: -1;
+            border-top: 0;
+        }
+
+        li:first-child {
+            border-top: 1px solid var(--color-border);
+        }
+
+        .area-link {
+            min-height: 72px;
+            padding-inline: 0;
+            border-radius: 0;
+
+            &:hover {
+                box-shadow: none;
+                color: var(--color-tertiary);
+            }
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-xsm);
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+
+            li + li,
+            li:first-child {
+                border-top: 0;
+            }
+
+            li:has(.area-link--home) {
+                order: 0;
+            }
+
+            .area-link {
+                min-height: 80px;
+                padding-inline: var(--space-md) 18px;
+                border-radius: var(--space-md);
+
+                &:hover {
+                    box-shadow: 0 0 0 1px var(--color-accent);
+                    color: var(--color-heading-dark);
+                }
+            }
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__main {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 64px;
+        }
+
+        &__head {
+            flex: none;
+            width: 400px;
+        }
+
+        &__list {
+            flex: 1;
+        }
+    }
+}
+
+.related {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+
+    // Phones: the two-line heading with the short "All services" link at its foot.
+    &__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-xsm) var(--space-lg);
+    }
+
+    &__title {
+        font-size: clamp(2.8rem, 2.2rem + 0.8vw, 3.6rem);
+        letter-spacing: -1px;
+        line-height: 1.1;
+
+        .marked-text {
+            display: block;
+            font-size: 1.11em;
+        }
+    }
+
+    &__all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+        flex: none;
+        padding-bottom: 6px;
+        font-weight: 600;
+        color: var(--color-primary);
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+
+    // Phones: a row of cards you swipe; the next one peeks in from the edge.
+    &__list {
+        display: flex;
+        gap: var(--space-xsm);
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 0 var(--gutter);
+        scroll-padding-inline: var(--gutter);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__item {
+        display: flex;
+        flex: none;
+        width: min(300px, 80vw);
+        scroll-snap-align: start;
+    }
+
+    @include respond-to("tablet") {
+        &__head {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        &__title .marked-text {
+            display: inline;
+        }
+
+        &__all {
+            padding-bottom: 0;
+        }
+
+        &__list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-lg);
+            margin-inline: 0;
+            padding: 0;
+            overflow: visible;
+        }
+
+        &__item {
+            width: auto;
+        }
+    }
+
+    @include respond-to("laptop") {
+        &__list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+}
+
+/*======== Overview: which clean do I need? ========*/
+// Phones match "Services — Overview (Mobile)": buttons pick one clean, shown as a card of what's done; tablets and
+// up show the table.
+// Phones: the card sits straight on the page background between its neighbours; from tablet up, in a white band.
+.compare {
+
+    &__wrapper {
+        padding-inline: var(--space-2xsm);
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-fluid-lg);
+        padding: var(--space-3xl) var(--space-sm) var(--space-md);
+        border-radius: 28px;
+        background-color: var(--color-primary);
+        color: var(--color-text-white);
+
+        :focus-visible {
+            outline-color: var(--color-accent);
+        }
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+        line-height: 1.04;
+        color: var(--color-white);
+
+        .marked-text {
+            display: block;
+            font-size: var(--fs-accent-ml);
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    // Phones: the quote button spans the card, its note centred below.
+    &__cta {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        align-self: center;
+        gap: var(--space-2xsm);
+        margin-top: calc(-1 * var(--space-2xsm));
+        font-size: var(--fs-xsm);
+
+        .icon {
+            color: var(--color-accent);
+        }
+
+        a:hover {
+            color: var(--color-white);
+        }
+    }
+
+    &__picks {
+        display: flex;
+        align-self: stretch;
+        gap: var(--space-3xsm);
+        padding: var(--space-3xsm);
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.08);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__pick {
+        flex: 1;
+        min-height: 40px;
+        border-radius: var(--round-pill);
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        color: rgb(255 255 255 / 0.8);
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+
+        &[aria-pressed="true"] {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+    }
+
+    &__cleans {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        gap: var(--space-sm);
+        padding: 0;
+    }
+
+    &__cleans.is-switching &__clean:not(.is-current) {
+        display: none;
+    }
+
+    &__clean-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding: 18px;
+        border: 1px solid var(--color-border-light);
+        border-radius: 22px;
+        background-color: rgb(255 255 255 / 0.06);
+    }
+
+    &__clean-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-xsm);
+        padding-bottom: var(--space-sm);
+        border-bottom: 1px solid var(--color-border-light);
+    }
+
+    &__clean-title {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3xsm);
+    }
+
+    &__clean-name {
+        font-size: 2.2rem;
+        letter-spacing: -0.4px;
+        color: var(--color-white);
+    }
+
+    &__clean-time {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1.3rem;
+        color: rgb(255 255 255 / 0.7);
+    }
+
+    &__clean-price {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+
+    &__clean-from {
+        font-size: 1.2rem;
+        line-height: 1.2;
+        color: rgb(255 255 255 / 0.7);
+    }
+
+    &__clean-value {
+        font-family: var(--font-heading);
+        font-size: 3.2rem;
+        font-weight: 500;
+        letter-spacing: -1px;
+        line-height: 1.2;
+        color: var(--color-accent);
+    }
+
+    &__checks {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: 0;
+    }
+
+    &__check {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xsm);
+        font-size: var(--fs-xsm);
+        line-height: 1.4;
+        color: var(--color-white);
+    }
+
+    &__tick {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &__check--extra &__tick,
+    &__check--no &__tick {
+        background-color: rgb(255 255 255 / 0.08);
+        color: rgb(255 255 255 / 0.6);
+    }
+
+    // Dimmed but still readable (4.5:1).
+    &__check--no &__check-label {
+        color: rgb(255 255 255 / 0.62);
+    }
+
+    &__addon {
+        flex: none;
+        margin-left: auto;
+        padding: var(--space-3xsm) 9px;
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.08);
+        font-size: 1.1rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: rgb(255 255 255 / 0.8);
+    }
+
+    &__clean-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xsm);
+        padding: var(--space-xsm) var(--space-sm);
+        border: 1px solid rgb(255 255 255 / 0.2);
+        border-radius: var(--round-pill);
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        color: var(--color-white);
+
+        .icon {
+            color: var(--color-accent);
+        }
+
+        &:hover {
+            border-color: var(--color-accent);
+        }
+    }
+
+    // Its own positioning context, so the hidden "Included" labels don't widen the page.
+    &__table-wrap {
+        position: relative;
+        display: none;
+        min-width: 0;
+        padding: var(--space-2xsm) var(--space-2xsm) var(--space-sm);
+        overflow-x: auto;
+        border-radius: 28px;
+        background-color: var(--color-secondary);
+    }
+
+    &__table {
+        width: 100%;
+        min-width: 560px;
+        border-collapse: collapse;
+        text-align: left;
+
+        th,
+        td {
+            padding: 18px 0;
+            vertical-align: middle;
+        }
+
+        // Value columns are a fixed 128px; only the row's outer edges are padded.
+        th:first-child {
+            padding-left: 20px;
+        }
+
+        th:last-child,
+        td:last-child {
+            padding-right: 20px;
+        }
+
+        thead th {
+            padding-block: 14px;
+        }
+    }
+
+    &__row {
+        border-top: 1px solid var(--color-border-light);
+
+        &--price th,
+        &--price td {
+            padding-bottom: var(--space-3xsm);
+        }
+    }
+
+    &__corner {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        color: var(--color-text-white);
+    }
+
+    &__col,
+    &__cell {
+        width: 128px;
+        text-align: center;
+    }
+
+    &__pill {
+        display: inline-block;
+        padding: var(--space-2xsm) var(--space-sm);
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.08);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-white);
+
+        &--featured {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+    }
+
+    &__label {
+        font-size: var(--fs-base);
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--color-white);
+    }
+
+    &__mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--round-pill);
+        vertical-align: middle;
+
+        &--yes {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        &--no {
+            background-color: rgb(255 255 255 / 0.08);
+            color: rgb(255 255 255 / 0.6);
+        }
+    }
+
+    &__text {
+        font-size: var(--fs-xsm);
+        color: var(--color-text-white);
+    }
+
+    &__price {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 2.8rem;
+        font-weight: 500;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        color: var(--color-white);
+
+        &--featured {
+            color: var(--color-accent);
+        }
+    }
+
+    &__details {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: var(--space-sm);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--color-white);
+
+        .icon {
+            color: var(--color-accent);
+        }
+
+        &:hover {
+            color: var(--color-accent);
+        }
+    }
+
+    @include respond-to("tablet") {
+        padding-block: var(--space-fluid-2xl);
+        background-color: var(--color-white);
+
+        &__wrapper {
+            padding-inline: var(--space-md);
+        }
+
+        &__card {
+            padding: var(--space-fluid-xl) var(--gutter);
+            border-radius: var(--round-2xl);
+        }
+
+        &__content {
+            gap: 28px;
+        }
+
+        &__desc {
+            font-size: var(--fs-md);
+            line-height: 1.65;
+        }
+
+        &__cta {
+            align-self: flex-start;
+            justify-content: center;
+        }
+
+        &__note {
+            align-self: flex-start;
+        }
+
+        &__picks,
+        &__picks[hidden],
+        &__cleans {
+            display: none;
+        }
+
+        &__table-wrap {
+            display: block;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__card {
+            flex-direction: row;
+            align-items: center;
+            gap: 56px;
+            padding: 110px clamp(4.8rem, -11.2rem + 13.334vw, 8rem);
+        }
+
+        &__content {
+            flex: 0 1 466px;
+        }
+
+        &__table-wrap {
+            flex: 1 1 718px;
+            max-width: 718px;
+        }
+    }
+}
+
+/*======== Overview: plans, add-ons and payment ========*/
+.extras {
+    padding-block: var(--space-fluid-2xl);
+
+    &__head,
+    &__intro {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__head {
+        gap: var(--space-lg);
+    }
+
+    &__intro {
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__title .marked-text {
+        display: block;
+    }
+
+    &__desc {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    // Phones: the note sits left under the add-ons, smaller; centred from tablet up.
+    &__payment {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-inline: var(--space-3xsm);
+        font-size: 1.3rem;
+        line-height: 1.45;
+        color: var(--color-text-dark);
+
+        .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__desc {
+            font-size: var(--fs-md);
+        }
+
+        &__payment {
+            justify-content: center;
+            padding-inline: 0;
+            font-size: var(--fs-sm);
+            font-weight: 500;
+            line-height: inherit;
+            text-align: center;
+            color: var(--color-heading-dark);
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__desc {
+            width: 400px;
+        }
+    }
+}

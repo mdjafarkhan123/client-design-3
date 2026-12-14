@@ -1,0 +1,393 @@
+@use "../../utils" as *;
+@use "reading";
+
+// The blog list (src/pages/blog/[...page].astro) and the article page (src/pages/blog/[slug].astro). Desktop
+// matches design.pen "Blog (Desktop)" Izobf and "Article (Desktop)" pguyV; phones get their own layouts in the
+// phone pass, so below 1200px grids simply drop to two and one across and the article's rail sits above its text.
+// The featured article and the article's byline and photo are above the fold, in critical.css (.blog-feature,
+// .article-byline, .article-photo); the cards are PostCard, in sections.scss.
+
+/*======== Every guide, newest first: a 3-across grid of article cards ========*/
+.articles {
+    padding-block: var(--space-fluid-xl) var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        gap: var(--space-xl);
+    }
+
+    &__head,
+    &__intro {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__head {
+        gap: var(--space-md);
+    }
+
+    &__intro {
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__desc {
+        max-width: 380px;
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
+    }
+
+    &__item {
+        display: flex;
+    }
+
+    &__item .post {
+        flex: 1;
+    }
+
+    &__empty {
+        max-width: 560px;
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+
+    // Numbered pages, once there are more articles than one page holds.
+    &__pages {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-sm);
+    }
+
+    &__numbers {
+        display: flex;
+        gap: var(--space-2xsm);
+    }
+
+    &__number,
+    &__step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--color-primary);
+        transition: background-color var(--transition);
+
+        &:hover {
+            background-color: var(--color-tint);
+        }
+    }
+
+    &__number {
+        min-width: 44px;
+
+        &[aria-current="page"] {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+    }
+
+    &__step {
+        gap: 6px;
+        padding-inline: 18px;
+    }
+
+    &__back {
+        transform: rotate(180deg);
+    }
+
+    @include respond-to("tablet") {
+        &__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: 48px;
+        }
+
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__intro {
+            gap: 20px;
+        }
+
+        &__grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+}
+
+// The dark quote box before the article's middle heading.
+.article-cta {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    overflow: hidden;
+    padding: 30px var(--space-xl);
+    border-radius: var(--space-lg);
+    background-color: var(--color-primary);
+
+    // A soft mint glow behind the button.
+    &::before {
+        content: "";
+        position: absolute;
+        right: -60px;
+        bottom: -220px;
+        z-index: -1;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 35%, transparent), transparent);
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xsm);
+    }
+
+    &__eyebrow {
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        line-height: 1.4;
+        text-transform: uppercase;
+        color: var(--color-accent);
+    }
+
+    &__title {
+        font-family: var(--font-heading);
+        font-size: var(--fs-xl);
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.017em;
+        color: var(--color-white);
+    }
+
+    &__desc {
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+        color: var(--color-text-white);
+    }
+
+    &__btn {
+        flex: none;
+    }
+
+    @include respond-to("tablet") {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+// "Before you book, read…" and "Ready to book? See our…".
+.article-next {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--color-text-dark);
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        color: var(--color-tertiary);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, var(--color-tertiary) 40%, transparent);
+        text-underline-offset: 3px;
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    @include respond-to("tablet") {
+        font-size: var(--fs-md);
+    }
+}
+
+// Written by: the owner, a short bio and a link to About.
+.author-box {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border-radius: var(--round-lg);
+    background-color: var(--color-background);
+
+    &__photo {
+        flex: none;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__eyebrow {
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        line-height: 1.4;
+        text-transform: uppercase;
+        color: var(--color-tertiary);
+    }
+
+    &__name {
+        font-family: var(--font-body);
+        font-size: 1.7rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: 0;
+        color: var(--color-heading-dark);
+    }
+
+    &__bio {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        color: var(--color-text-dark);
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 6px;
+        padding-top: 4px;
+        font-size: var(--fs-xsm);
+        font-weight: 600;
+        color: var(--color-tertiary);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+/*======== Keep reading: three more articles ========*/
+.related {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        gap: var(--space-xl);
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-md);
+    }
+
+    // Phones: "All articles" is a text link beside the heading.
+    &__head .btn {
+        flex: none;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        font-size: var(--fs-sm);
+        color: var(--color-tertiary);
+    }
+
+    // Phones (design.pen "Article (Mobile)" YtCUM): the cards swipe, with dots under them (swipedots.js).
+    &__grid {
+        display: flex;
+        gap: var(--space-sm);
+        margin-inline: calc(var(--space-sm) * -1);
+        padding: 0 var(--space-sm);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--space-sm);
+        scrollbar-width: none;
+        list-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__item {
+        display: flex;
+        flex: none;
+        width: 280px;
+        scroll-snap-align: start;
+    }
+
+    &__item .post {
+        flex: 1;
+    }
+
+    @include respond-to("tablet") {
+        &__head {
+            flex-wrap: wrap;
+        }
+
+        &__head .btn {
+            min-height: 56px;
+            padding: 0 var(--space-lg);
+            border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+            font-size: var(--fs-base);
+            color: var(--color-primary);
+        }
+
+        &__grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-lg);
+            margin-inline: 0;
+            padding: 0;
+            overflow: visible;
+        }
+
+        &__item {
+            width: auto;
+        }
+
+        &__dots {
+            display: none;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: 48px;
+        }
+
+        &__grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+}

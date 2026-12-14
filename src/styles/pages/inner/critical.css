@@ -1,0 +1,480 @@
+/* Inner pages: the page hero, breadcrumbs and facts row every inner page shows first.
+   Inlined by Layout on every page that passes breadcrumbs.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Breadcrumbs (inside every inner page's hero) ========*/
+.crumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xsm);
+    font-size: var(--fs-xsm);
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+.crumbs__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xsm);
+}
+.crumbs__link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+.crumbs__link:hover {
+    color: var(--color-heading-dark);
+    text-decoration: underline;
+}
+.crumbs__sep {
+    opacity: 0.5;
+}
+.crumbs__current {
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.crumbs--light .crumbs__list {
+    color: rgb(255 255 255 / 0.7);
+}
+.crumbs--light .crumbs__link:hover,
+.crumbs--light .crumbs__current {
+    color: var(--color-white);
+}
+.crumbs--light .crumbs__sep {
+    opacity: 0.6;
+}
+/*======== Page hero (inner pages): "photo" for selling pages, "plain" for the rest ========*/
+.page-hero {
+    padding-inline: var(--space-2xsm);
+}
+.page-hero__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    background-color: var(--color-white);
+}
+.page-hero__wrapper {
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+.page-hero__main,
+.page-hero__content,
+.page-hero__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+.page-hero__main {
+    gap: var(--space-lg);
+}
+.page-hero__content {
+    align-items: flex-start;
+    gap: 18px;
+}
+/* Phones: room between the breadcrumbs and the eyebrow, as the phone designs draw it. */
+.page-hero .crumbs {
+    margin-bottom: 38px;
+}
+.page-hero--photo .crumbs {
+    margin-bottom: 82px;
+}
+.page-hero .badge {
+    font-size: 1.1rem;
+}
+.page-hero__title {
+    font-size: 4.4rem;
+    letter-spacing: -0.0375em;
+    line-height: 1.08;
+    color: var(--color-heading-dark);
+}
+/* Phones: the heading flows as one sentence ("Cleaning services / in Denver, CO"); lines from 768px. */
+.page-hero__line {
+    display: inline;
+}
+.page-hero__word {
+    white-space: nowrap;
+}
+.page-hero__title .marked-text {
+    font-size: 4.8rem;
+    color: var(--color-tertiary);
+    line-height: 1.02;
+}
+.page-hero__desc {
+    font-size: var(--fs-base);
+    line-height: 1.55;
+    color: var(--color-text-dark);
+}
+/* Phones: full-width buttons, one under the other. */
+.page-hero__actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 10px;
+    padding-top: 4px;
+}
+.page-hero__actions .btn {
+    width: 100%;
+    justify-content: space-between;
+}
+.page-hero__actions .btn--outline,
+.page-hero__actions .btn--ghost-light {
+    justify-content: center;
+}
+.page-hero__bottom {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+}
+.page-hero__bottom:has(> .facts) {
+    padding-top: 0;
+    border-top: 0;
+}
+/* Plain: a soft mint glow in the top-right corner. */
+.page-hero--plain .page-hero__card::before {
+    content: "";
+    position: absolute;
+    top: -200px;
+    right: -260px;
+    z-index: -1;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent);
+}
+.page-hero--plain .badge {
+    background-color: var(--color-background);
+}
+/* Photo: the photo fills the card under a dark shade; text is light. */
+.page-hero--photo .page-hero__card {
+    background-color: var(--color-primary);
+}
+.page-hero__media {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -2;
+    height: 420px;
+}
+.page-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Phones: the photo fills the top 420px, fading into the dark card. */
+.page-hero--photo .page-hero__card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 420px;
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-primary) 55%, transparent) 0%,
+        color-mix(in srgb, var(--color-primary) 80%, transparent) 60%,
+        var(--color-primary) 100%
+    );
+}
+.page-hero--photo .page-hero__wrapper {
+    padding: var(--space-lg) var(--space-sm) var(--space-sm);
+}
+.page-hero--photo .page-hero__title {
+    color: var(--color-heading-white);
+}
+.page-hero--photo .page-hero__title .marked-text {
+    color: var(--color-accent);
+}
+/* The same hand-drawn wipe as the homepage hero, under the accent words. */
+.page-hero--photo .page-hero__accent {
+    position: relative;
+    display: inline-block;
+}
+.page-hero--photo .page-hero__accent::after {
+    content: "";
+    position: absolute;
+    top: 0.88em;
+    left: -2px;
+    width: calc(100% + 4px);
+    height: 0.21em;
+    background-color: var(--color-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13C70 5 170 2 296 6c3 0 4 3 1 4-107-1-202 3-289 9-5 .5-8-4-5-6Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13C70 5 170 2 296 6c3 0 4 3 1 4-107-1-202 3-289 9-5 .5-8-4-5-6Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+.page-hero--photo .page-hero__desc {
+    color: rgb(255 255 255 / 0.85);
+}
+.page-hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xsm) var(--space-2xsm);
+    align-self: stretch;
+}
+/* Phones: one proof badge beside the rating, on one line at 390px. */
+.page-hero__badge + .page-hero__badge {
+    display: none;
+}
+.page-hero__proof .rating {
+    gap: 8px;
+}
+.page-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xsm) var(--space-lg);
+}
+.page-hero__badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.85);
+}
+.page-hero__badge .icon {
+    color: var(--color-accent);
+}
+/* The section after the page hero shows on the first screen of wide screens: give it its top space here, so it
+   does not jump down when the page stylesheet loads. :where() keeps it weaker than the page stylesheet's rule. */
+:where(.page-hero) + :where(section) {
+    padding-top: var(--space-fluid-2xl);
+}
+:where(.page-hero) + :where(.articles) {
+    padding-top: var(--space-fluid-xl);
+}
+/* Plain hero: a row of facts under the heading (services overview). */
+/* Phones and tablets: tinted tiles, two (four on tablets) to a row; one ruled row at 1200px. */
+.facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xsm);
+}
+.facts__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px var(--space-sm);
+    border-radius: 18px;
+    background-color: var(--color-background);
+}
+.facts__value {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2xsm);
+    font-family: var(--font-heading);
+    font-size: 2.8rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--color-heading-dark);
+}
+.facts__value .icon {
+    width: 18px;
+    height: 18px;
+    color: var(--color-star);
+}
+.facts__text {
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: var(--color-text-dark);
+}
+@media (min-width: 768px) {
+    .page-hero__wrapper,
+    .page-hero--photo .page-hero__wrapper {
+        gap: 28px;
+        padding: var(--space-fluid-lg) var(--space-xl) var(--space-xl);
+    }
+    .page-hero__main {
+        gap: 28px;
+    }
+    .page-hero__content {
+        gap: var(--space-md);
+    }
+    .page-hero .crumbs,
+    .page-hero--photo .crumbs {
+        margin-bottom: 0;
+    }
+    .page-hero__title {
+        font-size: var(--fs-fluid-lg);
+        line-height: 1.04;
+    }
+    .page-hero__line {
+        display: block;
+        text-wrap: balance; /* long service names never leave one short word on its own line */
+    }
+    .page-hero__title .marked-text {
+        font-size: var(--fs-accent-lg);
+    }
+    .page-hero__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+    .page-hero__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        align-self: auto;
+        gap: var(--space-xsm);
+        padding-top: 0;
+    }
+    .page-hero__actions .btn {
+        width: auto;
+        justify-content: center;
+    }
+    .page-hero__proof {
+        justify-content: flex-start;
+        gap: var(--space-xsm) var(--space-lg);
+        align-self: auto;
+    }
+    .page-hero__badge + .page-hero__badge {
+        display: flex;
+    }
+    .page-hero__proof .rating {
+        gap: 10px;
+    }
+    .page-hero__badge {
+        gap: var(--space-2xsm);
+        font-size: var(--fs-sm);
+    }
+    .page-hero--photo .page-hero__media,
+    .page-hero--photo .page-hero__card::before {
+        bottom: 0;
+        height: auto;
+    }
+    .page-hero--photo .page-hero__card::before {
+        background-image: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-primary) 70%, transparent) 0%,
+            color-mix(in srgb, var(--color-primary) 92%, transparent) 60%,
+            var(--color-primary) 100%
+        );
+    }
+    .facts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (min-width: 1200px) {
+    .page-hero {
+        padding-inline: var(--space-md);
+    }
+    .page-hero__card {
+        border-radius: var(--round-2xl);
+    }
+    .page-hero__wrapper {
+        gap: 44px;
+        padding: 44px 72px 56px;
+    }
+    .page-hero__main {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 72px;
+    }
+    .page-hero__content {
+        flex: 1;
+        gap: var(--space-lg);
+    }
+    .page-hero .badge {
+        font-size: 1.2rem;
+    }
+    .page-hero__title {
+        line-height: 1.02;
+    }
+    .page-hero__aside {
+        flex: none;
+        width: 440px;
+        gap: var(--space-lg);
+    }
+    /* Two long button labels (Careers) stay on one row, running into the gap as the design draws them. */
+    .page-hero__actions--row {
+        flex-wrap: nowrap;
+    }
+    .page-hero__bottom {
+        padding-top: 28px;
+    }
+    .page-hero--plain .page-hero__card::before {
+        top: -320px;
+        right: -180px;
+        width: 720px;
+        height: 720px;
+    }
+    .page-hero--photo .page-hero__card {
+        display: flex;
+        min-height: 620px;
+    }
+    .page-hero--photo .page-hero__card::before {
+        background-image: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--color-primary) 96%, transparent) 0%,
+            color-mix(in srgb, var(--color-primary) 80%, transparent) 50%,
+            color-mix(in srgb, var(--color-primary) 20%, transparent) 100%
+        );
+    }
+    .page-hero--photo .page-hero__wrapper {
+        justify-content: flex-end;
+        padding: 48px 64px 56px 72px;
+    }
+    .page-hero--photo .page-hero__main {
+        gap: 48px;
+    }
+    .page-hero--photo .page-hero__content {
+        max-width: 640px;
+        gap: 22px;
+    }
+    .page-hero--photo .page-hero__desc {
+        max-width: 560px;
+    }
+    .page-hero__proof {
+        padding-top: var(--space-2xsm);
+    }
+    .page-hero__badges {
+        padding-left: var(--space-lg);
+        border-left: 1px solid rgb(255 255 255 / 0.25);
+    }
+    .page-hero__side {
+        flex: none;
+    }
+    .page-hero__bottom:has(> .facts) {
+        padding-top: 28px;
+        border-top: 1px solid var(--color-border);
+    }
+    .facts {
+        display: flex;
+        justify-content: space-between;
+        gap: 0;
+    }
+    .facts__item {
+        flex: 1;
+        flex-direction: row-reverse;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        border-left: 1px solid var(--color-border);
+    }
+    /* Items run row-reverse, so flex-end is the left edge and flex-start the right. */
+    .facts__item:first-child {
+        justify-content: flex-end;
+        border-left: 0;
+    }
+    .facts__item:last-child {
+        justify-content: flex-start;
+    }
+    .facts__value {
+        font-size: 3.4rem;
+    }
+    .facts__text {
+        max-width: 110px;
+        font-size: var(--fs-xsm);
+    }
+    .facts__value .icon {
+        width: 24px;
+        height: 24px;
+    }
+}

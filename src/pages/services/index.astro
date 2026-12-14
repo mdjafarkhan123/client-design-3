@@ -1,0 +1,343 @@
+---
+import servicesStyle from "../../styles/pages/services/services.scss?url";
+import Layout from "../../layout/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
+import Faq from "../../components/Faq.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import PageHero from "../../components/PageHero.astro";
+import PricePlans from "../../components/PricePlans.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import Icon from "../../components/Svg.astro";
+import { contactLinks, publicSite } from "../../data/client.js";
+import { questionsFor } from "../../trade/data/questions.js";
+import { servicesOverview as copy } from "../../trade/data/services-overview.js";
+import { servicePath, services } from "../../trade/data/services.js";
+import serviceGridCriticalCss from "../../styles/pages/sections/critical/service-grid.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const count = services.items.length;
+
+// Facts under the hero, from the data.
+const prices = services.items.map((item) => Number(item.price.replace(/[^0-9.]/g, ""))).filter(Boolean);
+const lowest = prices.length ? `$${Math.min(...prices)}` : "";
+const factValues: Record<string, string> = {
+    "{count}": String(count),
+    "{rating}": String(publicSite.rating.value),
+    "{lowest}": lowest,
+};
+const facts = copy.hero.facts
+    .map((fact) => ({ ...fact, value: factValues[fact.value] ?? fact.value }))
+    .filter((fact) => fact.value);
+const gridTitle = copy.grid.title.replace("{count}", copy.grid.countWords[count] ?? String(count));
+
+// The compared services, in column order.
+const columns = copy.compare.columns
+    .map((column) => ({ ...column, item: services.items.find((entry) => entry.service === column.service) }))
+    .filter((column) => column.item);
+
+const questions = questionsFor("services");
+const pageUrl = new URL("/services/", publicSite.websiteUrl).href;
+const listSchema = {
+    "@type": "ItemList",
+    "@id": `${pageUrl}#services`,
+    name: copy.hero.eyebrow,
+    itemListElement: services.items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.page.heading,
+        url: new URL(servicePath(item), publicSite.websiteUrl).href,
+    })),
+};
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: questions.map((question) => ({
+        "@type": "Question",
+        name: question.question,
+        acceptedAnswer: { "@type": "Answer", text: question.answer },
+    })),
+};
+---
+
+<Layout
+    critical={[serviceGridCriticalCss]}
+    title={copy.seo.title}
+    description={copy.seo.description}
+    breadcrumbs={crumbs}
+    pageType="CollectionPage"
+    schema={[listSchema, faqSchema]}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
+        accent={copy.hero.accent}
+        description={copy.hero.description}
+    >
+        <dl slot="bottom" class="facts" aria-label={copy.hero.factsLabel}>
+            {
+                facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">
+                            {fact.value}
+                            {fact.star && <Icon name="star" size={24} />}
+                        </dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <section id="all-services" class="service-grid" aria-labelledby="service-grid-heading">
+        <div class="service-grid__wrapper container">
+            <div class="service-grid__head">
+                <div class="service-grid__intro">
+                    <Badge title={copy.grid.eyebrow} />
+                    <h2 id="service-grid-heading" class="service-grid__title">
+                        <span class="service-grid__line">{gridTitle}</span>
+                        <span class="service-grid__line">
+                            <span class="marked-text">{copy.grid.accent}</span>{" "}
+                            {copy.grid.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <div class="service-grid__aside">
+                    <p class="service-grid__desc">
+                        <span class="text-long">{copy.grid.description}</span>
+                        <span class="text-short">{copy.grid.descriptionShort}</span>
+                    </p>
+                    <a class="service-grid__link" href={copy.grid.link.href}>
+                        {copy.grid.link.label}
+                        <Icon name="arrow-right" src="abovethefold" size={16} className="service-grid__down" />
+                    </a>
+                </div>
+            </div>
+            <ul class="service-grid__list">
+                {
+                    services.items.map((item) => (
+                        <li class="service-grid__item">
+                            <ServiceCard item={item} short row />
+                        </li>
+                    ))
+                }
+            </ul>
+            <a class="service-grid__more" href={copy.grid.link.href}>
+                {copy.grid.link.short}
+                <Icon name="arrow-down" size={18} />
+            </a>
+        </div>
+    </section>
+
+    <section id="compare" class="compare" aria-labelledby="compare-heading">
+        <div class="compare__wrapper container">
+            <div class="compare__card">
+                <div class="compare__content">
+                    <Badge title={copy.compare.eyebrow} tone="dark" />
+                    <h2 id="compare-heading" class="compare__title">
+                        <span class="compare__line">{copy.compare.title}</span>
+                        <span class="marked-text">{copy.compare.accent}</span>
+                    </h2>
+                    <p class="compare__desc">
+                        <span class="text-long">{copy.compare.description}</span>
+                        <span class="text-short">{copy.compare.descriptionShort}</span>
+                    </p>
+
+                    <!-- Phones: one clean at a time, picked with the buttons (switcher.js); tablets and up show the table. -->
+                    <div
+                        class="compare__picks"
+                        role="group"
+                        aria-label={copy.compare.switcherLabel}
+                        data-switcher="compare-cleans"
+                        hidden
+                    >
+                        {
+                            columns.map((column) => (
+                                <button class="compare__pick" type="button" aria-pressed="false" data-switch>
+                                    {column.label}
+                                </button>
+                            ))
+                        }
+                    </div>
+                    <ul id="compare-cleans" class="compare__cleans">
+                        {
+                            columns.map((column, index) => (
+                                <li class="compare__clean" data-switch-panel data-featured={column.featured ? "" : undefined}>
+                                    <article class="compare__clean-card" aria-labelledby={`compare-${column.service}`}>
+                                        <div class="compare__clean-top">
+                                            <div class="compare__clean-title">
+                                                <h3 id={`compare-${column.service}`} class="compare__clean-name">
+                                                    {column.card}
+                                                </h3>
+                                                <p class="compare__clean-time">
+                                                    <Icon name="timer" size={14} />
+                                                    {copy.compare.time.short.replace("{time}", copy.compare.time.values[index])}
+                                                </p>
+                                            </div>
+                                            <p class="compare__clean-price">
+                                                {column.item!.price && <span class="compare__clean-from">{copy.compare.from}</span>}
+                                                <span class="compare__clean-value">{column.item!.price || services.custom}</span>
+                                            </p>
+                                        </div>
+                                        <ul class="compare__checks">
+                                            {copy.compare.rows.map((row) => {
+                                                const value = row.values[index];
+                                                return (
+                                                    <li
+                                                        class:list={[
+                                                            "compare__check",
+                                                            { "compare__check--extra": typeof value === "string" },
+                                                            { "compare__check--no": value === false },
+                                                        ]}
+                                                    >
+                                                        <span class="compare__tick" aria-hidden="true">
+                                                            <Icon
+                                                                name={value === true ? "check" : value === false ? "minus" : "plus"}
+                                                                src={value === true ? "abovethefold" : "sprite"}
+                                                                size={13}
+                                                            />
+                                                        </span>
+                                                        <span class="compare__check-label">
+                                                            {row.label}
+                                                            {value === false && <span class="visually-hidden">: {copy.compare.no}</span>}
+                                                        </span>
+                                                        {typeof value === "string" && <span class="compare__addon">{value}</span>}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                        <a class="compare__clean-link" href={servicePath(column.item!)}>
+                                            {column.link}
+                                            <Icon name="arrow-right" src="abovethefold" size={16} />
+                                        </a>
+                                    </article>
+                                </li>
+                            ))
+                        }
+                    </ul>
+
+                    <Button title={copy.compare.cta} link={contactLinks.quote} quote class="compare__cta" />
+                    <p class="compare__note">
+                        <Icon name="message-circle" src="abovethefold" size={16} />
+                        <a href={contactLinks.sms}>{copy.compare.note}</a>
+                    </p>
+                </div>
+
+                <div class="compare__table-wrap" tabindex="0" role="region" aria-label={copy.compare.tableLabel}>
+                    <table class="compare__table">
+                        <caption class="visually-hidden">{copy.compare.tableLabel}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="compare__corner">{copy.compare.corner}</th>
+                                {
+                                    columns.map((column) => (
+                                        <th scope="col" class="compare__col">
+                                            <span class:list={["compare__pill", { "compare__pill--featured": column.featured }]}>
+                                                {column.label}
+                                            </span>
+                                        </th>
+                                    ))
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                copy.compare.rows.map((row) => (
+                                    <tr class="compare__row">
+                                        <th scope="row" class="compare__label">{row.label}</th>
+                                        {row.values.map((value) => (
+                                            <td class="compare__cell">
+                                                {value === true ? (
+                                                    <span class="compare__mark compare__mark--yes">
+                                                        <Icon name="check" src="abovethefold" size={16} />
+                                                        <span class="visually-hidden">{copy.compare.yes}</span>
+                                                    </span>
+                                                ) : value === false ? (
+                                                    <span class="compare__mark compare__mark--no">
+                                                        <Icon name="minus" size={14} />
+                                                        <span class="visually-hidden">{copy.compare.no}</span>
+                                                    </span>
+                                                ) : (
+                                                    <span class="compare__text">{value}</span>
+                                                )}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))
+                            }
+                            <tr class="compare__row">
+                                <th scope="row" class="compare__label">{copy.compare.time.label}</th>
+                                {copy.compare.time.values.map((value) => <td class="compare__cell compare__text">{value}</td>)}
+                            </tr>
+                            <tr class="compare__row compare__row--price">
+                                <th scope="row" class="compare__label">{copy.compare.priceLabel}</th>
+                                {
+                                    columns.map((column) => (
+                                        <td class="compare__cell">
+                                            <span
+                                                class:list={["compare__price", { "compare__price--featured": column.featured }]}
+                                            >
+                                                {column.item!.price || services.custom}
+                                            </span>
+                                            <a
+                                                class="compare__details"
+                                                href={servicePath(column.item!)}
+                                                aria-label={copy.compare.detailsLabel.replace("{name}", column.item!.page.heading)}
+                                            >
+                                                {copy.compare.details}
+                                                <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                                            </a>
+                                        </td>
+                                    ))
+                                }
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="extras" class="extras" aria-labelledby="extras-heading">
+        <div class="extras__wrapper container">
+            <div class="extras__head">
+                <div class="extras__intro">
+                    <Badge title={copy.extras.eyebrow} />
+                    <h2 id="extras-heading" class="extras__title">
+                        <span class="text-long">
+                            <span class="extras__line">{copy.extras.title}</span>
+                            <span class="marked-text">{copy.extras.accent}</span>
+                        </span>
+                        <span class="text-short">
+                            <span class="extras__line">{copy.extras.titleShort}</span>
+                            <span class="marked-text">{copy.extras.accentShort}</span>
+                        </span>
+                    </h2>
+                </div>
+                <p class="extras__desc">
+                    <span class="text-long">{copy.extras.description}</span>
+                    <span class="text-short">{copy.extras.descriptionShort}</span>
+                </p>
+            </div>
+
+            <PricePlans addons picker more={copy.extras.more} />
+
+            <p class="extras__payment">
+                <Icon name="credit-card" size={17} />
+                {copy.extras.payment}
+            </p>
+        </div>
+    </section>
+
+    <Faq copy={copy.faq} items={questions} />
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={servicesStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={servicesStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

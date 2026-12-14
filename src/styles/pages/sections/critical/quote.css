@@ -1,0 +1,269 @@
+/* Quote form step 1. Inlined on the homepage, where it is in the hero; every other page loads it
+   deferred through Layout, since there it only shows in the quote dialog. The rest of the form is in sections.scss.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Quote form (step 1 is above the fold; the rest is in home.scss) ========*/
+.quote [hidden] {
+    display: none !important;
+}
+.quote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-radius: 22px;
+    background-color: var(--color-white);
+    color: var(--color-heading-dark);
+}
+.quote__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+.quote__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+.quote__offer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-accent);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+.quote__title {
+    font-size: 2.2rem;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+}
+.quote__title:focus {
+    outline: none;
+}
+.quote__desc {
+    font-size: var(--fs-xsm);
+    color: var(--color-text-dark);
+}
+[data-quote-step="1"] .quote__desc {
+    display: none;
+}
+.quote__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xsm);
+    width: 100%;
+    padding-top: 6px;
+}
+.quote__step-label {
+    font-size: 1.2rem;
+    color: var(--color-text-dark);
+}
+.quote__step-label strong {
+    letter-spacing: 0.2px;
+    color: var(--color-heading-dark);
+}
+.quote__bars {
+    display: flex;
+    gap: 6px;
+}
+.quote__bar {
+    flex: 1;
+    height: 4px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-border);
+}
+.quote__bar--done {
+    background-color: var(--color-tertiary);
+}
+.quote__row {
+    display: flex;
+    gap: 10px;
+}
+.quote__field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2xsm);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.quote__label {
+    padding: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.quote__input {
+    width: 100%;
+    height: 48px;
+    padding: 0 var(--space-sm);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 8%, transparent);
+    border-radius: var(--round-md);
+    background-color: var(--color-background);
+    font-size: var(--fs-sm);
+    color: var(--color-heading-dark);
+    -webkit-appearance: none;
+    appearance: none;
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+.quote__input::placeholder {
+    color: color-mix(in srgb, var(--color-text-dark) 60%, transparent);
+}
+.quote__input:focus-visible {
+    border-color: var(--color-tertiary);
+    box-shadow: 0 0 0 3px var(--color-tint);
+}
+.quote__input[aria-invalid="true"] {
+    border-color: var(--color-error);
+}
+.quote__select {
+    position: relative;
+}
+.quote__select .quote__input {
+    padding-right: 36px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.quote__select .icon {
+    position: absolute;
+    top: 50%;
+    right: var(--space-xsm);
+    color: var(--color-text-dark);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+.quote__frequency {
+    display: block;
+}
+/* Phones drop the "How often?" label visually; it stays for screen readers. */
+.quote__frequency legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.quote__segmented {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 8%, transparent);
+    border-radius: var(--round-pill);
+    background-color: var(--color-background);
+}
+.quote__segment {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+.quote__segment input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.quote__segment span {
+    display: block;
+    padding: 9px 2px;
+    border-radius: var(--round-pill);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    transition:
+        background-color var(--transition),
+        color var(--transition);
+}
+.quote__segment input:checked + span {
+    background-color: var(--color-primary);
+    font-weight: 600;
+    color: var(--color-white);
+}
+.quote__segment input:focus-visible + span {
+    outline: 2px solid var(--color-tertiary);
+    outline-offset: 2px;
+}
+.quote__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px var(--space-sm);
+    font-size: 1.2rem;
+    color: var(--color-text-dark);
+}
+.quote__foot-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.quote__foot-item .icon {
+    color: var(--color-tertiary);
+}
+/* Step 2 waits for the script; without scripts both steps show and the form posts natively. */
+.quote__step--details,
+.quote__summary {
+    display: none;
+}
+.quote--enhanced .quote__step--details {
+    display: flex;
+}
+.quote--enhanced .quote__summary {
+    display: flex;
+}
+@media (scripting: none) {
+    .quote__step--details {
+        display: flex;
+    }
+    .quote__next,
+    .quote__back {
+        display: none !important;
+    }
+}
+@media (min-width: 768px) {
+    .quote {
+        padding: 28px;
+        border-radius: 28px;
+        box-shadow: 0 24px 60px color-mix(in srgb, var(--color-dark) 25%, transparent);
+    }
+    .quote__title {
+        font-size: var(--fs-xl);
+    }
+    .quote__row {
+        gap: var(--space-xsm);
+    }
+    .quote__select .quote__input {
+        padding-right: 44px;
+    }
+    .quote__select .icon {
+        right: var(--space-sm);
+    }
+    [data-quote-step="1"] .quote__desc {
+        display: block;
+    }
+    .quote__frequency legend {
+        position: static;
+        width: auto;
+        height: auto;
+        margin-bottom: var(--space-2xsm);
+        overflow: visible;
+        clip-path: none;
+    }
+    .quote__foot {
+        font-size: 1.3rem;
+    }
+}

@@ -1,0 +1,712 @@
+@use "../../utils" as *;
+
+// The pricing page (src/pages/pricing.astro). Desktop matches design.pen "Pricing (Desktop)"; phones get their own
+// layouts from "Pricing (Mobile)": a home-size picker instead of the table, numbered factors beside their icons,
+// and the paying terms as cards above the accepted cards. The hero's facts row is in critical.css
+// (.facts); the plans, add-ons and custom-quote banner are shared (sections.scss).
+
+// Section heads on this page: eyebrow and title on the left, the description on the right from desktop.
+%head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+
+    @include respond-to("desktop") {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-xl);
+    }
+}
+
+%intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+
+%desc {
+    font-size: var(--fs-md);
+    line-height: 1.6;
+
+    @include respond-to("desktop") {
+        flex: none;
+        width: 400px;
+    }
+}
+
+/*======== Prices by size: home sizes × Standard / Deep / Move in-out ========*/
+.size-prices {
+    padding-block: var(--space-fluid-2xl) var(--space-fluid-xl);
+    background-color: var(--color-background);
+
+    // Wrapper, head, intro, line and description: critical.css (on the first screen of wide screens).
+
+    // White card; on narrow screens the table scrolls inside it until the phone pass gives it its own layout.
+    &__card {
+        display: none;
+        overflow-x: auto;
+        padding: var(--space-xsm);
+        border: 1px solid var(--color-border);
+        border-radius: 28px;
+        background-color: var(--color-white);
+    }
+
+    &__table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: left;
+
+        th,
+        td {
+            padding: 22px var(--space-lg);
+            vertical-align: middle;
+        }
+
+        thead th {
+            padding-block: 20px;
+        }
+    }
+
+    &__corner {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        color: var(--color-text-dark);
+    }
+
+    &__col {
+        width: 220px;
+    }
+
+    &__col-name {
+        display: block;
+        font-size: 1.7rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--color-heading-dark);
+    }
+
+    &__col-note {
+        display: block;
+        margin-top: var(--space-3xsm);
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    // Rows are separated by a line; the most-booked size is a tinted, rounded row.
+    &__row {
+        th,
+        td {
+            border-top: 1px solid var(--color-border);
+        }
+
+        &:first-child th,
+        &:first-child td,
+        &--popular th,
+        &--popular td,
+        &--popular + & th,
+        &--popular + & td {
+            border-top-color: transparent;
+        }
+
+        &--popular {
+            th,
+            td {
+                background-color: var(--color-tint);
+            }
+
+            th {
+                border-radius: 18px 0 0 18px;
+            }
+
+            td:last-child {
+                border-radius: 0 18px 18px 0;
+            }
+        }
+    }
+
+    &__home {
+        font-weight: 400;
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.8rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--color-heading-dark);
+    }
+
+    &__tag {
+        padding: 4px 10px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--color-primary);
+    }
+
+    &__detail {
+        display: block;
+        margin-top: var(--space-3xsm);
+        font-size: var(--fs-xsm);
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    &__price {
+        white-space: nowrap;
+    }
+
+    &__from {
+        margin-right: 6px;
+        font-size: 1.3rem;
+        color: var(--color-text-dark);
+    }
+
+    &__value {
+        font-family: var(--font-heading);
+        font-size: 3.2rem;
+        font-weight: 500;
+        letter-spacing: -1px;
+        line-height: 1;
+        color: var(--color-heading-dark);
+    }
+
+    &__custom {
+        font-size: var(--fs-base);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+
+        .icon {
+            margin-right: 10px;
+            vertical-align: -4px;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__notes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm) var(--space-lg);
+        padding-inline: var(--space-xsm);
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xsm);
+        font-size: var(--fs-xsm);
+        color: var(--color-text-dark);
+
+        .icon {
+            flex: none;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    @include respond-to("tablet") {
+        &__card {
+            display: block;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: var(--space-fluid-lg);
+        }
+    }
+}
+
+// Phones: home-size buttons over one white card listing that size's prices (switcher.js); without scripts every
+// size is listed. From 768px the table replaces it.
+.size-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+
+    &__sizes {
+        display: flex;
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__size {
+        flex: 1 0 auto;
+        width: auto;
+        min-height: 44px;
+        padding: 0 var(--space-sm);
+        border-radius: var(--round-pill);
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--color-heading-dark);
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+
+        &[aria-pressed="true"] {
+            background-color: var(--color-primary);
+            font-weight: 600;
+            color: var(--color-white);
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding: 0;
+    }
+
+    &__list.is-switching &__card:not(.is-current) {
+        display: none;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        border: 1px solid var(--color-border);
+        border-radius: 24px;
+        background-color: var(--color-white);
+    }
+
+    &__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-xsm);
+    }
+
+    &__home {
+        font-family: var(--font-heading);
+        font-size: 2.2rem;
+        font-weight: 500;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+
+    &__detail,
+    &__note {
+        display: block;
+        margin-top: 2px;
+        font-family: var(--font-body);
+        font-size: 1.3rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    &__prices {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+    }
+
+    &__price {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xsm);
+        padding-block: var(--space-sm);
+        border-top: 1px solid var(--color-border);
+    }
+
+    &__clean {
+        font-size: var(--fs-base);
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--color-heading-dark);
+    }
+
+    &__amount {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    &__custom {
+        display: flex;
+        gap: 10px;
+        padding-top: var(--space-sm);
+        border-top: 1px solid var(--color-border);
+        font-size: var(--fs-base);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+
+        .icon {
+            flex: none;
+            margin-top: 3px;
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        display: none;
+    }
+}
+
+/*======== What changes your price: five numbered factors ========*/
+.price-factors {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-white);
+
+    &__wrapper {
+        gap: var(--space-xl);
+    }
+
+    &__head {
+        @extend %intro;
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-md);
+        line-height: 1.02;
+
+        .marked-text {
+            display: block;
+            font-size: var(--fs-accent-md);
+        }
+    }
+
+    &__line {
+        display: block;
+    }
+
+    &__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+    }
+
+    // Phones: icon square on the left, number and name on one line, the text under them.
+    &__item {
+        display: grid;
+        grid-template-columns: 40px auto 1fr;
+        grid-template-areas:
+            "icon num name"
+            "icon text text";
+        align-items: baseline;
+        gap: 6px 10px;
+        padding-block: 20px;
+
+        & + & {
+            border-top: 1px solid var(--color-border);
+        }
+    }
+
+    &__num {
+        grid-area: num;
+        min-width: 2.2ch;
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        color: var(--color-tertiary);
+    }
+
+    &__icon {
+        grid-area: icon;
+        align-self: start;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-right: var(--space-2xsm);
+        border-radius: 10px;
+        background-color: var(--color-tint);
+        color: var(--color-tertiary);
+    }
+
+    &__name {
+        grid-area: name;
+        font-family: var(--font-body);
+        font-size: var(--fs-md);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.25;
+        color: var(--color-heading-dark);
+    }
+
+    &__text {
+        grid-area: text;
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+        color: var(--color-text-dark);
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            flex-direction: row;
+            gap: 80px;
+            padding-top: 64px;
+        }
+
+        &__head {
+            flex: none;
+            gap: 20px;
+            width: 360px;
+        }
+
+        &__title {
+            font-size: 4.8rem;
+
+            .marked-text {
+                font-size: 5.4rem;
+            }
+        }
+
+        &__list {
+            flex: 1;
+        }
+
+        &__item {
+            grid-template-columns: auto auto 300px 1fr;
+            grid-template-areas: "num icon name text";
+            align-items: center;
+            gap: var(--space-2xsm) 20px;
+        }
+
+        &__icon {
+            align-self: center;
+            width: 44px;
+            height: 44px;
+            margin-right: 0;
+            border-radius: var(--round-pill);
+        }
+    }
+}
+
+/*======== Plans and add-ons ========*/
+.price-plans {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        gap: var(--space-lg);
+    }
+
+    &__head {
+        @extend %head;
+    }
+
+    &__intro {
+        @extend %intro;
+    }
+
+    &__line {
+        display: block;
+    }
+
+    &__title .marked-text {
+        display: block;
+    }
+
+    &__desc {
+        @extend %desc;
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: var(--space-fluid-lg);
+        }
+    }
+}
+
+/*======== Paying and cancelling: accepted cards and four terms ========*/
+// Phones: the title on two lines, the terms as tinted cards with the icon in a white square, then the accepted
+// cards. From 1200px the cards sit beside the title and the terms are four ruled columns.
+.paying {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-white);
+
+    &__wrapper {
+        gap: var(--space-lg);
+    }
+
+    &__head {
+        display: contents;
+    }
+
+    &__intro {
+        @extend %intro;
+    }
+
+    &__title .marked-text {
+        display: block;
+    }
+
+    &__cards {
+        display: flex;
+        flex-direction: column;
+        order: 1;
+        gap: var(--space-xsm);
+    }
+
+    &__cards-label {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: var(--color-text-dark);
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xsm);
+        padding: 0;
+    }
+
+    &__chip {
+        padding: 9px var(--space-xsm);
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background-color: var(--color-background);
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+
+    &__terms {
+        display: grid;
+        gap: var(--space-xsm);
+        padding: 0;
+    }
+
+    &__term {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        gap: 4px var(--space-sm);
+        padding: 20px var(--space-sm);
+        border-radius: 20px;
+        background-color: var(--color-background);
+
+        .icon {
+            grid-row: span 2;
+            box-sizing: content-box;
+            padding: 8px;
+            border-radius: 10px;
+            background-color: var(--color-white);
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__term-title {
+        font-family: var(--font-body);
+        font-size: var(--fs-md);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.3;
+    }
+
+    &__term-text {
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+        color: var(--color-text-dark);
+    }
+
+    @include respond-to("tablet") {
+        &__terms {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @include respond-to("desktop") {
+        padding-bottom: 120px;
+
+        &__wrapper {
+            gap: 56px;
+        }
+
+        &__head {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: var(--space-lg);
+        }
+
+        &__title .marked-text {
+            display: inline;
+        }
+
+        &__cards {
+            order: 0;
+            align-items: flex-end;
+        }
+
+        &__chip {
+            padding-block: 7px;
+        }
+
+        &__terms {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-lg) 40px;
+        }
+
+        &__term {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            padding: 28px 0 0;
+            border-top: 2px solid var(--color-primary);
+            border-radius: 0;
+            background-color: transparent;
+
+            .icon {
+                padding: 0;
+                background-color: transparent;
+            }
+        }
+
+        &__term-title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.4px;
+        }
+
+        &__term-text {
+            line-height: 1.6;
+        }
+    }
+}

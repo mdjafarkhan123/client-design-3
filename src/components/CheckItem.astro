@@ -1,0 +1,29 @@
+---
+import Icon from "./Svg.astro";
+
+interface Props {
+    text: string;
+    /** Shorter text for phones; the full text shows from tablet up. */
+    short?: string;
+    /** "light" for dark backgrounds. */
+    tone?: "dark" | "light";
+}
+const { text, short, tone = "dark" } = Astro.props;
+---
+
+<!-- Render inside a <ul> or <ol>. -->
+<li class:list={["check-item", { "check-item--light": tone === "light" }]}>
+    <span class="check-item__tick" aria-hidden="true">
+        <Icon name="check" src="abovethefold" size={14} />
+    </span>
+    {
+        short ? (
+            <span class="check-item__text">
+                <span class="text-long">{text}</span>
+                <span class="text-short">{short}</span>
+            </span>
+        ) : (
+            <span class="check-item__text">{text}</span>
+        )
+    }
+</li>

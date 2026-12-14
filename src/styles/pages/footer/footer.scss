@@ -1,0 +1,491 @@
+@use "../../utils" as *;
+
+.footer {
+    padding-block: 56px 44px;
+    background-color: var(--color-dark);
+    color: var(--color-text-white);
+
+    &__wrapper {
+        gap: 28px;
+    }
+
+    // Phones: brand pieces flow straight into the page column so the social
+    // icons can sit after the contact lines, as in the mobile design.
+    &__top,
+    &__brand {
+        display: contents;
+    }
+
+    &__bottom {
+        order: 2;
+    }
+
+    &__wordmark {
+        order: 3;
+    }
+
+    &__intro {
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    // Phones: tap-to-call card. Desktop shows the phone in the Contact column.
+    &__call {
+        display: flex;
+        color: var(--color-text-white);
+        align-items: center;
+        gap: 14px;
+        padding: 14px 14px 14px 18px;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--round-lg);
+        background-color: rgb(255 255 255 / 0.06);
+    }
+
+    &__call-icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &__call-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__call-caption {
+        font-size: 1.2rem;
+    }
+
+    &__call-number {
+        font-family: var(--font-heading);
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: var(--color-white);
+    }
+
+    &__call-chevron {
+        display: inline-flex;
+    }
+
+    &__social {
+        display: flex;
+        gap: 10px;
+        order: 1;
+    }
+
+    &__social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.06);
+        color: var(--color-white);
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+
+        &:hover {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+    }
+
+    &__columns {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--color-border-light);
+    }
+
+    &__col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-block: 18px;
+        border-bottom: 1px solid var(--color-border-light);
+    }
+
+    &__heading {
+        font-family: var(--font-body);
+        font-size: var(--fs-base);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.2;
+        color: var(--color-white);
+    }
+
+    &__heading-text {
+        display: none;
+    }
+
+    &__toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+
+        .icon {
+            color: var(--color-accent);
+            transition: transform var(--transition);
+        }
+
+        &[aria-expanded="false"] .icon {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__links {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__link,
+    &__contact a,
+    &__legal a {
+        color: var(--color-text-white);
+        text-decoration: none;
+        transition: color var(--transition);
+
+        &:hover {
+            color: var(--color-white);
+        }
+    }
+
+    &__link {
+        font-size: var(--fs-sm);
+
+        &[aria-current="page"] {
+            color: var(--color-white);
+        }
+
+        // Closes a column: "All services", "All areas".
+        &--all {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--color-white);
+
+            .icon {
+                color: var(--color-accent);
+                transition: transform var(--transition);
+            }
+
+            &:hover .icon {
+                transform: translateX(3px);
+            }
+        }
+    }
+
+    // Contact column: phones show only mail and address, below the accordions.
+    &__col--contact {
+        padding-block: var(--space-lg) 0;
+        border-bottom: 0;
+    }
+
+    &__contact {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+    }
+
+    &__contact-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: var(--fs-xsm);
+
+        .icon {
+            flex: none;
+            color: var(--color-accent);
+        }
+    }
+
+    &__heading--contact,
+    &__contact-line--phone,
+    &__contact-line--desktop {
+        display: none;
+    }
+
+    &__bottom {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 28px;
+    }
+
+    &__legal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xsm) var(--space-lg);
+        padding-top: var(--space-md);
+        border-top: 1px solid var(--color-border-light);
+        font-size: 1.2rem;
+        line-height: 1.5;
+    }
+
+    &__legal-links {
+        display: flex;
+        gap: var(--space-lg);
+    }
+
+    &__payments {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__payments-label {
+        font-size: 1.2rem;
+    }
+
+    &__payments-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xsm);
+
+        li {
+            padding: 6px 10px;
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--round-sm);
+            background-color: rgb(255 255 255 / 0.06);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-white);
+        }
+    }
+
+    // Giant decorative wordmark: whole on phones and tablets, cut off by the page bottom on laptops.
+    &__wordmark {
+        font-family: var(--font-heading);
+        // Phones and tablets: sized to the column so the whole word fits (82px at 390).
+        font-size: calc((100vw - 2 * var(--gutter)) * 0.23);
+        font-weight: 600;
+        letter-spacing: -0.047em;
+        line-height: 1;
+        white-space: nowrap;
+        color: rgb(255 255 255 / 0.08);
+        user-select: none;
+
+        &::before {
+            content: attr(data-word);
+        }
+    }
+
+    @include respond-to("laptop") {
+        padding-block: 88px 0;
+
+        &__wrapper {
+            gap: 40px;
+        }
+
+        // Laptops: the brand sits above the four link columns, which need the full width.
+        &__top {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        &__brand {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+            max-width: 34rem;
+        }
+
+        &__call {
+            display: none;
+        }
+
+        &__social,
+        &__bottom,
+        &__wordmark {
+            order: 0;
+        }
+
+        // The design pulls the word left by its side bearing, so the B lines up with the columns.
+        &__wordmark {
+            overflow: hidden;
+            height: 0.78em;
+            font-size: clamp(8.2rem, 22vw, 30rem);
+            text-indent: -0.047em;
+        }
+
+        &__columns {
+            display: grid;
+            flex: 1;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(240px, 280px);
+            gap: clamp(2.4rem, -5.6rem + 6.667vw, 4rem);
+            border-top: 0;
+        }
+
+        &__col {
+            padding: 0;
+            border: 0;
+        }
+
+        &__heading,
+        &__heading--contact {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--color-accent);
+        }
+
+        &__heading-text {
+            display: inline;
+        }
+
+        &__toggle {
+            display: none;
+        }
+
+        &__links {
+            gap: 14px;
+            line-height: 1.2;
+        }
+
+        &__links[hidden] {
+            display: flex;
+        }
+
+        &__col--contact {
+            padding: 0;
+        }
+
+        &__contact {
+            gap: var(--space-sm);
+        }
+
+        &__contact-line {
+            font-size: var(--fs-sm);
+            line-height: 1.2;
+        }
+
+        &__contact-line--phone,
+        &__contact-line--desktop {
+            display: flex;
+        }
+
+        &__contact-line--phone a {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--color-white);
+        }
+
+        &__bottom {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            padding-block: 28px;
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        &__legal {
+            padding-top: 0;
+            border-top: 0;
+            font-size: var(--fs-xsm);
+        }
+
+        // Phones keep the licence beside the copyright; wider screens put it after the links.
+        &__license {
+            order: 1;
+        }
+
+        &__payments {
+            flex: none;
+            flex-direction: row;
+            align-items: center;
+            gap: var(--space-2xsm);
+        }
+
+        &__payments-label {
+            font-size: 1.3rem;
+            white-space: nowrap;
+        }
+    }
+
+    // Brand beside the columns. Gaps and the brand column reach the design's sizes at 1440.
+    @include respond-to("desktop") {
+        &__top {
+            flex-direction: row;
+            gap: clamp(4rem, -8rem + 10vw, 6.4rem);
+        }
+
+        &__brand {
+            flex: 0 0 clamp(24rem, -26rem + 41.667vw, 34rem);
+            max-width: none;
+        }
+    }
+}
+
+.footer :focus-visible {
+    outline-color: var(--color-accent);
+}
+
+// Chat bubble placeholder (Layout.astro). Phones have the sticky call / text / quote bar instead.
+.chat {
+    position: fixed;
+    right: var(--space-lg);
+    bottom: var(--space-lg);
+    z-index: 25;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-accent);
+    box-shadow: 0 12px 32px rgb(17 27 31 / 0.3);
+    color: var(--color-primary);
+    transition: transform var(--transition);
+
+    &:hover {
+        transform: translateY(-3px);
+    }
+
+    &__badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--color-white);
+        border-radius: var(--round-pill);
+        background-color: var(--color-error);
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--color-white);
+    }
+
+    @include respond-to("laptop") {
+        display: flex;
+    }
+}

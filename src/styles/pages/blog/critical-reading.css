@@ -1,0 +1,51 @@
+/* Reading row: the card, rail and text column of articles, privacy and terms. Inlined by those pages.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Reading row: articles, privacy and terms (the rest is in blog/_reading.scss) ========*/
+/* A white card with the contents and price card in a sticky rail beside long text. Phones drop the white card;
+   from tablet the card returns with the rail above the text, and from desktop the rail sits beside it. */
+.article {
+    padding-top: var(--space-lg);
+    background-color: var(--color-background);
+}
+.article__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+.article__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+.article__main {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    min-width: 0;
+}
+@media (min-width: 768px) {
+    .article {
+        padding-top: var(--space-fluid-2xl);
+    }
+    .article__card {
+        gap: var(--space-xl);
+        padding: var(--space-lg) var(--space-md);
+        border-radius: var(--round-xl);
+        background-color: var(--color-white);
+    }
+}
+@media (min-width: 1200px) {
+    .article__card {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 720px);
+        gap: 72px;
+        padding: 64px 72px;
+        border-radius: 32px;
+    }
+    .article__rail {
+        position: sticky;
+        top: var(--space-xl);
+        align-self: start;
+    }
+}

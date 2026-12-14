@@ -1,0 +1,273 @@
+---
+import reviewsStyle from "../styles/pages/reviews/reviews.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import FinalCta from "../components/FinalCta.astro";
+import Guarantee from "../components/Guarantee.astro";
+import PageHero from "../components/PageHero.astro";
+import ReviewCard from "../components/ReviewCard.astro";
+import Icon from "../components/Svg.astro";
+import { publicSite } from "../data/client.js";
+import { newestFirst, reviews } from "../trade/data/reviews.js";
+import { reviewsPage as copy } from "../trade/data/reviews-page.js";
+import { services } from "../trade/data/services.js";
+import reviewsCriticalCss from "../styles/pages/reviews/critical.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { hero, list, leave } = copy;
+
+// Every review, newest first. Each card shows its service and city under the name.
+const allReviews = newestFirst(reviews.items);
+const serviceName = Object.fromEntries(services.items.map((item) => [item.service, item.chip]));
+const cardMeta = (review: (typeof allReviews)[number]) =>
+    [serviceName[review.service], review.city].filter(Boolean).join(" · ");
+
+// One chip per service that has reviews, in the services' order, with its count.
+const filters = [
+    { value: "all", label: list.all, count: allReviews.length },
+    ...services.items
+        .map((item) => ({
+            value: item.service,
+            label: item.chip,
+            count: allReviews.filter((review) => review.service === item.service).length,
+        }))
+        .filter((filter) => filter.count > 0),
+];
+
+// The rating cards link to each profile; a blank profile link shows the rating as plain text.
+const ratings = [
+    {
+        key: "google",
+        platform: reviews.sources.google.label,
+        icon: "google-g",
+        sprite: "abovethefold",
+        url: publicSite.social.google,
+        ...publicSite.rating,
+    },
+    {
+        key: "facebook",
+        platform: reviews.sources.facebook.label,
+        icon: "logo-facebook",
+        sprite: "abovethefold",
+        url: publicSite.social.facebook,
+        ...publicSite.facebookRating,
+    },
+].filter((item) => item.count);
+const fill = (text: string, values: Record<string, string | number>) =>
+    Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
+---
+
+<Layout critical={[reviewsCriticalCss]} title={copy.seo.title} description={copy.seo.description} breadcrumbs={crumbs}>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        line2={hero.line2}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        <div slot="bottom" class="proof-strip">
+            <ul class="proof-strip__ratings" role="list" aria-label={hero.proofLabel}>
+                {
+                    ratings.map((item) => {
+                        const Tag = item.url ? "a" : "div";
+                        const label = fill(hero.ratingLabel, {
+                            score: item.value,
+                            count: item.count,
+                            platform: item.platform,
+                        });
+                        return (
+                            <li>
+                                <Tag
+                                    class="proof-strip__rating"
+                                    {...(item.url
+                                        ? { href: item.url, target: "_blank", rel: "noopener noreferrer" }
+                                        : {})}
+                                >
+                                    <span class="visually-hidden">
+                                        {label}
+                                        {item.url && ` ${hero.newTab}`}
+                                    </span>
+                                    <span
+                                        class:list={["proof-strip__logo", `proof-strip__logo--${item.key}`]}
+                                        aria-hidden="true"
+                                    >
+                                        <Icon name={item.icon} src={item.sprite} size={26} />
+                                    </span>
+                                    <span class="proof-strip__score" aria-hidden="true">
+                                        {item.value}
+                                        <span class="proof-strip__stars">
+                                            {Array.from({ length: 5 }, () => (
+                                                <Icon name="star-filled" src="abovethefold" size={16} />
+                                            ))}
+                                        </span>
+                                    </span>
+                                    <span class="proof-strip__count" aria-hidden="true">
+                                        <span class="proof-strip__platform">
+                                            {item.platform}
+                                            {hero.platformSeparator}
+                                        </span>
+                                        {fill(hero.reviewsCount, { count: item.count })}
+                                        {item.url && <Icon name="arrow-up-right" src="abovethefold" size={14} />}
+                                    </span>
+                                </Tag>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+            <ul class="proof-strip__badges" role="list">
+                {
+                    hero.badges.map((badge) => (
+                        <li class="proof-strip__badge">
+                            <span class:list={["proof-strip__badge-logo", `proof-strip__badge-logo--${badge.icon}`]} aria-hidden="true">
+                                <Icon name={badge.icon} src="abovethefold" size={36} />
+                            </span>
+                            <span class="proof-strip__badge-text">
+                                <span class="proof-strip__badge-name">{badge.name}</span>
+                                <span class="proof-strip__badge-status">{badge.status}</span>
+                            </span>
+                            <span class="proof-strip__badge-tick" aria-hidden="true">
+                                <Icon name="check" src="abovethefold" size={10} />
+                            </span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </PageHero>
+
+    <section id="all-reviews" class="review-list" aria-labelledby="review-list-heading">
+        <div class="review-list__wrapper container">
+            <div class="review-list__head">
+                <div class="review-list__intro">
+                    <Badge title={list.eyebrow} />
+                    <h2 id="review-list-heading" class="review-list__title">
+                        <span class="review-list__line">{list.title}</span>
+                        <span class="review-list__line">
+                            <span class="marked-text">{list.accent}</span>{" "}
+                            {list.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <p class="review-list__desc">{list.description}</p>
+            </div>
+
+            <!-- The chips need scripts, so they stay hidden until reviewlist.js shows them; without it every review shows. -->
+            <div class="review-list__bar" data-review-filters hidden>
+                <div class="review-list__filters" role="group" aria-label={list.filtersLabel}>
+                    {
+                        filters.map((filter, index) => (
+                            <button
+                                type="button"
+                                class="review-list__chip"
+                                aria-pressed={String(index === 0)}
+                                data-review-filter={filter.value}
+                                data-review-name={filter.value === "all" ? "" : filter.label}
+                            >
+                                <span class="review-list__chip-label">{filter.label}</span>
+                                <span class="review-list__chip-count">{filter.count}</span>
+                            </button>
+                        ))
+                    }
+                </div>
+                <p class="review-list__sort">{list.sorted}</p>
+            </div>
+
+            <ul class="review-list__wall" role="list" data-review-wall>
+                {
+                    allReviews.map((review) => (
+                        <li class="review-list__item" data-review-service={review.service}>
+                            <ReviewCard review={review} meta={cardMeta(review)} />
+                        </li>
+                    ))
+                }
+            </ul>
+
+            <div class="review-list__more">
+                <button
+                    type="button"
+                    class="review-list__more-btn"
+                    data-review-more
+                    data-review-more-label={list.more}
+                    data-review-page={list.pageSize}
+                    data-review-page-phone={list.phonePageSize}
+                    hidden
+                >
+                    <Icon name="chevron-down" src="abovethefold" size={18} />
+                    <span data-review-more-text>{list.more}</span>
+                </button>
+                <p class="review-list__count">
+                    <span data-review-showing data-review-showing-label={list.showing}>
+                        {fill(list.showing, { shown: allReviews.length, total: allReviews.length })}
+                    </span>
+                    {" · "}
+                    {list.readAll}{" "}
+                    <a href={publicSite.social.google} target="_blank" rel="noopener noreferrer">
+                        {reviews.sources.google.label}<span class="visually-hidden"> {hero.newTab}</span>
+                        <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                    </a>{" "}
+                    {list.or}{" "}
+                    <a href={publicSite.social.facebook} target="_blank" rel="noopener noreferrer">
+                        {reviews.sources.facebook.label}<span class="visually-hidden"> {hero.newTab}</span>
+                        <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                    </a>
+                </p>
+                <p class="visually-hidden" role="status" data-review-status data-review-status-label={list.status}></p>
+            </div>
+        </div>
+    </section>
+
+    <Guarantee fromBackground />
+
+    <section id="leave-a-review" class="leave-review" aria-labelledby="leave-review-heading">
+        <div class="leave-review__wrapper container">
+            <div class="leave-review__intro">
+                <Badge title={leave.eyebrow} />
+                <h2 id="leave-review-heading" class="leave-review__title">
+                    {leave.title} <span class="marked-text">{leave.accent}</span>
+                </h2>
+            </div>
+            <div class="leave-review__aside">
+                <p class="leave-review__desc">{leave.description}</p>
+                <div class="leave-review__actions">
+                    {
+                        publicSite.social.google && (
+                            <Button
+                                title={leave.google}
+                                link={publicSite.social.google}
+                                variant="secondary"
+                                external
+                                label={`${leave.google} ${hero.newTab}`}
+                            />
+                        )
+                    }
+                    {
+                        publicSite.social.facebook && (
+                            <Button
+                                title={leave.facebook}
+                                link={publicSite.social.facebook}
+                                variant="outline"
+                                phoneTitle={leave.facebookLabel}
+                                icon="logo-facebook"
+                                src="sprite"
+                                external
+                                label={`${leave.facebookLabel} ${hero.newTab}`}
+                            />
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={reviewsStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={reviewsStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

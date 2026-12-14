@@ -1,0 +1,714 @@
+@use "../../utils" as *;
+
+// The Our work page (src/pages/our-work.astro). Desktop matches design.pen "Our Work (Desktop)" cP39V; phones
+// follow "Our Work (Mobile)" Z75EA (base rules), with the desktop card and grid restored from 768px / 1200px. The featured job under the
+// hero is above the fold, in critical.css (.work-feature); its tile and video card are in sections.scss.
+
+/*======== Watch the crew at work: a dark card with a row of upright videos ========*/
+// Phones: a full-width dark band — heading, a swiping row with dots, then the Facebook link.
+// From 768px: a dark rounded card on the off-white page.
+.crew-videos {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-primary);
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+        color: var(--color-text-white);
+
+        :focus-visible {
+            outline-color: var(--color-accent);
+        }
+    }
+
+    &__head,
+    &__intro,
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    // Phones: the head and aside open up so the Facebook link can sit under the dots.
+    &__head {
+        display: contents;
+    }
+
+    &__intro {
+        gap: var(--space-md);
+    }
+
+    &__desc {
+        margin-top: -8px;
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+        line-height: 1.02;
+        color: var(--color-white);
+
+        .marked-text {
+            font-size: var(--fs-accent-ml);
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        display: block;
+    }
+
+    &__aside {
+        display: contents;
+    }
+
+    &__dots {
+        order: 2;
+    }
+
+    &__desc {
+        font-size: var(--fs-base);
+        line-height: 1.7;
+    }
+
+    &__more {
+        order: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-white);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+
+    // Phones swipe through the videos; desktop shows all four in a row.
+    // Runs to the screen edges and snaps card by card.
+    // Positioned, so the cards' absolute parts stay inside its scroll clip even before sections.css
+    // (which makes each card position: relative) has loaded. Otherwise phones zoom out for a moment.
+    &__row {
+        position: relative;
+        order: 1;
+        display: grid;
+        grid-auto-columns: 250px;
+        grid-auto-flow: column;
+        gap: 12px;
+        margin-inline: calc(var(--space-sm) * -1);
+        padding-inline: var(--space-sm);
+        overflow-x: auto;
+        scroll-padding-inline: var(--space-sm);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        > * {
+            scroll-snap-align: start;
+        }
+
+        .video-card {
+            aspect-ratio: 250 / 340;
+        }
+    }
+
+    @include respond-to("tablet") {
+        padding-block: var(--space-fluid-2xl) 0;
+        background-color: var(--color-background);
+
+        // The card runs almost edge to edge: 8px from the screen, 20px on desktop.
+        &__wrapper {
+            max-width: none;
+            padding-inline: var(--space-2xsm);
+        }
+
+        &__card {
+            gap: var(--space-xl);
+            padding: 56px var(--space-sm) var(--space-lg);
+            border-radius: 28px;
+            background-color: var(--color-primary);
+        }
+
+        &__head {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        &__desc {
+            margin-top: 0;
+        }
+
+        &__aside {
+            display: flex;
+            gap: var(--space-md);
+            max-width: 400px;
+        }
+
+        &__row {
+            grid-auto-columns: 240px;
+            gap: var(--space-xsm);
+            margin-inline: 0;
+            padding-inline: 0;
+            scroll-padding-inline: 0;
+
+            .video-card {
+                aspect-ratio: 295 / 400;
+            }
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            padding-inline: var(--space-md);
+        }
+
+        &__card {
+            gap: 56px;
+            padding: 96px 80px;
+            border-radius: var(--round-2xl);
+        }
+
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__desc {
+            font-size: var(--fs-base);
+        }
+
+        &__row {
+            grid-auto-columns: auto;
+            grid-auto-flow: row;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-lg);
+            overflow: visible;
+
+            .video-card {
+                aspect-ratio: 292 / 520;
+            }
+        }
+    }
+}
+
+/*======== Find a clean like yours: heading, service chips, job cards and "Show more" ========*/
+.work-list {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        gap: var(--space-xl);
+    }
+
+    &__head,
+    &__intro {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__head {
+        gap: var(--space-md);
+    }
+
+    &__intro {
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+        line-height: 1.02;
+
+        .marked-text {
+            font-size: var(--fs-accent-ml);
+        }
+    }
+
+    &__line {
+        display: block;
+    }
+
+    &__desc {
+        max-width: 400px;
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+
+    &__bar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding-bottom: var(--space-lg);
+        border-bottom: 1px solid var(--color-border);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // Phones: one row of chips that swipes sideways; from 768px they wrap.
+    &__filters {
+        display: flex;
+        gap: var(--space-xsm);
+        margin-inline: calc(var(--space-sm) * -1);
+        padding-inline: var(--space-sm);
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        > * {
+            flex: none;
+        }
+
+        @include respond-to("tablet") {
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-inline: 0;
+            padding-inline: 0;
+            overflow-x: visible;
+        }
+    }
+
+    // A pill per service; the pressed one turns dark.
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        min-height: 36px;
+        padding: 8px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+        cursor: pointer;
+        transition:
+            background-color var(--transition),
+            border-color var(--transition),
+            color var(--transition);
+
+        &:hover {
+            border-color: var(--color-primary);
+        }
+
+        &[aria-pressed="true"] {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary);
+            font-weight: 600;
+            color: var(--color-white);
+        }
+    }
+
+    &__chip-count {
+        font-weight: 500;
+        color: var(--color-text-dark);
+    }
+
+    &__chip[aria-pressed="true"] &__chip-count {
+        color: var(--color-accent);
+    }
+
+    &__sort {
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
+    }
+
+    &__item[hidden] {
+        display: none;
+    }
+
+    &__item:focus {
+        outline: none;
+    }
+
+    &__item:focus-visible .job-card {
+        outline: 3px solid var(--color-primary);
+        outline-offset: 3px;
+    }
+
+    &__more {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-sm);
+        text-align: center;
+    }
+
+    &__more-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+        min-height: 52px;
+        padding: 16px 24px;
+        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+        border-radius: var(--round-pill);
+        background-color: transparent;
+        font-size: var(--fs-base);
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+        cursor: pointer;
+        transition: background-color var(--transition);
+
+        &:hover {
+            background-color: var(--color-white);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__count {
+        font-size: var(--fs-xsm);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-weight: 600;
+            color: var(--color-heading-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            gap: 48px;
+        }
+
+        &__head {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        &__bar {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-lg);
+        }
+
+        &__grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+}
+
+/*======== Job card: photo (before & after or one after photo), service, time, title, place ========*/
+.job-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 10px;
+    border-radius: var(--round-lg);
+    background-color: var(--color-white);
+
+    &__media {
+        position: relative;
+    }
+
+    // The tile and the single photo share one shape.
+    &__compare.compare-tile,
+    &__photo {
+        aspect-ratio: 377 / 280;
+        border-radius: 18px;
+    }
+
+    &__photo {
+        position: relative;
+        margin: 0;
+        overflow: hidden;
+        background-color: var(--color-offwhite);
+    }
+
+    &__img,
+    &__img img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__compare .compare-tile__handle {
+        width: 36px;
+        height: 36px;
+        border-width: 3px;
+
+        .icon {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__compare .compare-tile__frame::after {
+        width: 3px;
+    }
+
+    &__compare .compare-tile__tag,
+    &__after {
+        top: var(--space-xsm);
+        padding: 5px 10px;
+        font-size: 1rem;
+    }
+
+    &__compare .compare-tile__tag--before {
+        left: var(--space-xsm);
+    }
+
+    &__compare .compare-tile__tag--after,
+    &__after {
+        right: var(--space-xsm);
+    }
+
+    // The video badge (opens the job on its video) and the photo count sit on the photo's bottom edge.
+    &__video,
+    &__count {
+        position: absolute;
+        bottom: var(--space-xsm);
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        width: auto;
+        padding: 6px 10px;
+        border-radius: var(--round-pill);
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--color-white);
+    }
+
+    &__video {
+        left: var(--space-xsm);
+        border: 0;
+        background-color: color-mix(in srgb, var(--color-dark) 70%, transparent);
+        cursor: pointer;
+        transition: background-color var(--transition);
+
+        .icon {
+            color: var(--color-accent);
+        }
+
+        &:hover {
+            background-color: var(--color-dark);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__count {
+        right: var(--space-xsm);
+        background-color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+        pointer-events: none;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xsm);
+        padding: 18px var(--space-xsm) var(--space-xsm);
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2xsm);
+    }
+
+    &__tag {
+        display: inline-flex;
+        padding: 5px 11px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-tint);
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.25;
+        // Darkened from tertiary so 12px text on the tint passes 4.5:1, as in sections.scss.
+        color: color-mix(in srgb, var(--color-tertiary) 80%, var(--color-dark));
+    }
+
+    &__time,
+    &__place {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        line-height: 1.2;
+    }
+
+    &__time {
+        font-size: 1.3rem;
+        font-weight: 500;
+    }
+
+    &__place {
+        font-size: var(--fs-xsm);
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__title {
+        font-family: var(--font-body);
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1.25;
+    }
+
+    // The title opens the job's window.
+    &__open {
+        display: inline;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        text-align: left;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+}
+
+/*======== Job window: every photo and the video, then a quote button ========*/
+.job-dialog {
+    width: min(1040px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: var(--space-md);
+    border: 0;
+    border-radius: var(--round-xl);
+    background-color: var(--color-background);
+    color: var(--color-text-dark);
+
+    &::backdrop {
+        background-color: color-mix(in srgb, var(--color-dark) 75%, transparent);
+    }
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-sm);
+    }
+
+    &__intro {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2xsm);
+    }
+
+    &__title {
+        font-size: var(--fs-xl);
+        line-height: 1.2;
+    }
+
+    &__meta {
+        font-size: var(--fs-xsm);
+    }
+
+    &__close {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0; // the global button padding would squeeze the icon to nothing
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        color: var(--color-heading-dark);
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--color-primary);
+        }
+    }
+
+    &__media,
+    &__photos {
+        display: grid;
+        gap: var(--space-sm);
+    }
+
+    &__video .video-card {
+        max-width: 300px;
+    }
+
+    &__compare.compare-tile,
+    &__img img {
+        aspect-ratio: 4 / 3;
+        border-radius: var(--round-lg);
+    }
+
+    &__img,
+    &__img img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    @include respond-to("laptop") {
+        padding: var(--space-xl);
+
+        &__media--video {
+            grid-template-columns: 300px minmax(0, 1fr);
+            align-items: start;
+        }
+    }
+}

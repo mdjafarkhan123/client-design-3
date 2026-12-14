@@ -1,0 +1,165 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+import blogStyle from "../../styles/pages/blog/blog.scss?url";
+import Layout from "../../layout/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import PageHero from "../../components/PageHero.astro";
+import PostCard from "../../components/PostCard.astro";
+import Icon from "../../components/Svg.astro";
+import { publicSite } from "../../data/client.js";
+import { blogPage as copy } from "../../trade/data/blog.js";
+import { finalCta } from "../../trade/data/sections.js";
+import OwnerPhoto from "../../trade/images/about/avatar.jpg";
+import blogCriticalCss from "../../styles/pages/blog/critical.css?raw";
+
+// The blog list (blog.md § Blog list): the featured article fills the hero, the rest follow newest first,
+// `list.pageSize` to a page. /blog/ is page 1; older articles go on /blog/2/, /blog/3/...
+export const getStaticPaths = (async ({ paginate }) => {
+    const posts = (await getCollection("blog")).sort((a, b) => +b.data.published - +a.data.published);
+    const featured = posts.find((post) => post.data.featured) ?? posts[0];
+    const rest = posts.filter((post) => post !== featured);
+    // With only the featured article there is still a page 1.
+    return paginate(rest.length ? rest : [undefined], { pageSize: copy.list.pageSize, props: { featured } });
+}) satisfies GetStaticPaths;
+
+interface Props {
+    page: Page<CollectionEntry<"blog"> | undefined>;
+    featured?: CollectionEntry<"blog">;
+}
+const { page, featured } = Astro.props;
+const { hero, list, seo } = copy;
+const posts = page.data.filter((post): post is CollectionEntry<"blog"> => Boolean(post));
+const first = page.currentPage === 1;
+
+const fill = (text: string, n: number) => text.replaceAll("{n}", String(n));
+const crumbs = first
+    ? [{ label: copy.breadcrumb }]
+    : [{ label: copy.breadcrumb, href: "/blog/" }, { label: fill(copy.pageCrumb, page.currentPage) }];
+
+// Page links for the numbered list under the grid.
+const pageHref = (n: number) => (n === 1 ? "/blog/" : `/blog/${n}/`);
+const pages = Array.from({ length: page.lastPage }, (_, index) => index + 1);
+
+// Structured data: the articles on this page, in order (search.md: the list adds a CollectionPage).
+const pageUrl = new URL(page.url.current, publicSite.websiteUrl).href;
+const shown = [...(first && featured ? [featured] : []), ...posts];
+const listSchema = shown.length
+    ? [
+          {
+              "@type": "ItemList",
+              "@id": `${pageUrl}#articles`,
+              itemListElement: shown.map((post, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  url: new URL(`/blog/${post.id}/`, publicSite.websiteUrl).href,
+                  name: post.data.title,
+              })),
+          },
+      ]
+    : [];
+---
+
+<Layout
+    critical={[blogCriticalCss]}
+    title={first ? seo.title : fill(seo.pageTitle, page.currentPage)}
+    description={seo.description}
+    breadcrumbs={crumbs}
+    pageType="CollectionPage"
+    schema={listSchema}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        line2={hero.line2}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        {
+            first && featured && (
+                <div slot="bottom" class="blog-feature">
+                    <PostCard
+                        post={featured}
+                        variant="feature"
+                        level={2}
+                        badge={hero.featuredBadge}
+                        avatar={featured.data.author ? undefined : OwnerPhoto}
+                        eager
+                    />
+                </div>
+            )
+        }
+    </PageHero>
+
+    <section id="articles" class="articles" aria-labelledby="articles-heading">
+        <div class="articles__wrapper container">
+            <div class="articles__head">
+                <div class="articles__intro">
+                    <Badge title={list.eyebrow} tone="light" />
+                    <h2 id="articles-heading" class="articles__title">
+                        {list.title} <span class="marked-text">{list.accent}</span>
+                    </h2>
+                </div>
+                <p class="articles__desc">{list.description}</p>
+            </div>
+
+            {
+                posts.length > 0 ? (
+                    <ul class="articles__grid" role="list">
+                        {posts.map((post) => (
+                            <li class="articles__item">
+                                <PostCard post={post} variant="card" class="post--list" />
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p class="articles__empty">{list.empty}</p>
+                )
+            }
+
+            {
+                page.lastPage > 1 && (
+                    <nav class="articles__pages" aria-label={list.pagesLabel}>
+                        {page.url.prev && (
+                            <a class="articles__step" href={page.url.prev} rel="prev">
+                                <Icon name="chevron-right" src="abovethefold" size={16} className="articles__back" />
+                                {list.previous}
+                            </a>
+                        )}
+                        <ol class="articles__numbers" role="list">
+                            {pages.map((n) => (
+                                <li>
+                                    <a
+                                        class="articles__number"
+                                        href={pageHref(n)}
+                                        aria-label={fill(list.pageLabel, n)}
+                                        aria-current={n === page.currentPage ? "page" : undefined}
+                                    >
+                                        {n}
+                                    </a>
+                                </li>
+                            ))}
+                        </ol>
+                        {page.url.next && (
+                            <a class="articles__step" href={page.url.next} rel="next">
+                                {list.next}
+                                <Icon name="chevron-right" src="abovethefold" size={16} />
+                            </a>
+                        )}
+                    </nav>
+                )
+            }
+        </div>
+    </section>
+
+    <FinalCta copy={finalCta} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={blogStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={blogStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

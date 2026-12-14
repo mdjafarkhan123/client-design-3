@@ -1,0 +1,183 @@
+---
+import Brand from "./Brand.astro";
+import Icon from "./Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { footer, stickyBar } from "../trade/data/site.js";
+
+interface Props {
+    /** Replaces the sticky bar's quote button, e.g. careers' "Apply now" to its form. */
+    stickyCta?: { cta: string; href: string; icon?: string };
+}
+const { stickyCta } = Astro.props;
+
+const [wordmark] = publicSite.name.split(" ");
+// The page path without a demo build's "/<trade>" base, so it matches the menu links ("/services/").
+const path = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, "").length).replace(/\/?$/, "/");
+const currentOf = (href: string) => (href === path ? "page" : undefined);
+const socials = footer.social.filter((item) => publicSite.social[item.key]);
+const contactLines = [
+    { icon: "mail", text: publicSite.contact.email, href: contactLinks.mail },
+    { icon: "map-pin", text: footer.contact.location },
+    { icon: "clock-3", text: publicSite.hours.label, desktopOnly: true },
+];
+---
+
+<footer id="footer" class="footer">
+    <div class="footer__wrapper container">
+        <div class="footer__top">
+            <div class="footer__brand">
+                <Brand tone="light" />
+                <p class="footer__intro">{footer.intro.title}</p>
+
+                <a class="footer__call" href={contactLinks.tel}>
+                    <span class="footer__call-icon" aria-hidden="true">
+                        <Icon name="phone-call" src="abovethefold" size={20} />
+                    </span>
+                    <span class="footer__call-text">
+                        <span class="footer__call-caption">{footer.callCard.caption}</span>
+                        <span class="footer__call-number">{publicSite.contact.phone}</span>
+                    </span>
+                    <span class="footer__call-chevron" aria-hidden="true">
+                        <Icon name="chevron-right" size={20} />
+                    </span>
+                </a>
+
+                {
+                    socials.length > 0 && (
+                        <ul class="footer__social" aria-label={footer.socialLabel}>
+                            {socials.map((item) => (
+                                <li>
+                                    <a
+                                        class="footer__social-link"
+                                        href={publicSite.social[item.key]}
+                                        aria-label={item.label}
+                                        rel="noopener"
+                                        target="_blank"
+                                    >
+                                        <Icon name={item.icon} size={18} />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )
+                }
+            </div>
+
+            <div class="footer__columns">
+                {
+                    footer.columns.map((column, i) => (
+                        <div class="footer__col" data-footer-col>
+                            <h2 class="footer__heading">
+                                <span class="footer__heading-text">{column.title}</span>
+                                <button
+                                    class="footer__toggle"
+                                    type="button"
+                                    aria-expanded="true"
+                                    aria-controls={`footer-col-${i}`}
+                                >
+                                    {column.title}
+                                    <Icon name="chevron-up" src="abovethefold" size={18} />
+                                </button>
+                            </h2>
+                            <ul class="footer__links" id={`footer-col-${i}`}>
+                                {column.items.map((item) => (
+                                    <li>
+                                        <a class="footer__link" href={item.href} aria-current={currentOf(item.href)}>
+                                            {item.label}
+                                        </a>
+                                    </li>
+                                ))}
+                                {column.all && (
+                                    <li>
+                                        <a
+                                            class="footer__link footer__link--all"
+                                            href={column.all.href}
+                                            aria-current={currentOf(column.all.href)}
+                                        >
+                                            {column.all.label}
+                                            <Icon name="arrow-right" src="abovethefold" size={15} />
+                                        </a>
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
+                    ))
+                }
+
+                <div class="footer__col footer__col--contact">
+                    <h2 class="footer__heading footer__heading--contact">{footer.contactTitle}</h2>
+                    <ul class="footer__contact">
+                        <li class="footer__contact-line footer__contact-line--phone">
+                            <Icon name="phone" src="abovethefold" size={16} />
+                            <a href={contactLinks.tel}>{publicSite.contact.phone}</a>
+                        </li>
+                        {
+                            contactLines.map((line) => (
+                                <li
+                                    class:list={[
+                                        "footer__contact-line",
+                                        { "footer__contact-line--desktop": line.desktopOnly },
+                                    ]}
+                                >
+                                    <Icon name={line.icon} size={16} />
+                                    {line.href ? <a href={line.href}>{line.text}</a> : <span>{line.text}</span>}
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer__bottom">
+            <div class="footer__legal">
+                <span>© {new Date().getFullYear()} {publicSite.name}</span>
+                <span class="footer__license">{publicSite.license}</span>
+                <ul class="footer__legal-links">
+                    {
+                        footer.resources.items.map((item) => (
+                            <li>
+                                <a href={item.href} aria-current={currentOf(item.href)}>
+                                    {item.label}
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+            <div class="footer__payments">
+                <span class="footer__payments-label">{footer.paymentsLabel}</span>
+                <ul class="footer__payments-list">
+                    {publicSite.payments.map((method) => <li>{method}</li>)}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Decorative: CSS draws the word from data-word, so it is not page text. -->
+        <div class="footer__wordmark" data-word={wordmark} aria-hidden="true"></div>
+    </div>
+</footer>
+
+<nav class="sticky-bar" aria-label={stickyBar.label}>
+    <a class="sticky-bar__action" href={contactLinks.tel}>
+        <Icon name="phone" src="abovethefold" size={18} />
+        {stickyBar.call}
+    </a>
+    <a class="sticky-bar__action" href={contactLinks.sms}>
+        <Icon name="message-circle" src="abovethefold" size={18} />
+        {stickyBar.text}
+    </a>
+    {
+        stickyCta ? (
+            <a class="sticky-bar__quote" href={stickyCta.href}>
+                {stickyCta.cta}
+                <Icon name={stickyCta.icon ?? "arrow-right"} src="abovethefold" size={17} />
+            </a>
+        ) : (
+            <a class="sticky-bar__quote" href={contactLinks.quote} data-quote-open>
+                {stickyBar.cta}
+                <Icon name="arrow-right" src="abovethefold" size={17} />
+            </a>
+        )
+    }
+</nav>

@@ -1,0 +1,36 @@
+---
+import Icon from "./Svg.astro";
+
+interface Props {
+    question: string;
+    answer: string;
+    /** Position in the list; builds the ids and opens the first item. */
+    number: number;
+}
+const { question, answer, number } = Astro.props;
+const open = number === 0;
+---
+
+<!-- Render inside <ul class="faq__list">. accordion.js opens one item at a time. -->
+<li class:list={["faq__item", { "is-open": open }]}>
+    <h3 class="faq__item-heading">
+        <button
+            id={`faq-trigger-${number}`}
+            class="faq__trigger"
+            type="button"
+            aria-expanded={open ? "true" : "false"}
+            aria-controls={`faq-panel-${number}`}
+        >
+            <span class="faq__question">{question}</span>
+            <span class="faq__icon" aria-hidden="true">
+                <Icon name="plus-icon" size={18} className="faq__icon-plus" />
+                <Icon name="minus" size={18} className="faq__icon-minus" />
+            </span>
+        </button>
+    </h3>
+    <div id={`faq-panel-${number}`} class="faq__panel" role="region" aria-labelledby={`faq-trigger-${number}`}>
+        <div class="faq__answer">
+            <p>{answer}</p>
+        </div>
+    </div>
+</li>

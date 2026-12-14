@@ -1,0 +1,478 @@
+---
+import { Picture } from "astro:assets";
+import careersStyle from "../styles/pages/careers/careers.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import CheckItem from "../components/CheckItem.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { careersPage as copy, openRoles, shortDate } from "../trade/data/careers.js";
+import CrewPhoto from "../trade/images/careers/crew.jpg";
+import QuotePhoto from "../trade/images/about/team/rosa.jpg";
+import careersCriticalCss from "../styles/pages/careers/critical.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { hero, why, hiring, apply, form } = copy;
+const rolesCopy = copy.roles;
+const { fields } = form;
+
+const roles = openRoles();
+const payValue = (pay: { min: number; max: number }) =>
+    rolesCopy.payValue.replace("{min}", String(pay.min)).replace("{max}", String(pay.max));
+const lookForHalf = Math.ceil(hiring.lookFor.items.length / 2);
+const lookForColumns = [hiring.lookFor.items.slice(0, lookForHalf), hiring.lookFor.items.slice(lookForHalf)];
+
+// One JobPosting per open role, for Google's job listings.
+const pageUrl = new URL("/careers/", publicSite.websiteUrl).href;
+const jobSchema = roles.map((role) => ({
+    "@type": "JobPosting",
+    "@id": `${pageUrl}#${role.id}`,
+    title: role.title,
+    description: `<p>${role.description}</p><p>${why.description}</p>`,
+    datePosted: role.posted,
+    validThrough: `${role.closes}T23:59:59`,
+    employmentType: role.type === "part" ? "PART_TIME" : "FULL_TIME",
+    hiringOrganization: { "@id": `${publicSite.websiteUrl}/#business` },
+    jobLocation: {
+        "@type": "Place",
+        address: {
+            "@type": "PostalAddress",
+            addressLocality: role.city,
+            addressRegion: publicSite.region,
+            addressCountry: publicSite.address.country,
+        },
+    },
+    baseSalary: {
+        "@type": "MonetaryAmount",
+        currency: "USD",
+        value: { "@type": "QuantitativeValue", minValue: role.pay.min, maxValue: role.pay.max, unitText: "HOUR" },
+    },
+    directApply: true,
+    url: `${pageUrl}#apply`,
+}));
+---
+
+<Layout
+    critical={[careersCriticalCss]}
+    title={copy.seo.title}
+    description={copy.seo.description}
+    breadcrumbs={crumbs}
+    pageType="WebPage"
+    schema={jobSchema}
+    stickyCta={copy.stickyBar}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        line2={hero.line2}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        <div slot="actions" class="page-hero__actions page-hero__actions--row">
+            <Button title={hero.apply} link="#apply" icon="arrow-down" />
+            <Button title={hero.text} link={contactLinks.sms} variant="outline" icon="message-circle" />
+        </div>
+        <dl slot="bottom" class="facts" aria-label={hero.factsLabel}>
+            {
+                hero.facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">{fact.value}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <section id="why-work-with-us" class="perks" aria-labelledby="perks-heading">
+        <div class="perks__wrapper container">
+            <figure class="perks__photo">
+                <Picture
+                    class="perks__img"
+                    src={CrewPhoto}
+                    alt={why.photoAlt}
+                    widths={[560, 1120]}
+                    sizes="(min-width: 1200px) 560px, 100vw"
+                    formats={["avif", "webp"]}
+                    loading="lazy"
+                    decoding="async"
+                />
+                <figcaption class="perks__quote">
+                    <blockquote class="perks__words">
+                        <p>{why.quote}</p>
+                    </blockquote>
+                    <p class="perks__who">
+                        <Picture
+                            class="perks__avatar"
+                            src={QuotePhoto}
+                            alt=""
+                            widths={[40, 80]}
+                            sizes="40px"
+                            formats={["avif", "webp"]}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <span class="perks__person">
+                            <span class="perks__name">{why.quoteName}</span>
+                            <span class="perks__role">{why.quoteRole}</span>
+                        </span>
+                    </p>
+                </figcaption>
+            </figure>
+
+            <div class="perks__content">
+                <div class="perks__head">
+                    <Badge title={why.eyebrow} />
+                    <h2 id="perks-heading" class="perks__title">
+                        <span class="perks__line">{why.title}</span>
+                        <span class="marked-text">{why.accent}</span>
+                    </h2>
+                    <p class="perks__desc">{why.description}</p>
+                </div>
+
+                <ul class="perks__list">
+                    {
+                        why.benefits.map((benefit) => (
+                            <li class="perk">
+                                <span class="perk__icon" aria-hidden="true">
+                                    <Icon name={benefit.icon} size={20} />
+                                </span>
+                                <h3 class="perk__title">{benefit.title}</h3>
+                                <p class="perk__text">{benefit.text}</p>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="open-roles" class="roles" aria-labelledby="roles-heading">
+        <div class="roles__wrapper container">
+            <div class="roles__head">
+                <div class="roles__intro">
+                    <Badge
+                        title={roles.length
+                            ? rolesCopy.eyebrow.replace("{count}", String(roles.length))
+                            : rolesCopy.eyebrowNone}
+                    />
+                    <h2 id="roles-heading" class="roles__title">
+                        {rolesCopy.title} <span class="marked-text">{rolesCopy.accent}</span>
+                    </h2>
+                </div>
+                <p class="roles__desc">{roles.length ? rolesCopy.description : rolesCopy.descriptionNone}</p>
+            </div>
+
+            <ul class="roles__list">
+                {
+                    roles.length === 0 && (
+                        <li class="role role--none">
+                            <h3 class="role__title">{rolesCopy.none}</h3>
+                        </li>
+                    )
+                }
+                {
+                    roles.map((role) => (
+                        <li class="role">
+                            <div class="role__main">
+                                <div class="role__name">
+                                    <h3 class="role__title">{role.title}</h3>
+                                    <span class="role__type">{rolesCopy.types[role.type as keyof typeof rolesCopy.types]}</span>
+                                </div>
+                                <p class="role__desc">{role.description}</p>
+                            </div>
+                            <dl class="role__meta">
+                                {[
+                                    { icon: "banknote", label: rolesCopy.pay, value: payValue(role.pay) },
+                                    { icon: "map-pin", label: rolesCopy.where, value: role.where },
+                                    { icon: "calendar", label: rolesCopy.closes, value: shortDate(role.closes) },
+                                ].map((item) => (
+                                    <div class="role__fact">
+                                        <dt class="role__label">
+                                            <Icon name={item.icon} size={14} />
+                                            {item.label}
+                                        </dt>
+                                        <dd class="role__value">{item.value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                            <a
+                                class="btn btn--secondary role__apply"
+                                href={`#apply`}
+                                data-apply-role={role.id}
+                                aria-label={rolesCopy.applyLabel.replace("{role}", role.title)}
+                            >
+                                <span class="btn__text">{rolesCopy.apply}</span>
+                                <span class="btn__icon" aria-hidden="true">
+                                    <Icon name="arrow-down" src="abovethefold" size={18} />
+                                </span>
+                            </a>
+                        </li>
+                    ))
+                }
+                <li class="role role--anyway">
+                    <span class="role__icon" aria-hidden="true">
+                        <Icon name="user-plus" size={20} />
+                    </span>
+                    <div class="role__main">
+                        <h3 class="role__title">{roles.length ? rolesCopy.anyway.title : rolesCopy.noneAnyway.title}</h3>
+                        <p class="role__desc">{roles.length ? rolesCopy.anyway.text : rolesCopy.noneAnyway.text}</p>
+                    </div>
+                    <Button
+                        title={rolesCopy.anyway.cta}
+                        link="#apply"
+                        variant="outline"
+                        icon="arrow-down"
+                        class="role__anyway"
+                    />
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="how-hiring-works" class="hiring" aria-labelledby="hiring-heading">
+        <div class="hiring__wrapper container">
+            <div class="hiring__head">
+                <div class="hiring__intro">
+                    <Badge title={hiring.eyebrow} />
+                    <h2 id="hiring-heading" class="hiring__title">
+                        <span class="hiring__line">{hiring.title}</span>
+                        <span class="marked-text">{hiring.accent}</span>
+                    </h2>
+                </div>
+                <p class="hiring__desc">{hiring.description}</p>
+            </div>
+
+            <ol class="hiring__steps">
+                {
+                    hiring.steps.map((step, index) => (
+                        <li class:list={["hiring__step", { "hiring__step--first": index === 0 }]}>
+                            <span class="hiring__marker" aria-hidden="true">
+                                <span class="hiring__number">{index + 1}</span>
+                            </span>
+                            <p class="hiring__when">{step.when}</p>
+                            <h3 class="hiring__step-title">{step.title}</h3>
+                            <p class="hiring__step-text">{step.text}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+
+            <div class="hiring__look">
+                <div class="hiring__look-head">
+                    <h3 class="hiring__look-title">{hiring.lookFor.title}</h3>
+                    <p class="hiring__look-text">{hiring.lookFor.text}</p>
+                </div>
+                <div class="hiring__look-list">
+                    {
+                        lookForColumns.map((column) => (
+                            <ul class="hiring__look-column">
+                                {column.map((item) => (
+                                    <CheckItem text={item} tone="light" />
+                                ))}
+                            </ul>
+                        ))
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="apply" class="apply" aria-labelledby="apply-heading">
+        <div class="apply__wrapper container">
+            <div class="apply__info">
+                <Badge title={apply.eyebrow} />
+                <h2 id="apply-heading" class="apply__title">
+                    <span class="apply__line">{apply.title}</span>
+                    <span class="marked-text">{apply.accent}</span>
+                </h2>
+                <p class="apply__desc">{apply.description}</p>
+                <ul class="apply__checks">
+                    {apply.checks.map((text) => <CheckItem text={text} />)}
+                </ul>
+                <p class="apply__customer">
+                    <Icon name="sparkles" src="abovethefold" size={18} />
+                    {apply.customer.text}
+                    <a class="apply__quote" href={apply.customer.href} data-quote-open>
+                        {apply.customer.cta}
+                        <Icon name="arrow-right" src="abovethefold" size={14} />
+                    </a>
+                </p>
+            </div>
+
+            <form
+                id="apply-form"
+                class="job-form"
+                method="post"
+                action={publicSite.leadWebhookUrl || undefined}
+                data-endpoint={publicSite.leadWebhookUrl}
+                data-sending={form.sending}
+                aria-labelledby="job-form-title"
+            >
+                <input type="hidden" name="type" value={form.type} />
+
+                <div class="job-form__body" data-job-form-body>
+                    <div class="job-form__head">
+                        <h3 id="job-form-title" class="job-form__title">{form.title}</h3>
+                        <p class="job-form__desc">{form.description}</p>
+                    </div>
+
+                    <div class="job-form__row">
+                        <div class="job-form__field">
+                            <label class="job-form__label" for="job-name">{fields.name.label}</label>
+                            <input
+                                id="job-name"
+                                name="name"
+                                class="job-form__input"
+                                type="text"
+                                autocomplete="name"
+                                placeholder={fields.name.placeholder}
+                                required
+                                minlength="2"
+                                aria-describedby="job-name-error"
+                            />
+                            <p id="job-name-error" class="job-form__error" hidden>{fields.name.error}</p>
+                        </div>
+                        <div class="job-form__field">
+                            <label class="job-form__label" for="job-phone">{fields.phone.label}</label>
+                            <input
+                                id="job-phone"
+                                name="phone"
+                                class="job-form__input"
+                                type="tel"
+                                inputmode="tel"
+                                autocomplete="tel-national"
+                                placeholder={fields.phone.placeholder}
+                                required
+                                aria-describedby="job-phone-error"
+                            />
+                            <p id="job-phone-error" class="job-form__error" hidden>{fields.phone.error}</p>
+                        </div>
+                    </div>
+
+                    <div class="job-form__field">
+                        <label class="job-form__label" for="job-email">{fields.email.label}</label>
+                        <input
+                            id="job-email"
+                            name="email"
+                            class="job-form__input"
+                            type="email"
+                            autocomplete="email"
+                            placeholder={fields.email.placeholder}
+                            aria-describedby="job-email-error"
+                        />
+                        <p id="job-email-error" class="job-form__error" hidden>{fields.email.error}</p>
+                    </div>
+
+                    {
+                        [
+                            {
+                                name: "roles",
+                                kind: "checkbox",
+                                field: fields.roles,
+                                options: [
+                                    ...roles.map((role) => ({ value: role.id, label: role.short })),
+                                    fields.roles.any,
+                                ],
+                                selected: undefined,
+                            },
+                            {
+                                name: "availability",
+                                kind: "checkbox",
+                                field: fields.availability,
+                                options: fields.availability.options,
+                                selected: undefined,
+                            },
+                            {
+                                name: "experience",
+                                kind: "radio",
+                                field: fields.experience,
+                                options: fields.experience.options,
+                                selected: fields.experience.selected,
+                            },
+                        ].map((group) => (
+                            <fieldset class="job-form__group">
+                                <legend class="job-form__legend">
+                                    <span class="job-form__label">{group.field.label}</span>
+                                    <span class="job-form__hint">{group.field.hint}</span>
+                                </legend>
+                                <div class="job-form__chips">
+                                    {group.options.map((option) => (
+                                        <label class="job-form__chip">
+                                            <input
+                                                type={group.kind}
+                                                name={group.name}
+                                                value={option.value}
+                                                checked={option.value === group.selected}
+                                            />
+                                            <span class="job-form__chip-text">
+                                                <Icon name="check" src="abovethefold" size={14} />
+                                                {option.label}
+                                            </span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </fieldset>
+                        ))
+                    }
+
+                    <div class="job-form__consent">
+                        <input
+                            id="job-consent"
+                            name="consent"
+                            class="job-form__checkbox"
+                            type="checkbox"
+                            value="yes"
+                            required
+                            aria-describedby="job-consent-error"
+                        />
+                        <label for="job-consent" class="job-form__consent-text">
+                            {fields.consent.text} <a href={fields.consent.href}>{fields.consent.link}</a>.
+                        </label>
+                    </div>
+                    <p id="job-consent-error" class="job-form__error" hidden>{fields.consent.error}</p>
+
+                    <button class="btn btn--secondary btn--block job-form__submit" type="submit">
+                        <span class="btn__text" data-job-form-label>{form.submit}</span>
+                        <span class="btn__icon" aria-hidden="true">
+                            <Icon name="arrow-up-right" src="abovethefold" size={18} />
+                        </span>
+                    </button>
+                    <p class="job-form__send-error" role="alert" data-job-form-error hidden>
+                        <Icon name="circle-alert" size={16} />
+                        {form.sendError}
+                    </p>
+                </div>
+
+                <div class="job-form__done" data-job-form-done data-title={form.done.title} hidden>
+                    <span class="job-form__done-icon" aria-hidden="true">
+                        <Icon name="check" src="abovethefold" size={28} />
+                    </span>
+                    <h3 class="job-form__title" tabindex="-1" data-job-form-done-title>{form.done.titleFallback}</h3>
+                    <p class="job-form__desc">{form.done.text}</p>
+                </div>
+
+                <ul class="job-form__foot">
+                    {
+                        form.foot.map((item) => (
+                            <li class="job-form__foot-item">
+                                <Icon name={item.icon} size={14} />
+                                {item.label}
+                            </li>
+                        ))
+                    }
+                </ul>
+            </form>
+        </div>
+    </section>
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={careersStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={careersStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

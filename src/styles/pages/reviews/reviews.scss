@@ -1,0 +1,308 @@
+@use "../../utils" as *;
+
+// The Reviews page (src/pages/reviews.astro). Desktop matches design.pen "Reviews (Desktop)"; phones get their own
+// layouts from "Reviews (Mobile)": the chips swipe in one row, the source name shows on each card, and the
+// buttons run full width. The hero's ratings and badges are above
+// the fold, in critical.css (.proof-strip).
+
+/*======== All reviews: heading, service chips, the wall and "Show more" ========*/
+.review-list {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    // Wrapper, head, intro, line and description: critical.css (on the first screen of wide screens).
+
+    &__bar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        padding-bottom: var(--space-lg);
+        border-bottom: 1px solid var(--color-border);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // Phones: one row of chips that swipes sideways; from 768px they wrap.
+    &__filters {
+        display: flex;
+        gap: 10px;
+        margin-inline: calc(var(--space-sm) * -1);
+        padding-inline: var(--space-sm);
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    // A pill per service; the pressed one turns dark.
+    &__chip {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        min-height: 36px;
+        padding: 8px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+        cursor: pointer;
+        transition:
+            background-color var(--transition),
+            border-color var(--transition),
+            color var(--transition);
+
+        &:hover {
+            border-color: var(--color-primary);
+        }
+
+        &[aria-pressed="true"] {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary);
+            font-weight: 600;
+            color: var(--color-white);
+        }
+    }
+
+    &__chip-count {
+        font-weight: 500;
+        color: var(--color-text-dark);
+    }
+
+    &__chip[aria-pressed="true"] &__chip-count {
+        color: var(--color-accent);
+    }
+
+    &__sort {
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+    }
+
+    // Cards flow down the columns; `break-inside` keeps each card whole.
+    &__wall {
+        columns: 1;
+        column-gap: var(--space-lg);
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        margin-bottom: var(--space-lg);
+        break-inside: avoid;
+        border-radius: var(--space-lg);
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 4px;
+        }
+    }
+
+    // White cards on the page background, so the surfaces never blend.
+    .review-card {
+        background-color: var(--color-white);
+    }
+
+    .review-card__reply {
+        background-color: var(--color-background);
+    }
+
+    // This page names the source beside its logo on phones too.
+    .review-card__source-label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    &__more {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-sm);
+        text-align: center;
+    }
+
+    &__more-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 52px;
+        padding: 16px 24px;
+        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+        border-radius: var(--round-pill);
+        background-color: transparent;
+        font-size: var(--fs-base);
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+        cursor: pointer;
+        transition: background-color var(--transition);
+
+        &:hover {
+            background-color: var(--color-white);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__count {
+        font-size: var(--fs-xsm);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-weight: 600;
+            color: var(--color-heading-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__filters {
+            flex-wrap: wrap;
+            margin-inline: 0;
+            padding-inline: 0;
+            overflow: visible;
+        }
+
+        &__more {
+            align-items: center;
+        }
+
+        &__more-btn {
+            width: auto;
+        }
+
+        &__wall {
+            columns: 2;
+        }
+    }
+
+    @include respond-to("desktop") {
+        &__bar {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-lg);
+        }
+
+        &__wall {
+            columns: 3;
+        }
+    }
+}
+
+/*======== Leave a review: an open row with the Google and Facebook buttons ========*/
+.leave-review {
+    padding-top: var(--space-fluid-2xl);
+    background-color: var(--color-white);
+
+    &__wrapper {
+        gap: var(--space-lg);
+        padding-bottom: var(--space-fluid-lg);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    &__intro,
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    &__intro {
+        gap: var(--space-md);
+    }
+
+    &__title {
+        font-size: var(--fs-fluid-ml);
+    }
+
+    &__aside {
+        gap: var(--space-lg);
+        max-width: 440px;
+    }
+
+    &__desc {
+        font-size: var(--fs-base);
+        line-height: 1.6;
+    }
+
+    // Phones: the buttons stack, full width.
+    &__aside {
+        align-items: stretch;
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .btn {
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .btn--outline {
+            justify-content: center;
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__aside {
+            align-items: flex-start;
+        }
+
+        &__desc {
+            font-size: var(--fs-md);
+        }
+
+        &__actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+
+            .btn {
+                width: auto;
+            }
+        }
+    }
+
+    &__actions .btn--outline .icon {
+        color: var(--color-facebook);
+    }
+
+    @include respond-to("desktop") {
+        &__wrapper {
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+    }
+}

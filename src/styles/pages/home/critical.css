@@ -1,0 +1,332 @@
+/* Homepage: the hero and the review-site logos under it. Inlined by src/pages/index.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Review-site logos (just below the hero, so styled here) ========*/
+.review-sites__wrapper {
+    align-items: center;
+    gap: 14px;
+    padding-block: var(--space-xl) var(--space-2xsm);
+}
+.review-sites__title {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.25;
+    text-align: center;
+}
+.review-sites__carousel {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    height: 56px;
+    margin-right: calc(-1 * var(--gutter));
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 80px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 80px), transparent);
+}
+.review-sites__track {
+    display: flex;
+    flex: none;
+    animation: marquee 45s linear infinite;
+}
+.review-sites__carousel:hover .review-sites__track {
+    animation-play-state: paused;
+}
+.review-sites__list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 36px;
+    padding-right: 36px;
+}
+.review-sites__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: var(--color-primary);
+}
+.review-sites__logo {
+    flex: none;
+}
+.review-sites__logo--logo-bbb {
+    width: 19px;
+    height: 30px;
+}
+.review-sites__logo--logo-angi {
+    width: 44px;
+    height: 26px;
+}
+.review-sites__logo--logo-nextdoor {
+    width: 118px;
+    height: 21px;
+}
+.review-sites__name {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+.review-sites__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--round-pill);
+    background-color: var(--color-white);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.review-sites__badge .icon {
+    color: var(--color-star);
+}
+@media (prefers-reduced-motion: reduce) {
+    .review-sites__track {
+        animation: none;
+    }
+    .review-sites__carousel {
+        overflow-x: auto;
+    }
+    .review-sites__list[aria-hidden] {
+        display: none;
+    }
+}
+/*======== Hero styling ========*/
+.hero {
+    padding-inline: var(--space-2xsm);
+}
+.hero__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    background-color: var(--color-primary);
+}
+.hero__media,
+.hero__card::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 560px;
+}
+.hero__media {
+    z-index: -2;
+}
+.hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Photo shade: fades into the dark card so the form sits on a solid surface. */
+.hero__card::before {
+    content: "";
+    z-index: -1;
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-primary) 60%, transparent) 0%,
+        color-mix(in srgb, var(--color-primary) 85%, transparent) 55%,
+        var(--color-primary) 100%
+    );
+}
+.hero__wrapper {
+    gap: 28px;
+    padding: 36px var(--space-sm) var(--space-sm);
+}
+.hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.hero .badge {
+    font-size: 1.1rem;
+}
+.hero__title {
+    color: var(--color-heading-white);
+    letter-spacing: -0.032em;
+    line-height: 1.09;
+}
+.hero__accent {
+    position: relative;
+    display: block;
+    width: fit-content;
+    color: var(--color-accent);
+    line-height: 1.04;
+}
+/* Hand-drawn "wipe" under the city name; coloured by the palette. */
+.hero__accent::after {
+    content: "";
+    position: absolute;
+    top: 0.88em;
+    left: -2px;
+    width: calc(100% + 4px);
+    height: 0.21em;
+    background-color: var(--color-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13C70 5 170 2 296 6c3 0 4 3 1 4-107-1-202 3-289 9-5 .5-8-4-5-6Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13C70 5 170 2 296 6c3 0 4 3 1 4-107-1-202 3-289 9-5 .5-8-4-5-6Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+.hero__desc {
+    max-width: 580px;
+    font-size: var(--fs-base);
+    line-height: 1.56;
+    color: rgb(255 255 255 / 0.85);
+}
+.hero__desc-long,
+.hero__actions,
+.hero__badges {
+    display: none;
+}
+.hero__actions {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+.hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xsm) var(--space-lg);
+}
+.hero__badges {
+    align-items: center;
+    gap: var(--space-lg);
+    padding-left: var(--space-lg);
+    border-left: 1px solid rgb(255 255 255 / 0.25);
+}
+.hero__badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xsm);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.85);
+}
+.hero__badge .icon {
+    color: var(--color-accent);
+}
+.hero__quote {
+    width: 100%;
+}
+@media (min-width: 768px) {
+    .hero__desc-long {
+        display: inline;
+    }
+    .hero__desc-short {
+        display: none;
+    }
+    .hero__wrapper {
+        padding: var(--space-fluid-xl) var(--space-xl) var(--space-xl);
+    }
+    .hero__quote {
+        max-width: 560px;
+    }
+    .hero__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+    }
+}
+@media (min-width: 992px) {
+    .review-sites__wrapper {
+        flex-direction: row;
+        gap: var(--space-3xl);
+        padding-block: var(--space-2xl);
+    }
+    .review-sites__title {
+        flex: none;
+        padding-right: var(--space-3xl);
+        border-right: 1px solid var(--color-border);
+        text-align: left;
+    }
+    .review-sites__score {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 2.2rem;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+    }
+    .review-sites__desc {
+        display: block;
+        margin-top: 4px;
+        font-weight: 400;
+        color: var(--color-text-dark);
+    }
+    .review-sites__carousel {
+        flex: 1;
+        min-width: 0;
+        height: 64px;
+        margin-right: 0;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+    }
+    .review-sites__list {
+        gap: 56px;
+        padding-right: 56px;
+    }
+}
+@media (min-width: 1200px) {
+    .hero {
+        padding-inline: var(--space-md);
+    }
+    .hero__card {
+        display: flex;
+        min-height: 800px;
+        border-radius: var(--round-2xl);
+    }
+    .hero__media,
+    .hero__card::before {
+        inset: 0;
+        height: auto;
+    }
+    .hero__card::before {
+        background-image:
+            linear-gradient(
+                180deg,
+                transparent 62%,
+                color-mix(in srgb, var(--color-primary) 60%, transparent) 100%
+            ),
+            linear-gradient(
+                90deg,
+                color-mix(in srgb, var(--color-primary) 95%, transparent) 0%,
+                color-mix(in srgb, var(--color-primary) 70%, transparent) 45%,
+                color-mix(in srgb, var(--color-primary) 10%, transparent) 100%
+            );
+    }
+    .hero__wrapper {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-3xl);
+        padding: 80px 48px 64px;
+    }
+    .hero__content {
+        flex: 1;
+        gap: 28px;
+        max-width: 700px;
+    }
+    .hero .badge {
+        font-size: 1.2rem;
+    }
+    .hero__title {
+        letter-spacing: -0.04em;
+        line-height: 1.02;
+    }
+    .hero__actions,
+    .hero__badges {
+        display: flex;
+    }
+    .hero__proof {
+        padding-top: var(--space-2xsm);
+    }
+    .hero__quote {
+        flex: none;
+        width: 430px;
+    }
+}
+@media (min-width: 1366px) {
+    .hero__wrapper {
+        padding-inline: 80px;
+    }
+}

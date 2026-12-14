@@ -1,0 +1,281 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { getImage, Image, Picture } from "astro:assets";
+import blogStyle from "../../styles/pages/blog/blog.scss?url";
+import Layout from "../../layout/Layout.astro";
+import ArticleText from "../../components/ArticleText.astro";
+import Button from "../../components/Button.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import PageHero from "../../components/PageHero.astro";
+import PostCard from "../../components/PostCard.astro";
+import Icon from "../../components/Svg.astro";
+import { contactLinks, publicSite } from "../../data/client.js";
+import { articlePage as copy } from "../../trade/data/blog.js";
+import { servicePath, services } from "../../trade/data/services.js";
+import { finalCta } from "../../trade/data/sections.js";
+import OwnerPhoto from "../../trade/images/about/avatar.jpg";
+import blogReadingCriticalCss from "../../styles/pages/blog/critical-reading.css?raw";
+import blogArticleCriticalCss from "../../styles/pages/blog/critical-article.css?raw";
+
+// One page per Markdown file in trades/<trade>/blog (blog.md § Article page; design.pen "Article (Desktop)" pguyV).
+// The file name is the address. Numbered blog pages (/blog/2/) come from [...page].astro.
+export const getStaticPaths = (async () => {
+    const posts = (await getCollection("blog")).sort((a, b) => +b.data.published - +a.data.published);
+    return posts.map((post) => ({
+        params: { slug: post.id },
+        props: { post, related: posts.filter((other) => other.id !== post.id).slice(0, copy.related.count) },
+    }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    related: CollectionEntry<"blog">[];
+}
+const { post, related } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const { hero, contents, railCard, nextReads, authorBox } = copy;
+
+const author = data.author ?? publicSite.owner;
+const byOwner = author === publicSite.owner;
+const service = services.items.find((item) => item.service === data.service);
+
+// A title ending in brackets, "How much…? (2026 prices)", shows the bracketed words as the hero's accent.
+const titleMatch = data.title.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+const heroTitle = titleMatch ? titleMatch[1] : data.title;
+const heroAccent = titleMatch ? `${titleMatch[2]}.` : undefined;
+
+const crumbs = [copy.breadcrumbParent, { label: data.crumb ?? data.title }];
+
+// Title under about 60 characters: the brand is dropped when the article's title is long.
+const fullTitle = copy.seo.title.replace("{title}", data.title);
+const title = fullTitle.length > 60 ? data.title : fullTitle;
+
+const dateLabel = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+const dates = [
+    { icon: "calendar", label: hero.published, date: data.published },
+    ...(data.updated ? [{ icon: "refresh-ccw", label: hero.updated, date: data.updated }] : []),
+];
+
+// The contents list: the article's own h2s.
+const sections = headings.filter((heading) => heading.depth === 2);
+
+// Sharing image and structured data: the article's photo cropped to the 1200x630 social card size.
+const share = await getImage({ src: data.image, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 75 });
+const pageUrl = new URL(`/blog/${post.id}/`, publicSite.websiteUrl).href;
+const shareUrl = new URL(share.src, publicSite.websiteUrl).href;
+const articleSchema = [
+    {
+        "@type": "BlogPosting",
+        "@id": `${pageUrl}#article`,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        headline: data.title,
+        description: data.description,
+        image: shareUrl,
+        datePublished: isoDate(data.published),
+        dateModified: isoDate(data.updated ?? data.published),
+        articleSection: data.category,
+        inLanguage: "en-US",
+        author: {
+            "@type": "Person",
+            name: author,
+            ...(byOwner && { url: new URL(authorBox.link.href, publicSite.websiteUrl).href }),
+        },
+        publisher: { "@id": `${publicSite.websiteUrl}/#business` },
+    },
+];
+---
+
+<Layout
+    critical={[blogReadingCriticalCss, blogArticleCriticalCss]}
+    title={title}
+    description={data.description}
+    ogType="article"
+    ogImage={shareUrl}
+    breadcrumbs={crumbs}
+    schema={articleSchema}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={`${data.category}${hero.separator}${data.readTime}`}
+        title={heroTitle}
+        accent={heroAccent}
+        description={data.description}
+    >
+        <div slot="actions" class="article-byline">
+            <p class="article-byline__author">
+                {
+                    byOwner ? (
+                        <Image class="article-byline__avatar" src={OwnerPhoto} alt="" width={40} height={40} densities={[1, 2]} loading="eager" />
+                    ) : null
+                }
+                <span class="article-byline__text">
+                    <strong>{author}</strong>
+                    {byOwner && hero.ownerRole}
+                </span>
+            </p>
+            <ul class="article-byline__dates" role="list">
+                {
+                    dates.map((item) => (
+                        <li class="article-byline__date">
+                            <Icon name={item.icon} src="abovethefold" size={14} />
+                            <span>
+                                {item.label} <time datetime={isoDate(item.date)}>{dateLabel(item.date)}</time>
+                            </span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+
+        <div slot="bottom" class="article-photo">
+            <Picture
+                class="article-photo__img"
+                src={data.image}
+                alt={data.alt}
+                widths={[480, 800, 1300, 1800]}
+                sizes="(min-width: 1440px) 1256px, (min-width: 1200px) calc(100vw - 184px), calc(100vw - 48px)"
+                formats={["avif", "webp"]}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+            />
+        </div>
+    </PageHero>
+
+    <article class="article" aria-labelledby="page-hero-heading">
+        <div class="article__wrapper container">
+            <div class="article__card">
+                <div class="article__rail">
+                    {
+                        sections.length > 0 && (
+                            <nav class="article-toc" aria-label={contents.label}>
+                                {/* Phones fold the list under "Jump to a section"; from tablet it shows open with its title. */}
+                                <details class="article-toc__fold">
+                                    <summary class="article-toc__summary">
+                                        <span class="article-toc__heading">
+                                            <span class="article-toc__title">{contents.title}</span>
+                                            <span class="article-toc__jump">{contents.jump.replace("{n}", String(sections.length))}</span>
+                                        </span>
+                                        <span class="article-toc__chevron" aria-hidden="true">
+                                            <Icon name="chevron-down" src="abovethefold" size={18} />
+                                        </span>
+                                    </summary>
+                                    <ol class="article-toc__list" role="list">
+                                        {sections.map((heading) => (
+                                            <li>
+                                                <a class="article-toc__link" href={`#${heading.slug}`}>
+                                                    {heading.text}
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </details>
+                            </nav>
+                        )
+                    }
+                    <div class="article-ask">
+                        <p class="article-ask__title">{railCard.title}</p>
+                        <p class="article-ask__text">{railCard.text}</p>
+                        <Button title={railCard.cta} link={contactLinks.quote} quote block class="article-ask__btn" />
+                        <a class="article-ask__call" href={contactLinks.tel}>
+                            <Icon name="phone" src="abovethefold" size={16} />
+                            {railCard.call.replace("{phone}", publicSite.contact.phone)}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="article__main">
+                    <ArticleText>
+                        <Content />
+                    </ArticleText>
+
+                    {
+                        (related[0] || service) && (
+                            <ul class="article-next" role="list">
+                                {related[0] && (
+                                    <li>
+                                        {nextReads.article}{" "}
+                                        <a class="article-next__link" href={`/blog/${related[0].id}/`}>
+                                            {related[0].data.crumb ?? related[0].data.title}
+                                            <Icon name="arrow-right" src="abovethefold" size={16} />
+                                        </a>
+                                    </li>
+                                )}
+                                {service && (
+                                    <li>
+                                        {nextReads.service}{" "}
+                                        <a class="article-next__link" href={servicePath(service)}>
+                                            {`${service.menu.toLowerCase()} ${nextReads.serviceSuffix}`}
+                                            <Icon name="arrow-right" src="abovethefold" size={16} />
+                                        </a>
+                                    </li>
+                                )}
+                            </ul>
+                        )
+                    }
+
+                    {
+                        byOwner && (
+                            <section class="author-box" aria-labelledby="author-box-heading">
+                                <Image class="author-box__photo" src={OwnerPhoto} alt="" width={64} height={64} densities={[1, 2]} loading="lazy" />
+                                <div class="author-box__text">
+                                    <p class="author-box__eyebrow">{authorBox.eyebrow}</p>
+                                    <h2 id="author-box-heading" class="author-box__name">
+                                        {author} · {authorBox.role}
+                                    </h2>
+                                    <p class="author-box__bio">{authorBox.bio}</p>
+                                    <a class="author-box__link" href={authorBox.link.href}>
+                                        {authorBox.link.label}
+                                        <Icon name="arrow-right" src="abovethefold" size={14} />
+                                    </a>
+                                </div>
+                            </section>
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+    </article>
+
+    {
+        related.length > 0 && (
+            <section id="related" class="related" aria-labelledby="related-heading">
+                <div class="related__wrapper container">
+                    <div class="related__head">
+                        <h2 id="related-heading" class="related__title">
+                            {copy.related.title} <span class="marked-text">{copy.related.accent}</span>
+                        </h2>
+                        <Button title={copy.related.all.label} link={copy.related.all.href} variant="outline" icon="book-open" src="sprite" />
+                    </div>
+                    <ul id="related-list" class="related__grid" data-swipe-track>
+                        {related.map((other) => (
+                            <li class="related__item">
+                                <PostCard post={other} variant="card" />
+                            </li>
+                        ))}
+                    </ul>
+                    <div
+                        class="swipe-dots related__dots"
+                        role="group"
+                        aria-label={copy.related.dotsLabel}
+                        data-swipe-dots="related-list"
+                        data-dot-label={copy.related.dotLabel}
+                        hidden
+                    />
+                </div>
+            </section>
+        )
+    }
+
+    <FinalCta copy={finalCta} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={blogStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={blogStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

@@ -1,0 +1,42 @@
+/* Privacy and terms: the dates and links under the hero. Inlined by src/pages/[legal].astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Privacy and terms: the hero's link to the other page and its dates (src/pages/[legal].astro) ========*/
+.legal-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+}
+.legal-meta__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-tertiary);
+}
+.legal-meta__link .icon {
+    transition: transform var(--transition);
+}
+.legal-meta__link:hover .icon {
+    transform: translateX(3px);
+}
+.legal-meta__dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+    gap: var(--space-2xsm) var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    font-size: 1.3rem;
+    color: var(--color-text-dark);
+}
+.legal-meta__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.legal-meta__date .icon {
+    color: var(--color-tertiary);
+}

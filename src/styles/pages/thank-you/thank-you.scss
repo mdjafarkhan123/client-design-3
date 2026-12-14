@@ -1,0 +1,197 @@
+@use "../../utils" as *;
+
+// The Thank-you page (src/pages/thank-you.astro). Desktop matches design.pen "Thank You (Desktop)" `u1rfg`;
+// phones follow "Thank You (Mobile)" `j1YfpH`: one full article, then the other two as compact rows, and the
+// ratings in a white card. The confirmation
+// and next steps are above the fold, in critical.css (.thanks, .next-steps); the cards are PostCard
+// (sections.scss).
+
+/*======== While you wait: three articles and the proof line ========*/
+// White cards on the off-white surface, so they stand out.
+.wait {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-offwhite);
+
+    &__wrapper {
+        align-items: center;
+        gap: var(--space-lg);
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-md);
+        text-align: center;
+    }
+
+    &__desc {
+        font-size: var(--fs-md);
+        line-height: 1.6;
+        color: var(--color-text-dark);
+    }
+
+    &__posts {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+
+        .post--full .post__media {
+            height: 220px;
+        }
+    }
+
+    // Phones show articles 2 and 3 as rows; from 992px all three are full cards.
+    &__posts &__post--wide {
+        display: none;
+    }
+
+    // Phones: the two ratings stacked in a white card, the link under it.
+    &__proof {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-md);
+        width: 100%;
+    }
+
+    &__ratings {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        padding: 4px var(--space-md);
+        border-radius: 20px;
+        background-color: var(--color-white);
+    }
+
+    &__rating {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-block: 12px;
+
+        & + & {
+            border-top: 1px solid var(--color-border);
+        }
+    }
+
+    &__logo {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--round-pill);
+
+        &--google {
+            border: 1px solid color-mix(in srgb, var(--color-primary) 8%, transparent);
+            background-color: var(--color-white);
+        }
+
+        &--facebook {
+            color: #1877f2;
+        }
+    }
+
+    &__score {
+        font-family: var(--font-heading);
+        font-size: 2.8rem;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+
+    &__meta {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 1.3rem;
+        color: var(--color-text-dark);
+    }
+
+    &__stars {
+        display: flex;
+        gap: 2px;
+        color: var(--color-star);
+    }
+
+    &__all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-base);
+        font-weight: 600;
+        color: var(--color-heading-dark);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            gap: 48px;
+        }
+
+        &__proof {
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--space-md) 28px;
+            width: auto;
+            padding-top: var(--space-2xsm);
+        }
+
+        &__ratings {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-self: auto;
+            justify-content: center;
+            gap: var(--space-md) 28px;
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__rating {
+            gap: var(--space-xsm);
+            padding-block: 0;
+
+            & + & {
+                border-top: 0;
+            }
+        }
+
+        &__logo--google {
+            border: 0;
+        }
+
+        &__all {
+            font-size: var(--fs-sm);
+        }
+    }
+
+    @include respond-to("laptop") {
+        &__posts {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: var(--space-lg);
+        }
+
+        &__posts &__post--wide {
+            display: flex;
+        }
+
+        &__posts &__post--row {
+            display: none;
+        }
+
+        // Thin dividers between the two ratings and the link.
+        &__rating + &__rating,
+        &__all {
+            padding-left: 28px;
+            border-left: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+        }
+    }
+}

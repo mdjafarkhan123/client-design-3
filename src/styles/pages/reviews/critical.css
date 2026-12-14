@@ -1,0 +1,253 @@
+/* Reviews page hero and the list head. Inlined by src/pages/reviews.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Reviews page hero: ratings and trust badges (src/pages/reviews.astro) ========*/
+/* Phones: two rating tiles side by side, then the badges as rows in one tinted card with a tick each. */
+.proof-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xsm);
+}
+.proof-strip__ratings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xsm);
+}
+.proof-strip__badges {
+    display: flex;
+    flex-direction: column;
+    padding: 4px var(--space-sm);
+    border-radius: 18px;
+    background-color: var(--color-background);
+}
+.proof-strip__rating {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    height: 100%;
+    padding: 14px var(--space-sm);
+    border-radius: 18px;
+    background-color: var(--color-background);
+    color: var(--color-text-dark);
+}
+.proof-strip__stars .icon:nth-child(n + 2),
+.proof-strip__platform {
+    display: none;
+}
+.proof-strip__logo {
+    display: inline-flex;
+    grid-row: span 2;
+}
+.proof-strip__logo .icon {
+    width: 32px;
+    height: 32px;
+}
+.proof-strip__logo--facebook {
+    color: var(--color-facebook);
+}
+.proof-strip__score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-heading);
+    font-size: 2.8rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--color-heading-dark);
+}
+.proof-strip__stars {
+    display: flex;
+    gap: 2px;
+    color: var(--color-star);
+}
+.proof-strip__count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-xsm);
+    line-height: 1.2;
+}
+.proof-strip__platform {
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.proof-strip__count .icon {
+    color: var(--color-tertiary);
+}
+.proof-strip__rating:is(a):hover .proof-strip__platform {
+    text-decoration: underline;
+}
+.proof-strip__badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 10px;
+}
+.proof-strip__badge + .proof-strip__badge {
+    border-top: 1px solid var(--color-border);
+}
+.proof-strip__badge-tick {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    border: 1.5px solid var(--color-tertiary);
+    border-radius: var(--round-pill);
+    color: var(--color-tertiary);
+}
+.proof-strip__badge-logo {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    width: 30px;
+    color: var(--color-google-green);
+}
+.proof-strip__badge-logo .icon {
+    width: 30px;
+    height: 30px;
+}
+.proof-strip__badge-logo--logo-bbb {
+    color: var(--color-bbb);
+}
+.proof-strip__badge-logo--logo-bbb .icon {
+    width: 20px;
+    height: 30px;
+}
+.proof-strip__badge-logo--logo-angi {
+    color: var(--color-angi);
+}
+.proof-strip__badge-logo--logo-angi .icon {
+    width: 30px;
+    height: 20px;
+}
+.proof-strip__badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.proof-strip__badge-name {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-heading-dark);
+}
+.proof-strip__badge-status {
+    font-size: 1.3rem;
+    line-height: 1.2;
+}
+/* Reviews page: the "All reviews" head shows on the first screen of wide screens (rest in reviews.scss). */
+.review-list__wrapper {
+    gap: var(--space-xl);
+}
+.review-list__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+.review-list__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.review-list__line {
+    display: block;
+}
+.review-list__desc {
+    max-width: 400px;
+    font-size: var(--fs-md);
+    line-height: 1.6;
+}
+@media (min-width: 1200px) {
+    .review-list__wrapper {
+        gap: 48px;
+    }
+    .review-list__head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+@media (min-width: 768px) {
+
+    .proof-strip,
+    .proof-strip__ratings,
+    .proof-strip__badges {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--space-md) var(--space-lg);
+    }
+    .proof-strip__badges {
+        padding: 0;
+        border-radius: 0;
+        background-color: transparent;
+    }
+    .proof-strip__rating {
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        gap: 6px 14px;
+        height: auto;
+        padding: 0;
+        border-radius: 0;
+        background-color: transparent;
+    }
+    .proof-strip__stars .icon:nth-child(n + 2) {
+        display: block;
+    }
+    .proof-strip__platform {
+        display: inline;
+    }
+    .proof-strip__score {
+        font-size: 3.2rem;
+    }
+    .proof-strip__badge {
+        padding-block: 0;
+    }
+    .proof-strip__badge + .proof-strip__badge {
+        border-top: 0;
+    }
+    .proof-strip__badge-tick {
+        display: none;
+    }
+    .proof-strip__badge-logo {
+        width: auto;
+    }
+    .proof-strip__badge-logo .icon {
+        width: 36px;
+        height: 36px;
+    }
+    .proof-strip__badge-logo--logo-bbb .icon {
+        width: 30px;
+        height: 46px;
+    }
+    .proof-strip__badge-logo--logo-angi .icon {
+        width: 48px;
+        height: 30px;
+    }
+}
+@media (min-width: 1200px) {
+    .proof-strip {
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 48px;
+    }
+    .proof-strip__ratings {
+        flex-wrap: nowrap;
+        gap: 48px;
+        padding-right: 48px;
+        border-right: 1px solid var(--color-border);
+    }
+    .proof-strip__badges {
+        flex: 1;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+    }
+}

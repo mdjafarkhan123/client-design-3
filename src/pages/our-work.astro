@@ -1,0 +1,427 @@
+---
+import { photo, video as videoFile } from "../assets/media";
+import { getImage, Picture } from "astro:assets";
+import ourWorkStyle from "../styles/pages/our-work/our-work.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import CompareTile from "../components/CompareTile.astro";
+import FinalCta from "../components/FinalCta.astro";
+import PageHero from "../components/PageHero.astro";
+import Reviews from "../components/Reviews.astro";
+import VideoCard from "../components/VideoCard.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { jobById, jobMedia, jobPhotoCount, jobPlace, jobs, jobVideo, serviceTags } from "../trade/data/jobs.js";
+import { ourWorkPage as copy } from "../trade/data/our-work.js";
+import { beforeAfter, finalCta } from "../trade/data/sections.js";
+import ourWorkCriticalCss from "../styles/pages/our-work/critical.css?raw";
+import compareTileCriticalCss from "../styles/pages/sections/critical/compare-tile.css?raw";
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { hero, videos, job: jobCopy } = copy;
+const list = copy.jobs;
+
+const fill = (text: string, values: Record<string, string | number>) =>
+    Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
+
+type Job = (typeof jobs)[number];
+type Media = Job["media"][number];
+type Pair = Extract<Media, { type: "compare" }>;
+type Photo = Extract<Media, { type: "photo" }>;
+
+
+// Featured job: its before & after pair beside its video.
+const featured = jobById(hero.featured);
+const featuredPair = jobMedia(featured, "compare") as Pair | undefined;
+if (!featuredPair) throw new Error(`Featured job "${hero.featured}" in our-work.js has no before & after pair`);
+const featuredVideo = jobVideo(featured);
+const featuredMeta = [featured.serviceLabel, featured.time, featured.cleaners, featured.month].join(" · ");
+
+// Crew videos: every job's video that plays, newest first.
+const crewVideos = jobs
+    .map((job) => ({ job, video: jobVideo(job) }))
+    .filter((entry) => entry.video)
+    .slice(0, videos.limit);
+
+// Service chips with their counts, in serviceTags order; services with no jobs are left out.
+const filters = [
+    { value: "all", label: list.all, count: jobs.length },
+    ...Object.entries(serviceTags)
+        .map(([value, label]) => ({ value, label, count: jobs.filter((job) => job.service === value).length }))
+        .filter((filter) => filter.count > 0),
+];
+
+// A card shows the job's before & after pair, or its first photo when it has no pair.
+const cardMedia = (job: Job) => (jobMedia(job, "compare") ?? jobMedia(job, "photo")) as Pair | Photo | undefined;
+const dialogId = (job: Job) => `job-${job.id}`;
+const cardSizes = "(min-width: 1200px) 377px, (min-width: 768px) 45vw, calc(100vw - 52px)";
+
+// Structured data: one VideoObject per crew video (search.md). The upload date is the job's month.
+const pageUrl = new URL("/our-work/", publicSite.websiteUrl).href;
+const monthDate = (month: string) => {
+    const date = new Date(`1 ${month} UTC`);
+    return Number.isNaN(+date) ? undefined : date.toISOString().slice(0, 10);
+};
+const videoSchema = await Promise.all(
+    crewVideos.map(async ({ job, video }) => {
+        const thumb = await getImage({ src: photo(video!.poster), width: 600, format: "jpg" });
+        const file = video!.src ? videoFile(video!.src) : undefined;
+        return {
+            "@type": "VideoObject",
+            name: video!.title,
+            description: `${job.title} · ${job.serviceLabel} · ${jobPlace(job)}`,
+            thumbnailUrl: new URL(thumb.src, publicSite.websiteUrl).href,
+            uploadDate: monthDate(job.month),
+            ...(video!.length && { duration: `PT${video!.length.replace(":", "M")}S` }),
+            ...(file ? { contentUrl: new URL(file, publicSite.websiteUrl).href } : { embedUrl: video!.url }),
+            isPartOf: { "@id": `${pageUrl}#webpage` },
+        };
+    }),
+);
+---
+
+<Layout
+    critical={[ourWorkCriticalCss, compareTileCriticalCss]}
+    title={copy.seo.title}
+    description={copy.seo.description}
+    breadcrumbs={crumbs}
+    pageType="CollectionPage"
+    schema={videoSchema}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        accent={hero.accent}
+        description={hero.description}
+    >
+        <div slot="bottom" class="work-feature">
+            <CompareTile
+                class="work-feature__compare"
+                before={featuredPair.before}
+                after={featuredPair.after}
+                alt={featuredPair.alt}
+                label={hero.featuredLabel}
+                title={fill(hero.featuredTitle, { title: featured.title, area: featured.area })}
+                titleTag="h2"
+                meta={featuredMeta}
+                sizes="(min-width: 1200px) 896px, calc(100vw - 32px)"
+                eager
+            >
+                <span class="work-feature__drag" aria-hidden="true">
+                    <Icon name="chevrons-left-right" size={16} />
+                    {hero.drag}
+                </span>
+            </CompareTile>
+            {
+                featuredVideo && (
+                    <div class="work-feature__video">
+                        <VideoCard
+                            job={{ ...featured, area: jobPlace(featured) }}
+                            video={featuredVideo}
+                            sizes="(min-width: 1200px) 340px, calc(100vw - 32px)"
+                        />
+                    </div>
+                )
+            }
+        </div>
+    </PageHero>
+
+    {
+        crewVideos.length > 0 && (
+            <section id="crew-videos" class="crew-videos" aria-labelledby="crew-videos-heading">
+                <div class="crew-videos__wrapper container">
+                    <div class="crew-videos__card">
+                        <div class="crew-videos__head">
+                            <div class="crew-videos__intro">
+                                <Badge title={videos.eyebrow} tone="dark" />
+                                <h2 id="crew-videos-heading" class="crew-videos__title">
+                                    <span class="crew-videos__line">{videos.title}</span>
+                                    <span class="crew-videos__line">
+                                        <span class="marked-text">{videos.accent}</span>
+                                    </span>
+                                </h2>
+                            </div>
+                            <div class="crew-videos__aside">
+                                <p class="crew-videos__desc">{videos.description}</p>
+                                {publicSite.social.facebook && (
+                                    <a
+                                        class="crew-videos__more"
+                                        href={publicSite.social.facebook}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {videos.more}
+                                        <span class="visually-hidden"> {list.newTab}</span>
+                                        <Icon name="arrow-up-right" src="abovethefold" size={16} />
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                        <div
+                            id="crew-videos-row"
+                            class="crew-videos__row"
+                            data-swipe-track
+                            tabindex="0"
+                            role="region"
+                            aria-label={videos.label}
+                        >
+                            {crewVideos.map(({ job, video }) => (
+                                <VideoCard job={{ ...job, area: jobPlace(job) }} video={video!} />
+                            ))}
+                        </div>
+                        <div
+                            class="swipe-dots crew-videos__dots"
+                            role="group"
+                            aria-label={videos.dotsLabel}
+                            data-swipe-dots="crew-videos-row"
+                            data-dot-label={videos.dotLabel}
+                            hidden
+                        />
+                    </div>
+                </div>
+            </section>
+        )
+    }
+
+    <section id="all-jobs" class="work-list" aria-labelledby="work-list-heading">
+        <div class="work-list__wrapper container">
+            <div class="work-list__head">
+                <div class="work-list__intro">
+                    <Badge title={list.eyebrow} />
+                    <h2 id="work-list-heading" class="work-list__title">
+                        <span class="work-list__line">{list.title}</span>
+                        <span class="work-list__line"><span class="marked-text">{list.accent}</span></span>
+                    </h2>
+                </div>
+                <p class="work-list__desc">{list.description}</p>
+            </div>
+
+            <!-- The chips need scripts, so they stay hidden until ourwork.js shows them; without it every job shows. -->
+            <div class="work-list__bar" data-work-filters hidden>
+                <div class="work-list__filters" role="group" aria-label={list.filtersLabel}>
+                    {
+                        filters.map((filter, index) => (
+                            <button
+                                type="button"
+                                class="work-list__chip"
+                                aria-pressed={String(index === 0)}
+                                data-work-filter={filter.value}
+                                data-work-name={filter.value === "all" ? "" : filter.label}
+                            >
+                                <span class="work-list__chip-label">{filter.label}</span>
+                                <span class="work-list__chip-count">{filter.count}</span>
+                            </button>
+                        ))
+                    }
+                </div>
+                <p class="work-list__sort">{list.sorted}</p>
+            </div>
+
+            <ul class="work-list__grid" role="list" data-work-grid>
+                {
+                    jobs.map((job) => {
+                        const media = cardMedia(job);
+                        const video = jobVideo(job);
+                        const count = jobPhotoCount(job);
+                        return (
+                            <li class="work-list__item" data-work-service={job.service}>
+                                <article class="job-card">
+                                    <div class="job-card__media">
+                                        {media?.type === "compare" && (
+                                            <CompareTile
+                                                class="job-card__compare"
+                                                size="small"
+                                                caption={false}
+                                                before={media.before}
+                                                after={media.after}
+                                                alt={media.alt}
+                                                title={job.title}
+                                                sizes={cardSizes}
+                                            />
+                                        )}
+                                        {media?.type === "photo" && (
+                                            <figure class="job-card__photo">
+                                                <Picture
+                                                    class="job-card__img"
+                                                    src={photo(media.image)}
+                                                    alt={media.alt}
+                                                    widths={[400, 800]}
+                                                    sizes={cardSizes}
+                                                    formats={["avif", "webp"]}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                                <span class="compare-tile__tag compare-tile__tag--after job-card__after" aria-hidden="true">
+                                                    {beforeAfter.after}
+                                                </span>
+                                            </figure>
+                                        )}
+                                        {video && (
+                                            <button
+                                                type="button"
+                                                class="job-card__video"
+                                                aria-label={fill(list.openVideo, { title: job.title })}
+                                                aria-haspopup="dialog"
+                                                data-job-open={dialogId(job)}
+                                                hidden
+                                            >
+                                                <Icon name="play" size={12} />
+                                                {fill(list.video, { length: video.length ?? "" })}
+                                            </button>
+                                        )}
+                                        {count > 0 && (
+                                            <span class="job-card__count">
+                                                <Icon name="images" size={13} />
+                                                <span class="visually-hidden">{fill(list.photos, { n: count })}</span>
+                                                <span aria-hidden="true">{count}</span>
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div class="job-card__body">
+                                        <div class="job-card__top">
+                                            <span class="job-card__tag">{serviceTags[job.service as keyof typeof serviceTags]}</span>
+                                            <span class="job-card__time">
+                                                <Icon name="clock-3" size={14} />
+                                                <span class="visually-hidden">{list.timeLabel}:</span>
+                                                {job.time}
+                                            </span>
+                                        </div>
+                                        <h3 class="job-card__title">
+                                            <button
+                                                type="button"
+                                                class="job-card__open"
+                                                aria-haspopup="dialog"
+                                                data-job-open={dialogId(job)}
+                                            >
+                                                {job.title}
+                                            </button>
+                                        </h3>
+                                        <p class="job-card__place">
+                                            <Icon name="map-pin" size={14} />
+                                            <span class="visually-hidden">{list.placeLabel}:</span>
+                                            {jobPlace(job)}
+                                        </p>
+                                    </div>
+                                </article>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+
+            <div class="work-list__more">
+                <button
+                    type="button"
+                    class="work-list__more-btn"
+                    data-work-more
+                    data-work-more-label={list.more}
+                    data-work-more-one={list.moreOne}
+                    data-work-page={list.pageSize}
+                    data-work-page-phone={list.phonePageSize}
+                    hidden
+                >
+                    <Icon name="chevron-down" src="abovethefold" size={18} />
+                    <span data-work-more-text>{list.more}</span>
+                </button>
+                <p class="work-list__count">
+                    <span data-work-showing data-work-showing-label={list.showing}>
+                        {fill(list.showing, { shown: jobs.length, total: jobs.length })}
+                    </span>
+                    {
+                        publicSite.social.facebook && (
+                            <>
+                                {" · "}
+                                <a href={publicSite.social.facebook} target="_blank" rel="noopener noreferrer">
+                                    {list.facebook}
+                                    <span class="visually-hidden"> {list.newTab}</span>
+                                    <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                                </a>
+                            </>
+                        )
+                    }
+                </p>
+                <p class="visually-hidden" role="status" data-work-status data-work-status-label={list.status}></p>
+            </div>
+        </div>
+
+        <!-- One window per job: its video first, then every photo, then a quote button. Opened by ourwork.js. -->
+        {
+            jobs.map((job) => {
+                const video = jobVideo(job);
+                const pairs = job.media.filter((item): item is Pair => item.type === "compare");
+                const photos = job.media.filter((item): item is Photo => item.type === "photo");
+                return (
+                    <dialog class="job-dialog" id={dialogId(job)} aria-labelledby={`${dialogId(job)}-title`}>
+                        <div class="job-dialog__head">
+                            <div class="job-dialog__intro">
+                                <span class="job-card__tag">{serviceTags[job.service as keyof typeof serviceTags]}</span>
+                                <h3 id={`${dialogId(job)}-title`} class="job-dialog__title">
+                                    {job.title}
+                                </h3>
+                                <p class="job-dialog__meta">
+                                    {[jobPlace(job), job.time, job.cleaners, job.month].join(" · ")}
+                                </p>
+                            </div>
+                            <button type="button" class="job-dialog__close" aria-label={jobCopy.close} data-job-close>
+                                <Icon name="x" src="abovethefold" size={20} />
+                            </button>
+                        </div>
+                        <div class:list={["job-dialog__media", video && "job-dialog__media--video"]}>
+                            {video && (
+                                <div class="job-dialog__video">
+                                    <VideoCard job={{ ...job, area: jobPlace(job) }} video={video} sizes="300px" />
+                                </div>
+                            )}
+                            <div class="job-dialog__photos">
+                                {pairs.map((pair) => (
+                                    <CompareTile
+                                        class="job-dialog__compare"
+                                        caption={false}
+                                        before={pair.before}
+                                        after={pair.after}
+                                        alt={pair.alt}
+                                        title={job.title}
+                                        sizes="(min-width: 992px) 600px, calc(100vw - 64px)"
+                                    />
+                                ))}
+                                {photos.map((item) => (
+                                    <Picture
+                                        class="job-dialog__img"
+                                        src={photo(item.image)}
+                                        alt={item.alt}
+                                        widths={[400, 800, 1200]}
+                                        sizes="(min-width: 992px) 600px, calc(100vw - 64px)"
+                                        formats={["avif", "webp"]}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <div class="job-dialog__actions">
+                            <Button
+                                title={fill(jobCopy.cta, { service: job.serviceLabel.toLowerCase() })}
+                                link={contactLinks.quote}
+                                quote
+                                service={job.service}
+                            />
+                        </div>
+                    </dialog>
+                );
+            })
+        }
+    </section>
+
+    <Reviews copy={copy.reviews} />
+
+    <FinalCta copy={{ ...finalCta, ...copy.finalCta }} />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={ourWorkStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={ourWorkStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

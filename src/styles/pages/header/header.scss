@@ -1,0 +1,355 @@
+@use "../../utils" as *;
+
+// Mobile menu: full-screen dialog opened from the header (below 1200px).
+.mobile-menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background:
+        radial-gradient(circle at 100% 100%, rgb(61 220 132 / 0.12), transparent 60%),
+        var(--color-primary);
+    background:
+        radial-gradient(
+            circle at 100% 100%,
+            color-mix(in srgb, var(--color-accent) 12%, transparent),
+            transparent 60%
+        ),
+        var(--color-primary);
+    color: var(--color-white);
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::backdrop {
+        background-color: rgb(17 27 31 / 0.6);
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-xsm) var(--gutter);
+    }
+
+    &__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--round-pill);
+        background-color: rgb(255 255 255 / 0.08);
+        color: var(--color-white);
+        cursor: pointer;
+    }
+
+    &__nav {
+        padding: var(--space-sm) var(--gutter) 0;
+    }
+
+    &__item {
+        border-bottom: 1px solid var(--color-border-light);
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 11px 10px;
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 500;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        color: var(--color-white);
+        cursor: pointer;
+    }
+
+    &__arrow {
+        display: inline-flex;
+        color: var(--color-text-white);
+    }
+
+    &__chevron {
+        display: inline-flex;
+        color: var(--color-accent);
+        transition: transform var(--transition);
+    }
+
+    &__services {
+        summary {
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+
+        &:not([open]) .mobile-menu__chevron {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__chips {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 1px 0 11px;
+    }
+
+    &__chip {
+        display: block;
+        padding: 10px 12px;
+        border-radius: var(--round-md);
+        background-color: rgb(255 255 255 / 0.05);
+        font-size: var(--fs-xsm);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-white);
+    }
+
+    &__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: auto;
+        padding: 32px var(--gutter) var(--space-lg);
+    }
+
+    &__contact {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    &__proof {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2xsm);
+        padding: var(--space-2xsm) 4px 0;
+    }
+
+    &__hours {
+        font-size: 1.3rem;
+        color: var(--color-text-white);
+    }
+
+    @include respond-to("desktop") {
+        display: none;
+    }
+}
+
+html:has(.mobile-menu[open]) {
+    overflow: hidden;
+}
+
+.mobile-menu :focus-visible,
+.announcement :focus-visible {
+    outline-color: var(--color-accent);
+}
+
+// Desktop dropdown panels (Services, Areas). Position and hidden state live in critical.css.
+.header__submenu {
+    &--services {
+        width: 624px;
+    }
+
+    &--areas {
+        width: 400px;
+    }
+
+    &-head {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 14px 6px;
+    }
+
+    &-kicker {
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--color-tertiary);
+    }
+
+    &-title {
+        font-family: var(--font-heading);
+        font-size: var(--fs-lg);
+        font-weight: 500;
+        letter-spacing: -0.4px;
+        color: var(--color-heading-dark);
+    }
+
+    &-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2xsm);
+        margin-top: 8px;
+        padding: 14px 18px;
+        border-radius: var(--round-md);
+        background-color: var(--color-background);
+        font-size: var(--fs-xsm);
+        color: var(--color-text-dark);
+    }
+
+    &-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: var(--color-tertiary);
+
+        .icon {
+            transition: transform var(--transition);
+        }
+
+        &:hover .icon,
+        &:focus-visible .icon {
+            transform: translateX(3px);
+        }
+    }
+}
+
+.header__sublist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.header__sublink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--round-md);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-heading-dark);
+    transition: background-color var(--transition);
+
+    > .icon {
+        flex-shrink: 0;
+        color: var(--color-tertiary);
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current="page"] {
+        background-color: var(--color-background);
+    }
+
+    // Services: icon tile, name and price line, arrow on hover.
+    .header__submenu--services & {
+        position: relative;
+        gap: 14px;
+        padding: 12px;
+    }
+}
+
+.header__subicon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--round-md);
+    background-color: var(--color-tint);
+    color: var(--color-tertiary);
+    transition:
+        background-color var(--transition),
+        color var(--transition);
+
+    .header__sublink:hover &,
+    .header__sublink:focus-visible & {
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+}
+
+.header__subtext {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.header__submenu--services .header__sublabel {
+    font-weight: 600;
+}
+
+.header__subdetail {
+    font-size: 1.3rem;
+    white-space: nowrap;
+    font-weight: 400;
+    color: var(--color-text-dark);
+}
+
+.header__subtag {
+    padding: 3px 8px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    white-space: nowrap;
+}
+
+.header__subarrow {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    display: inline-flex;
+    margin-top: -8px;
+    color: var(--color-primary);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+        opacity var(--transition),
+        transform var(--transition);
+
+    .header__sublink:hover &,
+    .header__sublink:focus-visible & {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// Phone menu: the closing "All services" / "All areas" chip spans both columns.
+.mobile-menu__chips-all {
+    grid-column: 1 / -1;
+}
+
+.mobile-menu__chip {
+    &--all {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+
+        .icon {
+            color: var(--color-accent);
+        }
+    }
+
+    &[aria-current="page"] {
+        box-shadow: inset 0 0 0 1px var(--color-accent);
+    }
+}
+
+.mobile-menu__link--current {
+    color: var(--color-accent);
+}

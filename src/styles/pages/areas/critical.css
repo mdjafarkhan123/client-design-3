@@ -1,0 +1,86 @@
+/* Areas overview hero. Inlined by src/pages/areas/index.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/* Areas overview hero: the ZIP check in place of the buttons, with a call-or-text line under it. */
+.area-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.area-hero__ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--space-2xsm);
+    padding-inline: var(--space-2xsm);
+    font-size: var(--fs-xsm);
+    line-height: 1.3;
+}
+.area-hero__ask .icon {
+    color: var(--color-tertiary);
+}
+.area-hero__link {
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.area-hero__link:hover {
+    color: var(--color-tertiary);
+}
+
+/* Crew bases (src/pages/areas/index.astro): at 1440 its head and the top of the map show on the first screen.
+   Phones: heading, then the map, then the list. From 992px the text sits beside the map. The list rows and
+   the map's inside stay in areas.scss and sections.scss. */
+.bases {
+    padding-top: var(--space-fluid-2xl);
+}
+.bases__wrapper {
+    display: grid;
+    gap: 22px;
+}
+.bases__content {
+    display: contents;
+}
+.bases__content > * {
+    justify-self: start;
+}
+.bases__title {
+    line-height: 1.02;
+}
+.bases__line,
+.bases__title .marked-text {
+    display: block;
+}
+.bases__desc {
+    font-size: var(--fs-base);
+    line-height: 1.7;
+}
+/* The map's box (same sizes as .area-map in sections.scss), so the text beside it does not move. */
+.bases__map {
+    order: 1;
+    width: 100%;
+    aspect-ratio: 358 / 240;
+}
+@media (min-width: 768px) {
+    .bases__map {
+        max-width: 600px;
+        aspect-ratio: 600 / 500;
+    }
+}
+@media (min-width: 992px) {
+    .bases__wrapper {
+        grid-template-columns: minmax(0, 560fr) minmax(0, 600fr);
+        align-items: center;
+        gap: var(--space-fluid-xl);
+        column-gap: 80px;
+    }
+    .bases__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 28px;
+    }
+    .bases__map {
+        justify-self: end;
+        aspect-ratio: 600 / 580;
+    }
+}

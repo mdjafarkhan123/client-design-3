@@ -1,0 +1,82 @@
+---
+import Icon from "./Svg.astro";
+import { publicSite } from "../data/client.js";
+import { areaMap, crewBases, serviceAreas } from "../trade/data/areas.js";
+
+// A drawn map, not a live one: rings around the home city with the main areas on them (serviceAreas.dots).
+// The homepage's Service areas section and the areas overview. With `bases`, the home city's crew base sits in
+// the middle, the other bases become dark pills and a legend explains them.
+// `center` replaces the middle pill's text (the contact page's "Our office · Denver", with a building icon).
+// Area pages pass `places` (the city's neighbourhoods), `center` ("Aurora, CO") and `label`: the places are
+// spread round the rings automatically, so a reskin never sets map positions.
+interface Props {
+    bases?: boolean;
+    center?: string;
+    places?: string[];
+    label?: string;
+    class?: string;
+}
+const { bases = false, center, places, label: placesLabel, class: className } = Astro.props;
+
+// Places go round two rings: the first half evenly on the outer ring, the rest on the inner ring at the gaps
+// between them (half an outer step round), so no two pills meet. Positions are percentages of the map: x is scaled by the map's height / width
+// (500 / 600 from tablet, 240 / 358 on phones). Phones show the first five on a wide oval at fixed angles
+// (top, two upper, two lower) that keep clear of the middle pill's row: evenly spaced points put two labels level
+// with the pill, where a long name hides under it.
+const phoneAngles = [-90, -145, -35, 140, 40];
+const spread = (list: string[]) => {
+    const outer = Math.ceil(list.length / 2);
+    const round = (value: number) => +value.toFixed(1);
+    return list.map((name, index) => {
+        const onOuter = index < outer;
+        const step = 360 / outer;
+        const turn = (onOuter ? index : index - outer + 0.5) * step - 75;
+        const angle = (turn * Math.PI) / 180;
+        const radius = onOuter ? 42 : 30;
+        const phone = index < phoneAngles.length ? (phoneAngles[index] * Math.PI) / 180 : undefined;
+        return {
+            city: name,
+            x: round(50 + radius * Math.cos(angle) * (500 / 600)),
+            y: round(50 + radius * Math.sin(angle)),
+            phone: phone === undefined ? undefined : { x: round(50 + 33.5 * Math.cos(phone)), y: round(50 + 39.5 * Math.sin(phone)) },
+        };
+    });
+};
+const dots = places ? spread(places) : serviceAreas.dots;
+const homeBase = bases ? crewBases.find((base) => base.city === publicSite.city) : undefined;
+const basePill = (city: string) => (bases ? crewBases.find((base) => base.city === city && base !== homeBase) : undefined);
+const label = placesLabel ?? (bases
+    ? areaMap.basesLabel.replace("{area}", publicSite.areaName).replace("{count}", String(crewBases.length))
+    : serviceAreas.mapLabel);
+---
+
+<div class:list={["area-map", { "area-map--bases": bases }, className]} role="img" aria-label={label}>
+    <span class="area-map__ring area-map__ring--outer"></span>
+    <span class="area-map__ring area-map__ring--middle"></span>
+    <span class="area-map__ring area-map__ring--inner"></span>
+    <span class="area-map__center">
+        <Icon name={center && !places ? "building-2" : "map-pin"} size={16} />
+        {center ?? (homeBase ? homeBase.name : serviceAreas.center)}
+    </span>
+    {
+        dots.map((dot) => {
+            const base = basePill(dot.city);
+            return (
+                <span
+                    class:list={["area-map__dot", { "area-map__dot--base": base, "area-map__dot--wide-only": !dot.phone }]}
+                    style={`--x: ${dot.x}%; --y: ${dot.y}%;${dot.phone ? ` --phone-x: ${dot.phone.x}%; --phone-y: ${dot.phone.y}%;` : ""}`}
+                >
+                    {base ? base.name : dot.city}
+                </span>
+            );
+        })
+    }
+    {
+        bases && (
+            <span class="area-map__legend">
+                <span class="area-map__key area-map__key--base">{areaMap.legend.base}</span>
+                <span class="area-map__key">{areaMap.legend.city}</span>
+            </span>
+        )
+    }
+</div>

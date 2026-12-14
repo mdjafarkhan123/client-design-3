@@ -1,0 +1,92 @@
+---
+import { photo } from "../assets/media";
+import { Picture } from "astro:assets";
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { servicePath, services } from "../trade/data/services.js";
+
+// One service: photo, name (links to its page), short description, "from" price and a button that opens the
+// quote form with the service chosen. Used on the homepage, the services overview and each service page.
+interface Props {
+    item: (typeof services.items)[number];
+    /** Phones show the short description (the homepage carousel); other places keep the full one. */
+    short?: boolean;
+    /** Keeps heading IDs unique when a page shows cards in two places. */
+    idPrefix?: string;
+    /** Read by screen readers after the name in the heading link (area pages: " in Aurora"). */
+    linkSuffix?: string;
+    /** Phones show a compact row: small photo beside the text, the whole card opening the service page (services
+     * overview, area pages). Tablets and up keep the full card. */
+    row?: boolean;
+}
+const { item, short = false, idPrefix = "service", linkSuffix, row = false } = Astro.props;
+
+// Photos are picked by the item's `image` name in trades/<trade>/data/services.js.
+const image = photo(`services/${item.image}`, item.name);
+
+const withName = (text: string) => text.replace("{name}", item.name);
+const headingId = `${idPrefix}-${item.service}`;
+---
+
+<article class:list={["service-card", { "service-card--row": row }]} aria-labelledby={headingId}>
+    <Picture
+        class="service-card__img"
+        src={image}
+        alt={item.alt}
+        widths={[400, 800]}
+        sizes="(min-width: 992px) 400px, 296px"
+        formats={["avif", "webp"]}
+        loading="lazy"
+        decoding="async"
+    />
+    <div class="service-card__body">
+        <h3 id={headingId} class="service-card__title">
+            <a class="service-card__link" href={servicePath(item)}>
+                {item.name}{linkSuffix && <span class="visually-hidden">{linkSuffix}</span>}
+            </a>
+        </h3>
+        <p class="service-card__desc">
+            {
+                short ? (
+                    <>
+                        <span class="text-long">{item.description}</span>
+                        <span class="text-short">{item.short}</span>
+                    </>
+                ) : (
+                    item.description
+                )
+            }
+        </p>
+    </div>
+    <div class="service-card__footer">
+        <p class:list={["service-card__price", { "service-card__price--custom": !item.price }]}>
+            {
+                item.price ? (
+                    <>
+                        <span class="service-card__from">{services.from}</span>
+                        {item.price}
+                    </>
+                ) : (
+                    services.custom
+                )
+            }
+        </p>
+        <Button
+            title={item.price ? services.book : services.quote}
+            label={withName(item.price ? services.bookLabel : services.quoteLabel)}
+            link={contactLinks.quote}
+            variant="tint"
+            quote
+            service={item.service}
+            class="service-card__book"
+        />
+        {
+            row && (
+                <span class="service-card__go" aria-hidden="true">
+                    <Icon name="arrow-right" src="abovethefold" size={16} />
+                </span>
+            )
+        }
+    </div>
+</article>

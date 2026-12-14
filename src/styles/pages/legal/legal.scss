@@ -1,0 +1,165 @@
+@use "../../utils" as *;
+@use "../blog/reading";
+
+// The privacy policy and terms of service (src/pages/[legal].astro). Desktop matches design.pen
+// "Privacy (Desktop)" iIAcG and "Terms (Desktop)" DR11y: the article's reading row (_reading.scss) with numbered
+// contents and headings, tinted boxes and a contact card. The hero's link and dates are in critical.css
+// (.legal-meta). Phones get their own layout in the phone pass.
+
+/*======== Numbered contents ========*/
+.article-toc__number {
+    flex: none;
+    min-width: 20px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-tertiary);
+}
+
+/*======== The text ========*/
+.legal {
+    // The lead, ruled off from the sections.
+    &__lead {
+        padding-bottom: var(--space-lg);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    &__text > &__lead + &__heading {
+        margin-top: 40px;
+    }
+
+    &__text h2 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: clamp(2.4rem, 1.9rem + 1vw, 3.2rem);
+        scroll-margin-top: var(--space-lg);
+    }
+
+    &__digit {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: var(--color-tint);
+        font-family: var(--font-heading);
+        font-size: var(--fs-base);
+        font-weight: 600;
+        letter-spacing: 0;
+        line-height: 1;
+        color: var(--color-heading-dark);
+    }
+}
+
+/*======== Tinted box: text-message terms, cancellation fees ========*/
+.legal-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background-color: var(--color-background);
+
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xsm);
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        line-height: 1.4;
+        text-transform: uppercase;
+        color: var(--color-tertiary);
+    }
+
+    // Overrides the reading text's bulleted lists.
+    .legal-box__list {
+        gap: 12px;
+    }
+
+    .legal-box__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding-left: 0;
+        font-size: var(--fs-sm);
+        line-height: 1.55;
+
+        &::before {
+            content: none;
+        }
+
+        .icon {
+            flex: none;
+            margin-top: 0.2em;
+            color: var(--color-tertiary);
+        }
+    }
+
+    .legal-box__item--strong {
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+}
+
+/*======== Contact card: email, phone and address ========*/
+.article-text .legal-contact {
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: 16px;
+    background-color: var(--color-background);
+
+    @include respond-to("tablet") {
+        grid-template-columns: repeat(3, minmax(0, auto));
+        justify-content: space-between;
+    }
+}
+
+.article-text .legal-contact__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 0;
+
+    &::before {
+        content: none;
+    }
+}
+
+.legal-contact {
+    &__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: var(--color-text-dark);
+
+        .icon {
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__value {
+        font-size: var(--fs-sm);
+        font-style: normal;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--color-heading-dark);
+    }
+
+    // Overrides the reading text's underlined links: these are contact details, not links in a sentence.
+    .article-text &__value[href] {
+        font-weight: 600;
+        color: var(--color-heading-dark);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-tertiary);
+        }
+    }
+}

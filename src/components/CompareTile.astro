@@ -1,0 +1,90 @@
+---
+import { photo } from "../assets/media";
+import { Picture } from "astro:assets";
+import Icon from "./Svg.astro";
+import { beforeAfter } from "../trade/data/sections.js";
+
+// One job's before & after photos with a drag handle and a caption card. beforeafter.js drags the split (pointer
+// or the range input's arrow keys); without scripts the tile shows a fixed 50% split. `size="small"` is the
+// narrower tile with a smaller handle and caption. `caption={false}` drops the caption card when the text sits
+// outside the tile (Our work job cards); `title` still names the slider. Used on the homepage and the Our work page.
+interface Props {
+    before: string;
+    after: string;
+    alt: { before: string; after: string };
+    title: string;
+    meta?: string;
+    caption?: boolean;
+    /** The caption title's tag: "h3" under a section heading, "h2" straight under the page's h1. */
+    titleTag?: "h2" | "h3";
+    /** A small kicker above the title, e.g. "Featured job". */
+    label?: string;
+    size?: "large" | "small";
+    /** Above the fold: load the photos straight away; the "after" photo (the page's largest) first. */
+    eager?: boolean;
+    sizes?: string;
+    class?: string;
+}
+const {
+    before,
+    after,
+    alt,
+    title,
+    meta,
+    caption = true,
+    titleTag: TitleTag = "h3",
+    label,
+    size = "large",
+    eager = false,
+    sizes = "(min-width: 1200px) 600px, 100vw",
+} = Astro.props;
+
+const tilePhoto = (path: string) => photo(path, title);
+const pictureProps = {
+    class: "compare-tile__img",
+    widths: [400, 800, 1200],
+    sizes,
+    formats: ["avif", "webp"],
+    loading: eager ? "eager" : "lazy",
+    decoding: "async",
+} as const;
+---
+
+<figure class:list={["compare-tile", `compare-tile--${size}`, Astro.props.class]}>
+    <div class="compare-tile__frame" data-compare>
+        <Picture
+            src={tilePhoto(after)}
+            alt={alt.after}
+            {...pictureProps}
+            fetchpriority={eager ? "high" : undefined}
+        />
+        <div class="compare-tile__before">
+            <Picture src={tilePhoto(before)} alt={alt.before} {...pictureProps} />
+        </div>
+        <span class="compare-tile__tag compare-tile__tag--before" aria-hidden="true">{beforeAfter.before}</span>
+        <span class="compare-tile__tag compare-tile__tag--after" aria-hidden="true">{beforeAfter.after}</span>
+        <span class="compare-tile__handle" aria-hidden="true">
+            <Icon name="chevrons-left-right" size={size === "large" ? 24 : 20} />
+        </span>
+        <input
+            class="compare-tile__range"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label={`${beforeAfter.sliderLabel} (${title})`}
+            data-compare-range
+            hidden
+        />
+    </div>
+    {
+        caption && (
+            <figcaption class="compare-tile__caption">
+                {label && <span class="compare-tile__label">{label}</span>}
+                <TitleTag class="compare-tile__title">{title}</TitleTag>
+                {meta && <span class="compare-tile__meta">{meta}</span>}
+            </figcaption>
+        )
+    }
+    <slot />
+</figure>

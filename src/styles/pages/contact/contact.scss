@@ -1,0 +1,861 @@
+@use "../../utils" as *;
+
+// The Contact page (src/pages/contact.astro). Mobile-first: the base rules follow design.pen "Contact (Mobile)"
+// (EZaaa); from 768px the sections go back to "Contact (Desktop)", side by side from 992px. The hero facts are
+// above the fold, in critical.css (.facts); the quote form's step 1 is there too, its other states in sections.scss.
+
+%line {
+    display: block;
+}
+
+// A two-line heading: the first line, then the accent words on their own line.
+%stacked-title {
+    line-height: 1.05;
+
+    .marked-text {
+        display: block;
+    }
+}
+
+/*======== Ways to reach us: call, text and email cards ========*/
+// Phones: a white section, the dark Text card first, then Call and Email as compact tinted rows.
+// From 768px: white cards on the off-white page, in the data's order.
+.ways {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-white);
+
+    // Wrapper, head, intro, title and description: critical.css (on the first screen of wide screens).
+
+    &__list {
+        display: grid;
+        gap: 10px;
+        padding: 0;
+        list-style: none;
+    }
+
+    @include respond-to("tablet") {
+        background-color: transparent;
+
+        &__list {
+            gap: var(--space-lg);
+        }
+    }
+
+    @include respond-to("laptop") {
+        &__list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+}
+
+.way {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    border-radius: var(--space-lg);
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background-color: var(--color-tint);
+        color: var(--color-tertiary);
+    }
+
+    &__tag {
+        padding: 6px 12px;
+        border-radius: var(--round-pill);
+        background-color: var(--color-accent);
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-primary);
+    }
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__label {
+        font-family: var(--font-body);
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        letter-spacing: normal;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    &__value {
+        font-family: var(--font-heading);
+        font-size: 3rem;
+        font-weight: 500;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+
+        // A long address: free to break anywhere on narrow cards.
+        &--email {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__notes {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xsm);
+        padding: 0;
+        list-style: none;
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xsm);
+        font-size: var(--fs-sm);
+        line-height: 1.3;
+
+        .icon {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            color: var(--color-tertiary);
+        }
+    }
+
+    &__cta.btn {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+
+    // Phones: Call and Email are one tinted row each — icon, label and hours, a round action — and the number
+    // or address under it. Only the first note shows here.
+    &:not(&--featured) {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: center;
+        padding: var(--space-md);
+        border-radius: 20px;
+        background-color: var(--color-background);
+    }
+
+    &:not(&--featured) &__top,
+    &:not(&--featured) &__main,
+    &:not(&--featured) &__notes {
+        display: contents;
+    }
+
+    &:not(&--featured) &__icon {
+        grid-area: 1 / 1 / 3 / 2;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background-color: var(--color-white);
+        color: var(--color-primary);
+    }
+
+    &:not(&--featured) &__label {
+        grid-area: 1 / 2;
+        align-self: end;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--color-heading-dark);
+    }
+
+    &:not(&--featured) &__note {
+        grid-area: 2 / 2;
+        align-self: start;
+        font-size: 1.3rem;
+
+        .icon {
+            display: none;
+        }
+
+        & ~ .way__note {
+            display: none;
+        }
+    }
+
+    &:not(&--featured) &__value {
+        grid-area: 3 / 1 / 4 / -1;
+        margin-top: 10px;
+        font-size: var(--fs-xl);
+        letter-spacing: -0.4px;
+    }
+
+    // The round action keeps its words for screen readers only.
+    &:not(&--featured) &__cta.btn {
+        grid-area: 1 / 3 / 3 / 4;
+        width: 40px;
+        min-height: 40px;
+        height: 40px;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        border: 0;
+        background-color: var(--color-primary);
+        color: var(--color-accent);
+
+        .btn__lead .icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn__text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    // Text: the dark card most people pick, first on phones.
+    &--featured {
+        order: -1;
+        margin-bottom: 14px;
+        background-color: var(--color-primary);
+    }
+
+    &--featured &__icon {
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+
+    &--featured &__label,
+    &--featured &__note {
+        color: var(--color-text-white);
+    }
+
+    &--featured &__value {
+        color: var(--color-heading-white);
+    }
+
+    &--featured &__note .icon {
+        color: var(--color-accent);
+    }
+
+    // From 768px: three equal cards — round icons, notes under a line, a pill button.
+    @include respond-to("tablet") {
+        &,
+        &:not(&--featured) {
+            display: flex;
+            align-items: stretch;
+            gap: 28px;
+            padding: var(--space-2xl);
+            border: 1px solid var(--color-border);
+            border-radius: var(--round-lg);
+            background-color: var(--color-white);
+        }
+
+        &:not(&--featured) &__top,
+        &:not(&--featured) &__main,
+        &:not(&--featured) &__notes {
+            display: flex;
+        }
+
+        &__icon,
+        &:not(&--featured) &__icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--round-pill);
+            background-color: var(--color-tint);
+            color: var(--color-tertiary);
+        }
+
+        &__tag {
+            padding: 7px 14px;
+            background-color: rgb(255 255 255 / 0.1);
+            font-size: 1.3rem;
+            color: var(--color-accent);
+        }
+
+        &__main {
+            gap: var(--space-2xsm);
+        }
+
+        &__label,
+        &:not(&--featured) &__label {
+            align-self: auto;
+            font-size: var(--fs-sm);
+            font-weight: 500;
+            color: var(--color-text-dark);
+        }
+
+        &__value,
+        &:not(&--featured) &__value {
+            margin-top: 0;
+            font-size: 3.2rem;
+            letter-spacing: -1px;
+
+            &--email {
+                font-size: var(--fs-xl);
+                letter-spacing: -0.6px;
+            }
+        }
+
+        &__notes {
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--color-border);
+        }
+
+        &__note,
+        &:not(&--featured) &__note {
+            gap: 10px;
+            font-size: var(--fs-sm);
+            line-height: 1.4;
+
+            .icon {
+                display: block;
+            }
+
+            & ~ .way__note {
+                display: flex;
+            }
+        }
+
+        &__cta.btn {
+            align-self: flex-start;
+            justify-content: center;
+            margin-top: auto;
+        }
+
+        &:not(&--featured) &__cta.btn {
+            width: auto;
+            height: auto;
+            min-height: 56px;
+            gap: 10px;
+            padding: 0 var(--space-lg);
+            border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+            background-color: transparent;
+            color: var(--color-primary);
+
+            .btn__lead .icon {
+                width: 18px;
+                height: 18px;
+            }
+
+            .btn__text {
+                position: static;
+                width: auto;
+                height: auto;
+                overflow: visible;
+                clip-path: none;
+            }
+
+            &:hover {
+                border-color: var(--color-primary);
+            }
+        }
+
+        &--featured {
+            order: 0;
+            margin-bottom: 0;
+            border-color: var(--color-primary);
+            background-color: var(--color-primary);
+        }
+
+        &--featured &__icon {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        &--featured &__label {
+            color: var(--color-text-white);
+        }
+
+        &--featured &__notes {
+            border-color: var(--color-border-light);
+        }
+    }
+}
+
+/*======== Free quote: the form inline on a dark band, beside what happens next ========*/
+// Phones: heading, then the form, then what happens next (the side box opens up so the form sits between).
+.contact-quote {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-primary);
+
+    &__wrapper {
+        display: grid;
+        gap: 28px;
+    }
+
+    &__side {
+        display: contents;
+    }
+
+    &__side > .badge {
+        justify-self: start;
+    }
+
+    &__title {
+        @extend %stacked-title;
+        margin-top: -12px;
+        color: var(--color-heading-white);
+
+        .marked-text {
+            color: var(--color-accent);
+        }
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__desc {
+        max-width: 480px;
+        margin-top: -12px;
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        color: var(--color-text-white);
+    }
+
+    &__next,
+    &__steps {
+        order: 2;
+    }
+
+    &__next {
+        font-family: var(--font-body);
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        line-height: 1.3;
+        text-transform: uppercase;
+        color: var(--color-accent);
+    }
+
+    &__steps {
+        align-self: stretch;
+        max-width: 540px;
+        margin-top: -14px;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding-block: 14px;
+
+        & + & {
+            border-top: 1px solid var(--color-border-light);
+        }
+    }
+
+    &__number {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1.5px solid var(--color-accent);
+        border-radius: var(--round-pill);
+        font-family: var(--font-body);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--color-accent);
+    }
+
+    &__step-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    &__step-title {
+        font-family: var(--font-body);
+        font-size: var(--fs-base);
+        font-weight: 600;
+        letter-spacing: normal;
+        line-height: 1.3;
+        color: var(--color-heading-white);
+    }
+
+    &__step-desc {
+        font-size: var(--fs-sm);
+        line-height: 1.45;
+        color: var(--color-text-white);
+    }
+
+    &__form {
+        order: 1;
+        width: 100%;
+        max-width: 430px;
+        scroll-margin-top: var(--space-xl);
+    }
+
+    @include respond-to("tablet") {
+        &__wrapper {
+            gap: var(--space-fluid-xl);
+        }
+
+        &__side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        &__title,
+        &__desc {
+            margin-top: 0;
+        }
+
+        &__desc {
+            font-size: 1.7rem;
+        }
+
+        &__next {
+            padding-top: var(--space-xsm);
+            font-size: 1.2rem;
+        }
+
+        &__step {
+            gap: var(--space-md);
+            padding-block: 22px;
+        }
+
+        &__number {
+            width: 36px;
+            height: 36px;
+            font-family: var(--font-heading);
+        }
+
+        &__step-text {
+            gap: 6px;
+        }
+
+        &__step-title {
+            font-family: var(--font-heading);
+            font-size: var(--fs-lg);
+            font-weight: 500;
+            letter-spacing: -0.3px;
+        }
+
+        &__step-desc {
+            line-height: 1.5;
+        }
+
+        &__form .quote {
+            padding: 28px;
+            border-radius: 28px;
+        }
+    }
+
+    @include respond-to("laptop") {
+        &__wrapper {
+            grid-template-columns: minmax(0, 1fr) 430px;
+            align-items: center;
+            column-gap: 96px;
+        }
+    }
+}
+
+/*======== Where we are: office, hours, directions and cities, beside the drawn map ========*/
+// Phones: an off-white section — heading, the map, office and hours in a white card, a full-width directions
+// button, then the cities as one swiping row. From 768px: white, the text column then the map.
+.where {
+    padding-block: var(--space-fluid-2xl);
+    background-color: var(--color-background);
+
+    &__wrapper {
+        display: grid;
+        gap: var(--space-lg);
+    }
+
+    &__content {
+        display: contents;
+    }
+
+    &__content > .badge {
+        justify-self: start;
+    }
+
+    &__title {
+        @extend %stacked-title;
+        margin-top: -8px;
+    }
+
+    &__line {
+        @extend %line;
+    }
+
+    &__map {
+        order: 1;
+    }
+
+    &__facts,
+    &__directions,
+    &__cities {
+        order: 2;
+    }
+
+    &__facts {
+        align-self: stretch;
+        max-width: 560px;
+        margin: 0;
+        padding: 4px var(--space-md);
+        border-radius: 20px;
+        background-color: var(--color-white);
+    }
+
+    &__fact {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 14px;
+        row-gap: 3px;
+        padding-block: 14px;
+
+        & + & {
+            border-top: 1px solid var(--color-border);
+        }
+    }
+
+    // The icon sits in the first column beside all three lines.
+    &__label {
+        display: contents;
+        font-size: 1.2rem;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    &__icon {
+        grid-row: 1 / span 3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background-color: var(--color-background);
+        color: var(--color-tertiary);
+
+        .icon {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__value,
+    &__note {
+        grid-column: 2;
+        margin: 0;
+    }
+
+    &__value {
+        font-family: var(--font-body);
+        font-size: var(--fs-base);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-heading-dark);
+    }
+
+    &__note {
+        font-size: 1.3rem;
+        line-height: 1.4;
+    }
+
+    &__directions.btn {
+        width: 100%;
+    }
+
+    &__cities {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    &__cities-title {
+        font-family: var(--font-body);
+        font-size: 1.3rem;
+        font-weight: 400;
+        letter-spacing: normal;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+    }
+
+    // Phones: one row of chips that swipes sideways; from 768px they wrap.
+    &__chips {
+        display: flex;
+        gap: var(--space-xsm);
+        align-self: stretch;
+        margin-inline: calc(var(--space-sm) * -1);
+        padding: 0 var(--space-sm);
+        overflow-x: auto;
+        scrollbar-width: none;
+        list-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        li {
+            flex: none;
+        }
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 35px;
+        padding: 0 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--round-pill);
+        background-color: var(--color-white);
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        color: var(--color-primary);
+        text-decoration: none;
+        transition: border-color var(--transition);
+
+        &:hover {
+            border-color: var(--color-primary);
+        }
+    }
+
+    &__all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-base);
+        font-weight: 600;
+        color: var(--color-tertiary);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    @include respond-to("tablet") {
+        background-color: var(--color-white);
+
+        &__wrapper {
+            gap: var(--space-fluid-xl);
+        }
+
+        &__content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        &__title {
+            margin-top: 0;
+        }
+
+        &__facts {
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        &__fact {
+            grid-template-columns: 40px minmax(0, 1fr);
+            column-gap: 18px;
+            row-gap: 4px;
+            padding-block: var(--space-md);
+        }
+
+        &__label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            line-height: 1.4;
+        }
+
+        &__icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--round-pill);
+            background-color: var(--color-tint);
+
+            .icon {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        &__value {
+            font-family: var(--font-heading);
+            font-size: var(--fs-lg);
+            font-weight: 500;
+            letter-spacing: -0.3px;
+        }
+
+        &__note {
+            font-size: var(--fs-sm);
+            line-height: 1.5;
+        }
+
+        &__directions.btn {
+            width: auto;
+        }
+
+        &__cities {
+            gap: 14px;
+            padding-top: var(--space-2xsm);
+        }
+
+        &__cities-title {
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            line-height: 1.4;
+        }
+
+        &__chips {
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-inline: 0;
+            padding: 0;
+            overflow: visible;
+        }
+
+        &__chip {
+            min-height: 30px;
+            padding: 0 var(--space-xsm);
+            background-color: transparent;
+            font-size: 1.3rem;
+        }
+
+        &__all {
+            font-size: var(--fs-sm);
+        }
+    }
+
+    @include respond-to("laptop") {
+        // Text 560 / map 600 at 1440.
+        &__wrapper {
+            grid-template-columns: minmax(0, 560fr) minmax(0, 600fr);
+            align-items: center;
+            column-gap: 80px;
+        }
+
+        &__map {
+            justify-self: end;
+        }
+    }
+}

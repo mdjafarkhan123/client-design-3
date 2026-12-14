@@ -1,0 +1,44 @@
+/* Service grid head. Inlined by the services overview (first screen); area pages load it deferred.
+   The cards are in sections.scss.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/* Services overview: the list head shows on the first screen of wide screens (cards in sections.scss). */
+.service-grid__head,
+.service-grid__intro,
+.service-grid__aside {
+    display: flex;
+    flex-direction: column;
+}
+.service-grid__head {
+    gap: var(--space-lg);
+}
+.service-grid__intro {
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.service-grid__line {
+    display: block;
+}
+.service-grid__aside {
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.service-grid__desc {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+}
+@media (min-width: 768px) {
+    .service-grid__desc {
+        font-size: var(--fs-md);
+    }
+}
+@media (min-width: 1200px) {
+    .service-grid__head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+    .service-grid__aside {
+        width: 400px;
+    }
+}

@@ -1,0 +1,56 @@
+---
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { notFoundPage as copy } from "../trade/data/not-found.js";
+import notFoundCriticalCss from "../styles/pages/not-found/critical.css?raw";
+
+// Any wrong address (getting-in-touch.md § Not-found page; design.pen "Not Found (Desktop)" i0zgos). The host
+// serves 404.html with a 404 status; the page is kept out of Google and the sitemap. It must look like a 404 at
+// a glance, so it has its own card instead of a page hero, and no Final CTA. All its styles are above the fold,
+// in critical.css (.not-found).
+const sparkles = ["one", "two", "three", "four"];
+---
+
+<Layout critical={[notFoundCriticalCss]} title={copy.seo.title} description={copy.seo.description} robots="noindex, follow" canonicalUrl={false}>
+    <section id="not-found" class="not-found" aria-labelledby="not-found-heading">
+        <div class="not-found__card">
+            <div class="not-found__art" aria-hidden="true">
+                <span class="not-found__numerals">{copy.numerals}</span>
+                <span class="not-found__streak"></span>
+                {sparkles.map((name) => <Icon name="sparkle" src="abovethefold" className={`not-found__sparkle not-found__sparkle--${name}`} />)}
+            </div>
+
+            <div class="not-found__text">
+                <Badge title={copy.eyebrow} />
+                <h1 id="not-found-heading" class="not-found__title">
+                    {copy.title} <span class="marked-text">{copy.accent}</span>
+                </h1>
+                <p class="not-found__desc">{copy.text}</p>
+                <div class="not-found__actions">
+                    <Button title={copy.cta} link={contactLinks.quote} quote />
+                    <Button title={copy.call} link={contactLinks.tel} variant="outline" icon="phone" />
+                </div>
+            </div>
+
+            <nav class="not-found__links" aria-labelledby="not-found-links-label">
+                <p id="not-found-links-label" class="not-found__links-label">{copy.links.label}</p>
+                <ul class="not-found__list" role="list">
+                    {
+                        copy.links.items.map((item) => (
+                            <li>
+                                <a class="not-found__link" href={item.href}>
+                                    <Icon name={item.icon} src="abovethefold" size={16} className="not-found__link-icon" />
+                                    {item.label}
+                                    <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </nav>
+        </div>
+    </section>
+</Layout>

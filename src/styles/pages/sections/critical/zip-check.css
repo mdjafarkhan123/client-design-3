@@ -1,0 +1,111 @@
+/* ZIP check (src/components/ZipCheck.astro). Inlined by the areas overview and area pages (in their hero);
+   the homepage loads it deferred.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== ZIP check (src/components/ZipCheck.astro): above the fold in the areas overview and area page heroes ========*/
+/* The answer under the field is styled in sections.scss. Without scripts the check cannot answer, so it hides. */
+.zip-check {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xsm);
+}
+/* On phones, and always in the hero, the field's placeholder is the label; it stays for screen readers. */
+.zip-check__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.zip-check__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xsm);
+    padding: 5px 5px 5px var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--round-pill);
+    background-color: var(--color-white);
+    transition: border-color var(--transition);
+}
+.zip-check__bar:focus-within {
+    border-color: var(--color-tertiary);
+    box-shadow: 0 0 0 1px var(--color-tertiary);
+}
+.zip-check__bar > .icon {
+    flex: none;
+    color: var(--color-tertiary);
+}
+.zip-check__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-size: var(--fs-sm);
+    color: var(--color-heading-dark);
+}
+.zip-check__input::placeholder {
+    color: color-mix(in srgb, var(--color-text-dark) 60%, transparent);
+    opacity: 1;
+}
+/* The bar around it shows the focus ring. */
+.zip-check__input:focus-visible {
+    outline: none;
+}
+/* The global `button { width: 100% }` would stretch it. */
+.zip-check__btn.btn {
+    flex: none;
+    width: auto;
+}
+.zip-check--hero .zip-check__bar {
+    box-shadow: 0 8px 24px rgb(17 27 31 / 0.08);
+}
+/* Phones: a tighter button leaves the field room for its placeholder. */
+.zip-check--hero .zip-check__btn {
+    gap: var(--space-2xsm);
+    min-height: 48px;
+    padding-left: var(--space-sm);
+    font-size: var(--fs-sm);
+}
+.zip-check--hero .zip-check__btn .btn__icon {
+    width: 34px;
+    height: 34px;
+}
+.zip-check--hero .zip-check__bar:focus-within {
+    box-shadow:
+        0 0 0 1px var(--color-tertiary),
+        0 8px 24px rgb(17 27 31 / 0.08);
+}
+@media (scripting: none) {
+    .zip-check {
+        display: none;
+    }
+}
+@media (min-width: 768px) {
+    .zip-check--hero .zip-check__btn {
+        gap: 14px;
+        min-height: 56px;
+        padding-left: var(--space-lg);
+        font-size: var(--fs-base);
+    }
+    .zip-check--hero .zip-check__btn .btn__icon {
+        width: 42px;
+        height: 42px;
+    }
+    .zip-check__bar {
+        gap: var(--space-xsm);
+        padding: 6px 6px 6px var(--space-md);
+    }
+    .zip-check--section .zip-check__label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-heading-dark);
+    }
+}

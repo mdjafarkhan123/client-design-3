@@ -1,0 +1,310 @@
+---
+import { photo } from "../assets/media";
+import { Picture } from "astro:assets";
+import aboutStyle from "../styles/pages/about/about.scss?url";
+import Layout from "../layout/Layout.astro";
+import Badge from "../components/Badge.astro";
+import FinalCta from "../components/FinalCta.astro";
+import PageHero from "../components/PageHero.astro";
+import Reviews from "../components/Reviews.astro";
+import Icon from "../components/Svg.astro";
+import { contactLinks, publicSite } from "../data/client.js";
+import { about as copy } from "../trade/data/about.js";
+import CrewPhoto from "../trade/images/about/crew.jpg";
+import FounderPhoto from "../trade/images/about/founder.jpg";
+import AvatarPhoto from "../trade/images/about/avatar.jpg";
+import aboutCriticalCss from "../styles/pages/about/critical.css?raw";
+
+// Team photos are picked by the member's `image` name from trades/<trade>/images/about/team/.
+const teamPhoto = (name: string) => photo(`about/team/${name}`);
+
+const crumbs = [{ label: copy.breadcrumb }];
+const { story, hiring, team, promises } = copy;
+const lastMilestone = story.timeline.length - 1;
+---
+
+<Layout critical={[aboutCriticalCss]} title={copy.seo.title} description={copy.seo.description} breadcrumbs={crumbs} pageType="AboutPage">
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
+        line2={copy.hero.line2}
+        accent={copy.hero.accent}
+        description={copy.hero.description}
+    >
+        <dl slot="bottom" class="facts" aria-label={copy.hero.factsLabel}>
+            {
+                copy.hero.facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">
+                            {fact.value}
+                            {fact.star && <Icon name="star" size={24} />}
+                        </dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <figure class="crew-photo">
+        <Picture
+            class="crew-photo__img"
+            pictureAttributes={{ class: "crew-photo__media" }}
+            src={CrewPhoto}
+            alt={copy.crew.alt}
+            widths={[800, 1400, 2000]}
+            sizes="(min-width: 1440px) 1400px, 100vw"
+            formats={["avif", "webp"]}
+            loading="eager"
+            decoding="async"
+        />
+        <figcaption class="crew-photo__caption">
+            <span class="crew-photo__badge" aria-hidden="true">
+                <Icon name="map-pin" src="abovethefold" size={15} />
+            </span>
+            {copy.crew.caption}
+        </figcaption>
+    </figure>
+
+    <section id="our-story" class="story" aria-labelledby="story-heading">
+        <div class="story__wrapper container">
+            <div class="story__row">
+                <figure class="story__photo">
+                    <Picture
+                        class="story__img"
+                        src={FounderPhoto}
+                        alt={story.photoAlt}
+                        widths={[520, 1040]}
+                        sizes="(min-width: 1200px) 520px, 100vw"
+                        formats={["avif", "webp"]}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <figcaption class="story__caption">
+                        <span class="story__badge" aria-hidden="true">
+                            <Icon name="sparkles" size={18} />
+                        </span>
+                        <span class="story__caption-text">
+                            <span class="story__caption-name">{story.photoName}</span>
+                            <span class="story__caption-note">{story.photoNote}</span>
+                        </span>
+                    </figcaption>
+                </figure>
+
+                <div class="story__content">
+                    <Badge title={story.eyebrow} />
+                    <h2 id="story-heading" class="story__title">
+                        <span class="story__line">{story.title}</span>
+                        <span class="marked-text">{story.accent}</span>
+                    </h2>
+                    {story.paragraphs.map((text) => <p class="story__text">{text}</p>)}
+                    <blockquote class="story__quote">
+                        <p>{story.quote}</p>
+                    </blockquote>
+                    <div class="story__sign">
+                        <p class="story__signature">{story.signature}</p>
+                        <p class="story__role">
+                            <span class="story__role-title">{story.role}</span>
+                            {story.company}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <ol class="timeline" aria-label={story.timelineLabel}>
+                {
+                    story.timeline.map((milestone, index) => (
+                        <li class:list={["timeline__item", { "timeline__item--now": index === lastMilestone }]}>
+                            <span class="timeline__dot" aria-hidden="true" />
+                            <h3 class="timeline__year">{milestone.year}</h3>
+                            <p class="timeline__text">{milestone.text}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+        </div>
+    </section>
+
+    <section id="who-we-hire" class="hire" aria-labelledby="hire-heading">
+        <div class="hire__wrapper container">
+            <div class="hire__card">
+                <div class="hire__content">
+                    <Badge title={hiring.eyebrow} tone="dark" />
+                    <h2 id="hire-heading" class="hire__title">
+                        <span class="hire__line">{hiring.title}</span>
+                        <span class="marked-text">{hiring.accent}</span>
+                    </h2>
+                    <p class="hire__desc">{hiring.description}</p>
+                    <p class="hire__stat">
+                        <span class="hire__value">
+                            {hiring.stat.value}
+                            <span class="hire__in">{hiring.stat.word}</span>
+                            {hiring.stat.total}
+                        </span>
+                        <span class="hire__stat-text">{hiring.stat.text}</span>
+                    </p>
+                </div>
+
+                <div class="hire__aside">
+                    <ol class="hire__steps" aria-label={hiring.stepsLabel}>
+                        {
+                            hiring.steps.map((step, index) => (
+                                <li class="hire__step">
+                                    <span class="hire__icon" aria-hidden="true">
+                                        <Icon name={step.icon} size={20} />
+                                    </span>
+                                    <div class="hire__step-text">
+                                        <span class="hire__number" aria-hidden="true">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                        <h3 class="hire__step-title">{step.title}</h3>
+                                        <p class="hire__step-desc">{step.text}</p>
+                                    </div>
+                                </li>
+                            ))
+                        }
+                    </ol>
+                    <ul class="hire__cover" aria-label={hiring.coverLabel}>
+                        {
+                            hiring.cover.map((fact) => (
+                                <li class="hire__fact">
+                                    <Icon name={fact.icon} size={20} />
+                                    <span class="hire__fact-title">{fact.title}</span>
+                                    <span class="hire__fact-text">{fact.text}</span>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="our-team" class="team" aria-labelledby="team-heading">
+        <div class="team__wrapper container">
+            <div class="team__head">
+                <div class="team__intro">
+                    <Badge title={team.eyebrow} />
+                    <h2 id="team-heading" class="team__title">
+                        <span class="team__line">{team.title}</span>
+                        <span class="team__line">
+                            <span class="marked-text">{team.accent}</span>{" "}
+                            {team.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <p class="team__desc">{team.description}</p>
+            </div>
+
+            <!-- Phones: the members swipe sideways with dots, the hiring card below; from 768px one grid. -->
+            <div class="team__grid">
+                <ul id="team-list" class="team__list" data-swipe-track tabindex="0" aria-label={team.listLabel}>
+                    {
+                        team.members.map((member) => (
+                            <li class="member">
+                                <Picture
+                                    class="member__img"
+                                    src={teamPhoto(member.image)}
+                                    alt={team.photoAlt.replace("{name}", member.name)}
+                                    widths={[300, 600]}
+                                    sizes="(min-width: 1200px) 300px, (min-width: 768px) 50vw, 100vw"
+                                    formats={["avif", "webp"]}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                                <div class="member__body">
+                                    <h3 class="member__name">{member.name}</h3>
+                                    <p class="member__role">{member.role}</p>
+                                    <p class="member__years">
+                                        <Icon name="calendar-heart" size={14} />
+                                        {team.years.replace("{years}", String(member.years))}
+                                    </p>
+                                </div>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <div class="swipe-dots team__dots" role="group" aria-label={team.dotsLabel} data-swipe-dots="team-list" data-dot-label={team.dotLabel} hidden></div>
+                <div class="member member--join">
+                    <span class="member__join-icon" aria-hidden="true">
+                        <Icon name="user-plus" size={20} />
+                    </span>
+                    <div class="member__join-body">
+                        <h3 class="member__join-title">
+                            <span class="member__line">{team.join.title}</span>
+                            <span class="marked-text">{team.join.accent}</span>
+                        </h3>
+                        <p class="member__join-text">{team.join.text}</p>
+                        <a class="member__join-link" href={team.join.href}>
+                            {team.join.cta}
+                            <Icon name="arrow-right" size={16} />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <Reviews />
+
+    <section id="our-promises" class="promises" aria-labelledby="promises-heading">
+        <div class="promises__wrapper container">
+            <div class="promises__content">
+                <Badge title={promises.eyebrow} />
+                <h2 id="promises-heading" class="promises__title">
+                    <span class="promises__line">{promises.title}</span>
+                    <span class="marked-text">{promises.accent}</span>
+                </h2>
+                <p class="promises__desc">{promises.description}</p>
+                <a class="promises__owner" href={contactLinks.tel} aria-label={promises.lineLabel}>
+                    <Picture
+                        class="promises__avatar"
+                        src={AvatarPhoto}
+                        alt={promises.avatarAlt}
+                        widths={[48, 96]}
+                        sizes="48px"
+                        formats={["avif", "webp"]}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <span class="promises__owner-text">
+                        <span class="promises__owner-label">{promises.line}</span>
+                        <span class="promises__phone">{publicSite.contact.phone}</span>
+                    </span>
+                    <span class="promises__call" aria-hidden="true">
+                        <Icon name="phone" src="abovethefold" size={18} />
+                    </span>
+                </a>
+            </div>
+
+            <ol class="promises__grid">
+                {
+                    promises.items.map((item, index) => (
+                        <li class:list={["promise", { "promise--highlight": item.highlight }]}>
+                            <div class="promise__head">
+                                <span class="promise__icon" aria-hidden="true">
+                                    <Icon name={item.icon} size={20} />
+                                </span>
+                                <span class="promise__number" aria-hidden="true">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                            </div>
+                            <h3 class="promise__title">{item.title}</h3>
+                            <p class="promise__text">{item.text}</p>
+                        </li>
+                    ))
+                }
+            </ol>
+        </div>
+    </section>
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={aboutStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={aboutStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

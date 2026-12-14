@@ -1,0 +1,62 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { serviceAreas } from "../trade/data/areas.js";
+
+// "Do you come to my ZIP?" — the homepage's Service areas section, the areas overview hero and the area pages.
+// zipcheck.js checks the ZIP against the one list in src/trade/data/areas.js, so every copy gives the same answers.
+// "section": a labelled field with a dark Check button. "hero": a raised field with a mint button, for the
+// place a page hero would put its quote button. Without scripts the form is hidden (critical.css), and the
+// page's call-or-text line stays the way to ask.
+interface Props {
+    /** Unique per page: prefixes the field and result ids. */
+    id: string;
+    variant?: "section" | "hero";
+    /** Changes the label, field or button words (serviceAreas.zip keys). */
+    copy?: Partial<typeof serviceAreas.zip>;
+    class?: string;
+}
+const { id, variant = "section", copy = {}, class: className } = Astro.props;
+const zip = { ...serviceAreas.zip, ...copy };
+const hero = variant === "hero";
+---
+
+<form
+    class:list={["zip-check", `zip-check--${variant}`, className]}
+    novalidate
+    data-zip-check
+    data-zip-text={JSON.stringify({ error: zip.error, covered: zip.covered, notCovered: zip.notCovered })}
+    data-zip-codes={JSON.stringify(zip.codes)}
+>
+    <label class="zip-check__label" for={`${id}-input`}>{zip.label}</label>
+    <div class="zip-check__bar">
+        <Icon name="map-pin" src={hero ? "abovethefold" : "sprite"} size={18} />
+        <input
+            id={`${id}-input`}
+            class="zip-check__input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="postal-code"
+            maxlength="5"
+            placeholder={zip.field}
+            aria-describedby={`${id}-result`}
+            data-zip-input
+        />
+        <button class:list={["btn", hero ? "btn--primary" : "btn--secondary", "zip-check__btn"]} type="submit">
+            <span class="btn__text">{zip.button}</span>
+            <span class="btn__icon" aria-hidden="true">
+                <Icon name="arrow-up-right" src="abovethefold" size={18} />
+            </span>
+        </button>
+    </div>
+    <div id={`${id}-result`} class="zip-check__result" role="status" data-zip-result hidden>
+        <p class="zip-check__message" data-zip-message></p>
+        <div class="zip-check__action" data-zip-covered hidden>
+            <Button title={zip.coveredCta} link={contactLinks.quote} quote variant="primary" />
+        </div>
+        <div class="zip-check__action" data-zip-not-covered hidden>
+            <Button title={zip.notCoveredCta} link={contactLinks.tel} variant="outline" icon="phone" />
+        </div>
+    </div>
+</form>

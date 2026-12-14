@@ -1,0 +1,70 @@
+---
+import Icon from "./Svg.astro";
+import { publicSite } from "../data/client.js";
+import { rating } from "../trade/data/site.js";
+
+interface Props {
+    /** Visible text after the score, e.g. "312 reviews". Omit for score only. */
+    text?: string;
+    /** Phones (below 768px) show this shorter text instead, e.g. "312". */
+    textShort?: string;
+    /** Show the Google "G" badge before the stars. */
+    google?: boolean;
+    /** "light" for dark backgrounds. */
+    tone?: "dark" | "light";
+    size?: "md" | "sm";
+    class?: string;
+}
+const {
+    text,
+    textShort,
+    google = false,
+    tone = "dark",
+    size = "md",
+    class: className,
+} = Astro.props;
+const { value, count } = publicSite.rating;
+const label = rating.accessible
+    .replace("{score}", String(value))
+    .replace("{count}", String(count));
+---
+
+<div
+    class:list={[
+        "rating",
+        `rating--${size}`,
+        { "rating--light": tone === "light" },
+        className,
+    ]}
+>
+    <span class="visually-hidden">{label}</span>
+    {
+        google && (
+            <span class="rating__google" aria-hidden="true">
+                <Icon name="google-g" src="abovethefold" size={16} />
+            </span>
+        )
+    }
+    <span class="rating__stars" aria-hidden="true">
+        {
+            Array.from({ length: 5 }, () => (
+                <Icon name="star-filled" src="abovethefold" size={size === "sm" ? 15 : 18} />
+            ))
+        }
+    </span>
+    <span class="rating__score" aria-hidden="true">{value}</span>
+    {
+        text && (
+            <span class="rating__text" aria-hidden="true">
+                {textShort ? (
+                    <>
+                        <span class="text-short">{textShort}</span>
+                        <span class="text-long">{text}</span>
+                    </>
+                ) : (
+                    text
+                )}
+            </span>
+        )
+    }
+</div>

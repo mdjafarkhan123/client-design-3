@@ -1,0 +1,269 @@
+---
+import { Picture } from "astro:assets";
+import areasStyle from "../../styles/pages/areas/areas.scss?url";
+import Layout from "../../layout/Layout.astro";
+import AreaMap from "../../components/AreaMap.astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
+import Faq from "../../components/Faq.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import Guarantee from "../../components/Guarantee.astro";
+import PageHero from "../../components/PageHero.astro";
+import Icon from "../../components/Svg.astro";
+import ZipCheck from "../../components/ZipCheck.astro";
+import { contactLinks, publicSite } from "../../data/client.js";
+import { areaPath, baseFor, cityEntries, crewBases, serviceAreas } from "../../trade/data/areas.js";
+import { areasOverview as copy } from "../../trade/data/areas-overview.js";
+import { questionsFor } from "../../trade/data/questions.js";
+import areasCriticalCss from "../../styles/pages/areas/critical.css?raw";
+import zipCheckCriticalCss from "../../styles/pages/sections/critical/zip-check.css?raw";
+
+// City photos are picked by the entry's `image` name from trades/<trade>/images/areas/.
+const cityPhotos = import.meta.glob<{ default: ImageMetadata }>("../../trade/images/areas/*.jpg", { eager: true });
+const cityPhoto = (name: string) => {
+    const file = cityPhotos[`../../trade/images/areas/${name}.jpg`];
+    if (!file) throw new Error(`Missing city photo trades/<trade>/images/areas/${name}.jpg`);
+    return file.default;
+};
+
+const crumbs = [{ label: copy.breadcrumb }];
+const cityCount = serviceAreas.cities.length;
+const baseWord = copy.countWords[crewBases.length] ?? String(crewBases.length);
+const fill = (text: string) =>
+    text
+        .replace("{cities}", String(cityCount))
+        .replace("{bases}", text.startsWith("{bases}") ? baseWord : baseWord.toLowerCase());
+const facts = copy.hero.facts.map((fact) => ({ ...fact, value: fact.value.replace("{cities}", String(cityCount)).replace("{bases}", String(crewBases.length)) }));
+
+// Cards for the cities with an entry; the other cities are plain chips.
+const cards = cityEntries.map((entry) => ({
+    ...entry,
+    href: areaPath(entry.city),
+    drive: baseFor(entry.city)?.drive,
+    // The phone tile's short line: the home city says so, the others count their neighbourhoods.
+    meta:
+        entry.city === publicSite.city
+            ? copy.cities.homeMeta
+            : copy.cities.countMeta.replace("{count}", String(4 + (entry.more ?? Math.max(entry.neighbourhoods.length - 4, 0)))),
+    text: [
+        entry.lead,
+        copy.cities.neighbourhoods
+            .replace("{list}", entry.neighbourhoods.slice(0, 4).join(", "))
+            .replace("{more}", String(entry.more ?? entry.neighbourhoods.length - 4)),
+    ]
+        .filter(Boolean)
+        .join(" "),
+}));
+const chips = serviceAreas.cities.filter((city) => !cityEntries.some((entry) => entry.city === city));
+
+const questions = questionsFor("areas");
+const pageUrl = new URL("/areas/", publicSite.websiteUrl).href;
+const listSchema = {
+    "@type": "ItemList",
+    "@id": `${pageUrl}#cities`,
+    name: copy.cities.eyebrow,
+    itemListElement: cards.map((card, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: `${card.city}, ${publicSite.region}`,
+        url: new URL(card.href, publicSite.websiteUrl).href,
+    })),
+};
+const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: questions.map((question) => ({
+        "@type": "Question",
+        name: question.question,
+        acceptedAnswer: { "@type": "Answer", text: question.answer },
+    })),
+};
+---
+
+<Layout
+    critical={[areasCriticalCss, zipCheckCriticalCss]}
+    title={copy.seo.title}
+    description={copy.seo.description}
+    breadcrumbs={crumbs}
+    pageType="CollectionPage"
+    schema={[listSchema, faqSchema]}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
+        accent={copy.hero.accent}
+        description={fill(copy.hero.description)}
+    >
+        <div slot="actions" class="area-hero">
+            <ZipCheck id="hero-zip" variant="hero" copy={copy.hero.zip} />
+            <p class="area-hero__ask">
+                <Icon name="phone" src="abovethefold" size={15} />
+                {copy.hero.ask}
+                <a class="area-hero__link" href={contactLinks.tel}>{copy.hero.askLink}</a>
+            </p>
+        </div>
+        <dl slot="bottom" class="facts" aria-label={copy.hero.factsLabel}>
+            {
+                facts.map((fact) => (
+                    <div class="facts__item">
+                        <dt class="facts__text">{fact.text}</dt>
+                        <dd class="facts__value">{fact.value}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </PageHero>
+
+    <section id="crew-bases" class="bases" aria-labelledby="bases-heading">
+        <div class="bases__wrapper container">
+            <div class="bases__content">
+                <Badge title={copy.bases.eyebrow} />
+                <h2 id="bases-heading" class="bases__title">
+                    <span class="bases__line">{fill(copy.bases.title)}</span>
+                    <span class="marked-text">{copy.bases.accent}</span>
+                </h2>
+                <p class="bases__desc">{copy.bases.description}</p>
+                <ul class="bases__list" aria-label={copy.bases.listLabel}>
+                    {
+                        crewBases.map((base) => (
+                            <li class="bases__item">
+                                <span class="bases__icon" aria-hidden="true">
+                                    <Icon name="house" size={20} />
+                                </span>
+                                <div class="bases__text">
+                                    <h3 class="bases__name">
+                                        {base.name} <span class="bases__crew">{base.crew}</span>
+                                    </h3>
+                                    <p class="bases__covers">
+                                        {copy.bases.covers} {base.covers.join(", ")}
+                                    </p>
+                                </div>
+                                <p class="bases__drive">
+                                    <span class="bases__time">{base.drive}</span>
+                                    {copy.bases.drive}
+                                </p>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+            <AreaMap bases class="bases__map" />
+        </div>
+    </section>
+
+    <section id="cities" class="cities" aria-labelledby="cities-heading">
+        <div class="cities__wrapper container">
+            <div class="cities__head">
+                <div class="cities__intro">
+                    <Badge title={copy.cities.eyebrow} />
+                    <h2 id="cities-heading" class="cities__title">
+                        <span class="cities__line">{copy.cities.title}</span>
+                        <span class="cities__line">
+                            <span class="marked-text">{copy.cities.accent}</span>{" "}
+                            {copy.cities.titleEnd}
+                        </span>
+                    </h2>
+                </div>
+                <div class="cities__aside">
+                    <p class="cities__desc">{copy.cities.description}</p>
+                    <a class="cities__zip-link" href={copy.cities.zipLink.href}>
+                        {copy.cities.zipLink.label}
+                        <Icon name="arrow-right" src="abovethefold" size={16} className="cities__up" />
+                    </a>
+                </div>
+            </div>
+
+            <ul class="cities__list">
+                {
+                    cards.map((card) => (
+                        <li class="city-card">
+                            {card.drive && (
+                                <span class="city-card__pill" aria-hidden="true">
+                                    <Icon name="car" size={12} />
+                                    {card.drive}
+                                </span>
+                            )}
+                            <Picture
+                                class="city-card__img"
+                                src={cityPhoto(card.image)}
+                                alt={copy.cities.photoAlt.replace("{city}", card.city)}
+                                widths={[400, 800]}
+                                sizes="(min-width: 992px) 400px, 100vw"
+                                formats={["avif", "webp"]}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <div class="city-card__body">
+                                <h3 class="city-card__title">
+                                    <a class="city-card__link" href={card.href}>
+                                        {card.city}, {publicSite.region}
+                                    </a>
+                                </h3>
+                                <p class="city-card__meta">{card.meta}</p>
+                                <p class="city-card__desc">{card.text}</p>
+                                <span class="city-card__go" aria-hidden="true">
+                                    <Icon name="arrow-up-right" src="abovethefold" size={14} />
+                                </span>
+                            </div>
+                            <div class="city-card__footer">
+                                {card.drive && (
+                                    <p class="city-card__drive">
+                                        <span class="city-card__label">{copy.cities.drive}</span>
+                                        {card.drive}
+                                    </p>
+                                )}
+                                <Button
+                                    title={copy.cities.cta}
+                                    label={copy.cities.ctaLabel.replace("{city}", card.city)}
+                                    link={card.href}
+                                    variant="tint"
+                                    class="city-card__cta"
+                                />
+                            </div>
+                        </li>
+                    ))
+                }
+            </ul>
+
+            <div class="cities__more">
+                {
+                    chips.length > 0 && (
+                        <div class="cities__also">
+                            <h3 class="cities__more-title">{copy.cities.alsoTitle}</h3>
+                            <ul class="cities__chips">
+                                {chips.map((city) => (
+                                    <li class="cities__chip">
+                                        <Icon name="map-pin" size={15} />
+                                        {city}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )
+                }
+                <div class="cities__unlisted">
+                    <h3 class="cities__more-title">{copy.cities.notListed.title}</h3>
+                    <p class="cities__unlisted-desc">{copy.cities.notListed.description}</p>
+                    <a class="cities__text-link" href={contactLinks.sms}>
+                        <Icon name="message-circle" src="abovethefold" size={16} />
+                        {copy.cities.notListed.link}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <Guarantee />
+
+    <Faq copy={copy.faq} items={questions} />
+
+    <FinalCta />
+
+    <Fragment slot="bottom-style">
+        <link rel="stylesheet" href={areasStyle} media="print" onload="this.media='all'" />
+        <noscript>
+            <link rel="stylesheet" href={areasStyle} />
+        </noscript>
+    </Fragment>
+</Layout>

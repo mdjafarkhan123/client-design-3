@@ -1,0 +1,50 @@
+/* Contact page first screen. Inlined by src/pages/contact.astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/* Contact page: the "Ways to reach us" head shows on the first screen of wide screens (cards in contact.scss). */
+.ways__wrapper {
+    gap: var(--space-lg);
+}
+.ways__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+.ways__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+.ways__title {
+    line-height: 1.05;
+}
+.ways__title .marked-text {
+    display: block;
+}
+.ways__desc {
+    max-width: 380px;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+}
+@media (min-width: 768px) {
+    .ways__wrapper {
+        gap: 56px;
+    }
+    .ways__head {
+        gap: var(--space-lg);
+    }
+    .ways__title {
+        line-height: 1.02;
+    }
+    .ways__title .marked-text {
+        display: inline;
+    }
+}
+@media (min-width: 992px) {
+    .ways__head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}

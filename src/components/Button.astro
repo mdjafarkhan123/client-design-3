@@ -1,0 +1,96 @@
+---
+import Icon from "./Svg.astro";
+
+interface Props {
+    title: string;
+    link: string;
+    /** "small" is kept for existing usages; it renders like primary. */
+    type?: "primary" | "small";
+    /**
+     * primary: mint pill with dark arrow circle · secondary: dark pill with mint arrow circle
+     * outline: bordered pill with a leading icon · ghost-light: outline for dark backgrounds
+     * tint: small tinted pill with a dark arrow circle (card actions)
+     */
+    variant?: "primary" | "secondary" | "outline" | "ghost-light" | "tint";
+    id?: string;
+    /** Arrow icon (primary, secondary) or leading icon (outline, ghost-light). */
+    icon?: string;
+    src?: string;
+    /** Opens the quote form (part 5 wires every [data-quote-open]). */
+    quote?: boolean;
+    /** Pre-selects this service in the quote form (a quoteForm service value). */
+    service?: string;
+    /** Pre-selects how often in the quote form (a quoteForm frequency value). */
+    frequency?: string;
+    /** Accessible name when the visible title repeats, e.g. "Book now: Deep Cleaning". */
+    label?: string;
+    /** Phones (below 768px) show this label instead of `title`, e.g. the full phone number. */
+    phoneTitle?: string;
+    /** Stretch to the container width. */
+    block?: boolean;
+    /** Opens in a new tab (adds target and rel). */
+    external?: boolean;
+    class?: string;
+}
+const {
+    title,
+    link,
+    type = "primary",
+    variant = "primary",
+    id,
+    icon,
+    src = "abovethefold",
+    quote = false,
+    service,
+    frequency,
+    label,
+    phoneTitle,
+    block = false,
+    external = false,
+    class: className,
+} = Astro.props;
+const hasArrow = variant === "primary" || variant === "secondary" || variant === "tint";
+const iconName = icon ?? (hasArrow ? "arrow-up-right" : undefined);
+---
+
+<a
+    id={id}
+    href={link}
+    class:list={[
+        "btn",
+        `btn--${variant}`,
+        { "btn--small": type === "small", "btn--block": block },
+        className,
+    ]}
+    aria-label={label}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}
+    data-quote-open={quote ? "" : undefined}
+    data-quote-service={quote ? service : undefined}
+    data-quote-frequency={quote ? frequency : undefined}
+>
+    {
+        !hasArrow && iconName && (
+            <span class="btn__lead" aria-hidden="true">
+                <Icon name={iconName} src={src} size={18} />
+            </span>
+        )
+    }
+    {
+        phoneTitle ? (
+            <span class="btn__text">
+                <span class="text-short">{phoneTitle}</span>
+                <span class="text-long">{title}</span>
+            </span>
+        ) : (
+            <span class="btn__text">{title}</span>
+        )
+    }
+    {
+        hasArrow && (
+            <span class="btn__icon" aria-hidden="true">
+                <Icon name={iconName} src={src} size={18} />
+            </span>
+        )
+    }
+</a>

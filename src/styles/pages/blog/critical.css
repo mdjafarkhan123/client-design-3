@@ -1,0 +1,264 @@
+/* Blog list: the featured article in the hero. Inlined by src/pages/blog/[...page].astro.
+   Plain CSS inlined in the page head: write media queries with the breakpoint values in utils/_mixins.scss. */
+
+/*======== Blog list: the featured article in the hero's bottom row (src/pages/blog/[...page].astro) ========*/
+/* The card is PostCard. Its base card rules are in sections.scss, which loads later; the .blog-feature rules
+   below repeat the ones that set its size, and every rule of the feature variant (.post--feature) lives here
+   only, so the hero does not jump while sections.css loads. Phones (design.pen uGUVd) stack photo and text,
+   drop the hero's buttons (the sticky bar carries them) and show the category on the photo in place of the badge. */
+.page-hero__bottom:has(.blog-feature) {
+    border-top: 0;
+}
+.page-hero:has(.blog-feature) .page-hero__actions {
+    display: none;
+}
+.blog-feature .post {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 28px;
+    background-color: var(--color-background);
+    padding: 10px;
+}
+.blog-feature .post__media {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    aspect-ratio: 5 / 3;
+    border-radius: var(--round-lg);
+    background-color: var(--color-offwhite);
+}
+.blog-feature .post__img,
+.blog-feature .post__img img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (min-width: 768px) {
+    .page-hero:has(.blog-feature) .page-hero__actions {
+        display: flex;
+    }
+}
+@media (min-width: 1200px) {
+    /* Blog: the photo takes 700 of the card's 1256px beside the text; the card is 440px tall. */
+    .blog-feature .post {
+        flex-direction: row;
+        min-height: 440px;
+    }
+    .blog-feature .post__media {
+        width: 56%;
+        aspect-ratio: auto;
+    }
+}
+
+/*======== The card's base rules that set its size (also in sections.scss, .post) ========*/
+.blog-feature .post__body {
+    display: flex;
+    flex-direction: column;
+}
+.blog-feature .post__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.3rem;
+    color: var(--color-text-dark);
+}
+.blog-feature .post__meta .icon {
+    width: 14px;
+    height: 14px;
+}
+.blog-feature .post__tag,
+.blog-feature .post__chip {
+    align-items: center;
+    border-radius: var(--round-pill);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-primary);
+}
+.blog-feature .post__tag {
+    position: absolute;
+    padding: 8px 12px;
+    background-color: var(--color-white);
+    font-size: 1.3rem;
+}
+.blog-feature .post__chip {
+    background-color: var(--color-tint);
+}
+.blog-feature .post__title {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    color: var(--color-heading-dark);
+}
+.blog-feature .post__excerpt {
+    color: var(--color-text-dark);
+}
+.blog-feature .post__read.btn {
+    position: static;
+    flex: none;
+}
+.blog-feature .post__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.blog-feature .post__author {
+    display: flex;
+    align-items: center;
+}
+.blog-feature .post__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--round-pill);
+    background-color: var(--color-tint);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+.blog-feature .post__author-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--color-text-dark);
+}
+.blog-feature .post__author-text strong {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-heading-dark);
+}
+.blog-feature .post__badge {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    align-items: center;
+    gap: var(--space-2xsm);
+    padding: 8px 14px;
+    border-radius: var(--round-pill);
+    background-color: var(--color-white);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-primary);
+}
+
+/*======== Feature variant (PostCard variant="feature"): the photo beside the text ========*/
+/* Phones: the category on the photo, a calendar in the meta line, a tinted read button. */
+.post--feature .post__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-xsm) var(--space-xsm);
+}
+.post--feature .post__body {
+    gap: var(--space-sm);
+}
+.post--feature .post__meta {
+    gap: 10px;
+}
+.post--feature .post__chip {
+    display: inline-flex;
+    padding: 6px 12px;
+    font-size: 1.3rem;
+}
+.post--feature .post__meta .post__chip,
+.post--feature .post__badge {
+    display: none;
+}
+.post--feature .post__title {
+    font-size: clamp(2.6rem, 1.9rem + 1.2vw, 3.8rem);
+    letter-spacing: -0.025em;
+    line-height: 1.13;
+}
+.post--feature .post__excerpt {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+}
+.post--feature .post__tag--phone {
+    display: inline-flex;
+    top: var(--space-sm);
+    left: var(--space-sm);
+}
+.post--feature .post__phone-icon {
+    display: inline-block;
+    margin-right: -2px;
+}
+.post--feature .post__foot {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: var(--space-xsm) 0 0;
+    border-top: 1px solid var(--color-border);
+}
+.post--feature .post__author {
+    gap: 8px;
+}
+.post--feature .post__author-text {
+    white-space: nowrap;
+}
+.post--feature .post__avatar {
+    width: 36px;
+    height: 36px;
+}
+.post--feature .post__read.btn {
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    background-color: var(--color-tint);
+    color: var(--color-primary);
+    font-size: var(--fs-xsm);
+}
+.post--feature .post__read .btn__icon {
+    background-color: var(--color-primary);
+    color: var(--color-accent);
+}
+@media (min-width: 768px) {
+    .post--feature .post__tag--phone,
+    .post--feature .post__phone-icon {
+        display: none;
+    }
+    .post--feature .post__badge,
+    .post--feature .post__meta .post__chip {
+        display: inline-flex;
+    }
+    .post--feature .post__content {
+        padding: var(--space-lg) var(--space-sm) var(--space-sm);
+    }
+    .post--feature .post__author {
+        gap: 10px;
+    }
+    .post--feature .post__avatar {
+        width: 40px;
+        height: 40px;
+    }
+    .post--feature .post__foot {
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        padding-top: 0;
+        border-top: 0;
+    }
+    .post--feature .post__read.btn {
+        gap: 14px;
+        padding: 7px 7px 7px var(--space-lg);
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        font-size: var(--fs-base);
+    }
+    .post--feature .post__read.btn:hover {
+        background-color: var(--color-secondary);
+    }
+    .post--feature .post__read .btn__icon {
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+    }
+}
+@media (min-width: 1200px) {
+    .post--feature .post__content {
+        padding: 36px 44px 28px 48px;
+    }
+}

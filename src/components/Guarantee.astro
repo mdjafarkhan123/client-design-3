@@ -1,0 +1,40 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Svg.astro";
+import { contactLinks } from "../data/client.js";
+import { guarantee as defaultCopy } from "../trade/data/sections.js";
+
+// Shared section: the homepage and inner pages. Pass `copy` to change its wording.
+interface Props {
+    copy?: typeof defaultCopy;
+    /** The section below is white too (service pages), so the band stays white. */
+    onWhite?: boolean;
+    /** The section above uses the page background and the one below is white (Reviews page). */
+    fromBackground?: boolean;
+}
+const { copy: guarantee = defaultCopy, onWhite = false, fromBackground = false } = Astro.props;
+---
+
+<section id="guarantee" class:list={["guarantee", { "guarantee--on-white": onWhite, "guarantee--from-background": fromBackground }]} aria-labelledby="guarantee-heading">
+    <div class="guarantee__wrapper container">
+        <div class="guarantee__seal" aria-hidden="true">
+            <Icon name="shield-check" src="abovethefold" size={44} />
+            <span class="guarantee__pct">{guarantee.seal.value}</span>
+            <span class="guarantee__seal-label">{guarantee.seal.label}</span>
+        </div>
+        <p class="guarantee__kicker">
+            <span class="text-long">{guarantee.kicker}</span>
+            <span class="text-short">{guarantee.kickerShort}</span>
+        </p>
+        <h2 id="guarantee-heading" class="guarantee__title">
+            {guarantee.title}{" "}
+            <span class="guarantee__line">
+                <span class="marked-text">{guarantee.accent}</span>{" "}
+                <span class="guarantee__dash" aria-hidden="true">{guarantee.dash}</span>{" "}
+                {guarantee.titleEnd}
+            </span>
+        </h2>
+        <p class="guarantee__desc">{guarantee.description}</p>
+        <Button title={guarantee.cta} link={contactLinks.quote} quote class="guarantee__cta" />
+    </div>
+</section>

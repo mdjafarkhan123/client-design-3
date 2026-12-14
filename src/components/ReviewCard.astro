@@ -1,0 +1,78 @@
+---
+import { photo } from "../assets/media";
+import { Image } from "astro:assets";
+import Icon from "./Svg.astro";
+import { reviews } from "../trade/data/reviews.js";
+
+// One customer review: stars and date, the quote, any photos and owner reply, then who wrote it and where
+// (Google or Facebook). Used by the shared Reviews section and the Reviews page. `meta` replaces the line under
+// the name (the Reviews page shows "Deep clean · Littleton" there).
+type Review = (typeof reviews.items)[number] & { stars?: number; source?: string };
+interface Props {
+    review: Review;
+    meta?: string;
+}
+const { review, meta = review.meta } = Astro.props;
+const stars = review.stars ?? 5;
+const source = reviews.sources[review.source ?? "google"] ?? reviews.sources.google;
+
+// Photos attached to reviews are picked by name from the review's `photos` list in trades/<trade>/data/reviews.js.
+const reviewPhoto = (name: string) => {
+    return photo(`reviews/${name}`);
+};
+---
+
+<article class="review-card">
+    <div class="review-card__top">
+        <span class="review-card__stars" aria-hidden="true">
+            {
+                Array.from({ length: 5 }, (_, index) => (
+                    <span class:list={["review-card__star", { "review-card__star--empty": index >= stars }]}>
+                        <Icon name="star-filled" src="abovethefold" size={18} />
+                    </span>
+                ))
+            }
+        </span>
+        <span class="visually-hidden">{reviews.starsLabel.replace("{n}", String(stars))}</span>
+        <span class="review-card__date">{review.date}</span>
+    </div>
+    <p class="review-card__quote">{review.quote}</p>
+    {
+        review.photos && (
+            <ul class="review-card__photos" role="list">
+                {review.photos.map((photo, index) => (
+                    <li>
+                        <Image
+                            class="review-card__photo"
+                            src={reviewPhoto(photo)}
+                            alt={reviews.photoAlt[index]}
+                            width={152}
+                            height={152}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+    {
+        review.reply && (
+            <div class="review-card__reply">
+                <p class="review-card__reply-label">{reviews.ownerReply}</p>
+                <p class="review-card__reply-text">{review.reply}</p>
+            </div>
+        )
+    }
+    <div class="review-card__author">
+        <span class="review-card__avatar" aria-hidden="true">{review.initials}</span>
+        <div class="review-card__who">
+            <p class="review-card__name">{review.name}</p>
+            <p class="review-card__meta">{meta}</p>
+        </div>
+        <p class:list={["review-card__source", `review-card__source--${review.source ?? "google"}`]}>
+            <Icon name={source.icon} src={source.sprite} size={16} />
+            <span class="review-card__source-label">{source.label}</span>
+        </p>
+    </div>
+</article>
